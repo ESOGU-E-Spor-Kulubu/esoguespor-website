@@ -27,14 +27,12 @@
  *                  1. Öncelik (Her zaman ezer): 10 Kasım, 29 Ekim (28-30 Eki),
  *                     19 Mayıs (18-20 May), 23 Nisan (22-24 Nis), 30 Ağustos (29-31 Ağu)
  *                  2. Öncelik: Final Haftası (4–15 Oca 2027, Kış temasını ezer),
- *                     Kış (1 Ara–7 Oca), Bahar/Sakura (21 Mar–15 Nis),
- *                     Yaz (21 Haz–31 Ağu, 29-31 Ağu hariç),
+ *                     Kış (24 Ara–7 Oca), Sakura (28 Mar–10 Nis),
  *                     Hoş Geldin Kampüs (15 Eyl–10 Eki),
- *                     Cadılar Bayramı (24 Eki–2 Kas, 28-30 Eki hariç),
- *                     Sonbahar (11 Eki–30 Kas, Cadılar Bayramı & 10 Kas hariç)
+ *                     Cadılar Bayramı (24 Eki–2 Kas, 28-30 Eki hariç)
  *   "finals"     : Final Haftası modu (4–15 Oca 2027 otomatik; diğer zamanlar manuel, Milli Bayramlar önceliklidir)
  *   "tournament" : Büyük Turnuva / Şampiyonluk modu (manuel; Milli Bayramlar yine önceliklidir)
- *   "winter" / "sakura" / "spring" / "summer" / "autumn" / "campus" / "halloween" / "oct29" / "may19" / "apr23" / "aug30" / "nov10"
+ *   "winter" / "sakura" / "campus" / "halloween" / "oct29" / "may19" / "apr23" / "aug30" / "nov10"
  *   "none"       : Tüm dönemsel temaları kapatır
  *   Not: Canlıda herhangi bir temayı test etmek için adresin sonuna ?theme=winter veya ?theme=oct29 ekleyebilirsiniz.
  */

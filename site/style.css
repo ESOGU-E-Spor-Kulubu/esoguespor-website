@@ -496,10 +496,6 @@ html.js .hero-visual {
 .section-band + [hidden] + .section-band {
   border-top: 0;
 }
-body.theme-summer .section-band,
-body.theme-spring .section-band {
-  background: color-mix(in srgb, var(--bg-subtle) 28%, transparent);
-}
 .sec-head {
   display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px;
 }

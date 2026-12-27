@@ -1205,12 +1205,10 @@
     const cl = document.body.classList;
     if (cl.contains('theme-winter')) return 76;
     if (cl.contains('theme-sakura')) return 36;
-    if (cl.contains('theme-spring')) return 56;
     if (cl.contains('theme-halloween')) return 84;
-    if (cl.contains('theme-autumn')) return 72;
     if (cl.contains('theme-finals')) return 32;
     if (cl.contains('theme-tournament')) return 99;
-    if (cl.contains('theme-summer') || cl.contains('theme-national')) return 0;
+    if (cl.contains('theme-national')) return 0;
     return 52;
   }
 

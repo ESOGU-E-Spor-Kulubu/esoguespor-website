@@ -22,21 +22,18 @@
       (m === 3 && g >= 22 && g <= 24) ||
       (m === 7 && g >= 29 && g <= 31) ||
       (y === 2027 && m === 0 && g >= 4 && g <= 15) ||
-      m === 11 ||
+      (m === 11 && g >= 24) ||
       (m === 0 && g <= 7) ||
-      (m === 2 && g >= 21) ||
-      (m === 3 && g <= 15) ||
-      (m === 5 && g >= 21) ||
-      m === 6 ||
-      m === 7 ||
+      (m === 2 && g >= 28) ||
+      (m === 3 && g <= 10) ||
       (m === 8 && g >= 15) ||
-      m === 9 ||
-      m === 10;
+      (m === 9 && (g <= 10 || g >= 24)) ||
+      (m === 10 && g <= 2);
     if ((t && t !== 'none') || (!t && hasCal)) {
       var l = document.createElement('link');
       l.id = 'seasonal-theme-css';
       l.rel = 'stylesheet';
-      l.href = '/themes.css?v=23';
+      l.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=24';
       document.head.appendChild(l);
     }
   } catch (_) {}
