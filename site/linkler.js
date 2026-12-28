@@ -1,4 +1,20 @@
 /* ESOGÜ E-Spor Kulübü — Linkler (/linkler) Sıradaki Etkinlik Canlı Şeridi (CSP 'self' uyumlu) */
+// Katılım bağlantıları data.js'ten gelir (MEMBER_SIGNUP_URL / TEAM_APPLY_URL); HTML'deki href yalnızca yedek
+(function () {
+  'use strict';
+  var memberUrl = typeof MEMBER_SIGNUP_URL === 'string' ? MEMBER_SIGNUP_URL.trim() : '';
+  var teamUrl = typeof TEAM_APPLY_URL === 'string' ? TEAM_APPLY_URL.trim() : '';
+  var memberLinks = document.querySelectorAll('[data-member-signup]');
+  for (var i = 0; i < memberLinks.length; i++) {
+    if (memberUrl) memberLinks[i].href = memberUrl;
+    else memberLinks[i].hidden = true;
+  }
+  var teamLinks = document.querySelectorAll('[data-team-apply]');
+  for (var j = 0; j < teamLinks.length; j++) {
+    if (teamUrl) teamLinks[j].href = teamUrl;
+  }
+})();
+
 (function () {
   'use strict';
 

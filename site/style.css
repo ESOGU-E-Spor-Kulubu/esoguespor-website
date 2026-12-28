@@ -951,7 +951,8 @@ html.js .hero-visual {
   border-color: rgba(244, 162, 97, 0.34);
   box-shadow: inset 0 2px 0 0 rgba(244, 162, 97, 0.55);
 }
-.duo-card--sponsor {
+.duo-card--sponsor,
+.duo-card--team {
   background: linear-gradient(165deg, rgba(16, 72, 86, 0.34) 0%, rgba(12, 18, 38, 0.94) 100%);
   border-color: rgba(104, 182, 186, 0.38);
   box-shadow: inset 0 2px 0 0 rgba(104, 182, 186, 0.62);
@@ -960,7 +961,8 @@ html.js .hero-visual {
   .duo-card--join:hover {
     border-color: rgba(244, 162, 97, 0.68);
   }
-  .duo-card--sponsor:hover {
+  .duo-card--sponsor:hover,
+  .duo-card--team:hover {
     border-color: rgba(104, 182, 186, 0.76);
   }
 }
@@ -979,12 +981,14 @@ html.js .hero-visual {
   background: rgba(244, 162, 97, 0.12);
   border: 1px solid rgba(244, 162, 97, 0.28);
 }
-.duo-card--sponsor .duo-tag {
+.duo-card--sponsor .duo-tag,
+.duo-card--team .duo-tag {
   color: var(--teal);
   background: rgba(104, 182, 186, 0.12);
   border-color: rgba(104, 182, 186, 0.34);
 }
-.duo-card h2 { font-size: 1.85rem; margin-bottom: 12px; }
+.duo-card h2,
+.duo-card h3 { font-size: 1.85rem; margin-bottom: 12px; }
 .duo-card p { color: var(--muted); margin: 0 0 26px; max-width: none; flex: 1; font-size: .98rem; }
 .duo-card .actions { justify-content: flex-start; gap: 12px; }
 
@@ -1770,7 +1774,7 @@ html.js .hero-visual {
 }
 .contact-handle {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2398,7 +2402,7 @@ html.js .hero-copy .hero-spotlight {
 
 .games-band-hint {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -2760,71 +2764,6 @@ html.light-mode .pfc-icon-link {
 }
 
 /* 8. SAĞ KENAR YÜZEN İLETİŞİM KULAKÇIĞI + ÇEKMECE / BOTTOM SHEET */
-.drawer-edge-tab {
-  position: fixed;
-  right: 0;
-  top: 52%;
-  transform: translateY(-50%);
-  z-index: 35;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 15px;
-  border: 1px solid rgba(244, 162, 97, 0.62);
-  border-right: 0;
-  border-radius: 14px 0 0 14px;
-  background: linear-gradient(135deg, rgba(25, 37, 110, 0.94), rgba(13, 18, 38, 0.96));
-  backdrop-filter: blur(12px);
-  color: #f4f6fc;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: -8px 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(244, 162, 97, 0.16);
-  transition: padding-right 180ms var(--ease-out), border-color 180ms ease, color 180ms ease, background 180ms ease, box-shadow 180ms ease;
-}
-
-.det-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--orange);
-  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.28);
-  flex: none;
-}
-
-@keyframes edge-tab-nudge {
-  0%, 100% { transform: translate(0, -50%); }
-  40% { transform: translate(-8px, -50%); }
-  65% { transform: translate(-3px, -50%); }
-}
-
-.drawer-edge-tab.is-nudged {
-  animation: edge-tab-nudge 900ms var(--ease-out) 1;
-}
-
-html.light-mode .drawer-edge-tab {
-  background: linear-gradient(135deg, #19256E, #0f1747);
-  color: #f4f6fc;
-  border-color: rgba(244, 162, 97, 0.78);
-  box-shadow: -6px 10px 26px rgba(15, 23, 42, 0.24), 0 0 14px rgba(244, 162, 97, 0.2);
-}
-
-.drawer-edge-tab .icon {
-  width: 17px;
-  height: 17px;
-  color: var(--teal);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .drawer-edge-tab:hover {
-    padding-right: 20px;
-    border-color: var(--orange);
-    color: var(--orange);
-    box-shadow: -10px 12px 32px rgba(0, 0, 0, 0.52), 0 0 22px rgba(244, 162, 97, 0.3);
-  }
-}
-
 .drawer-handle {
   display: none;
   width: 44px;
@@ -3071,32 +3010,6 @@ html.light-mode .drawer-panel {
   .about-sticky-col {
     position: static;
   }
-  .drawer-edge-tab {
-    top: auto;
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    right: calc(16px + env(safe-area-inset-right, 0px));
-    transform: none;
-    border: 1px solid rgba(244, 162, 97, 0.72);
-    border-radius: 99px;
-    padding: 11px 16px;
-    background: linear-gradient(135deg, var(--orange), #e0863d);
-    color: #090c19;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.14);
-  }
-  .drawer-edge-tab .icon {
-    color: #090c19;
-  }
-  .drawer-edge-tab .det-dot {
-    display: none;
-  }
-  .drawer-edge-tab.is-nudged {
-    animation: none;
-  }
-  html.light-mode .drawer-edge-tab {
-    background: linear-gradient(135deg, var(--orange), #e0863d);
-    color: #090c19;
-    border-color: rgba(25, 37, 110, 0.25);
-  }
   .back-to-top {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     right: calc(16px + env(safe-area-inset-right, 0px));
@@ -3147,9 +3060,7 @@ html.light-mode .drawer-panel {
   .game-panel,
   .gp-body,
   .drawer-backdrop,
-  .drawer-panel,
-  .drawer-edge-tab,
-  .drawer-edge-tab.is-nudged {
+  .drawer-panel {
     transition: none;
     animation: none;
   }
@@ -3181,7 +3092,7 @@ html.light-mode .drawer-panel {
   align-items: center;
   gap: 8px;
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3303,3 +3214,193 @@ html.light-mode .partner-chip {
     padding: 6px 11px;
   }
 }
+
+/* ==========================================================================
+   Faz 1: Katılım Yolları, Güven Satırı, Geçmiş Etkinlikler, Yönetim Kurulu
+   ========================================================================== */
+
+/* Hero altındaki SKS güven satırı */
+.hero-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.hero-trust .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--teal);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-copy .hero-trust {
+    animation: hero-enter-up 0.52s var(--ease-out) 0.24s backwards;
+  }
+}
+@media (max-width: 900px) {
+  .hero-trust { justify-content: center; }
+}
+
+/* Katılım kartları (Topluluk / Ekip) */
+.join-paths .duo-card p { flex: none; }
+.join-paths .duo-card .actions { margin-top: auto; }
+.join-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.join-list li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--text);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+.join-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--orange);
+  transform: rotate(45deg);
+}
+.join-list--team li::before { background: var(--teal); }
+.join-paths .duo-card .join-note {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Sponsor şeridi (Katıl bölümünün altında) */
+.sponsor-strip {
+  border-left-color: var(--orange);
+}
+.sponsor-strip .ds-copy span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.sponsor-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Geçmiş etkinlikler */
+.events li.is-past {
+  opacity: 0.78;
+}
+.events li.is-past .event-date b { color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .events li.is-past:hover { opacity: 1; }
+}
+.event-meta .event-organizer {
+  color: var(--text);
+}
+.event-past-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--teal);
+  white-space: nowrap;
+}
+.event-past-link .icon { width: 15px; height: 15px; }
+@media (hover: hover) and (pointer: fine) {
+  .event-past-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+.events li.events-divider {
+  display: block;
+  padding: 10px 2px 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.events li.no-events-box--compact {
+  padding: 18px 20px;
+  font-size: 0.9rem;
+}
+
+/* Oyun kartlarında başlık butonu (klavye / ekran okuyucu) */
+.gp-toggle {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gp-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Alt bilgi SKS satırı */
+.footer-brand .footer-sks {
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+
+/* Hakkımızda: Yönetim Kurulu */
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.board-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+.board-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid var(--card-border);
+}
+.board-avatar--mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--teal);
+  background: rgba(104, 182, 186, 0.12);
+}
+.board-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.board-name { font-size: 1rem; color: var(--text); }
+.board-name a { color: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  .board-name a:hover { color: var(--teal); }
+}
+.board-role { font-size: 0.88rem; color: var(--muted); }

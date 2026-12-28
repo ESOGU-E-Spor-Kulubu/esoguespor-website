@@ -1,19 +1,28 @@
 /**
  * ESOGÜ E-Spor Kulübü — Dijital Player Pass Doğrulama API'si (Vercel Serverless)
  *
- * İki güvenli doğrulama modunu destekler (POST JSON gövdesi):
- *   1. Özel Token ile:   POST /api/pass  { "token": "<TOKEN>" }              (Tek tık link & Kafe QR doğrulama)
- *   2. Kod + PIN ile:    POST /api/pass  { "code": "ESOGU-042", "pin": "4821" }  (Yedek manuel giriş)
+ * Üç mod (POST JSON gövdesi):
+ *   1. Kart sahibi, özel link ile:   { "token": "<TOKEN veya ps1.… oturum anahtarı>" }
+ *   2. Kart sahibi, kod + PIN ile:   { "code": "ESOGU-042", "pin": "123456" }
+ *   3. İşletme, QR ile doğrulama:    { "verify": "<VerifyToken>" }
+ *      Bu mod yalnızca doğrulama bilgisi döner (ad, statü, dönem, aktiflik, maskeli öğrenci no);
+ *      giriş anahtarı, üye kodu veya QR kimliği döndürmez.
  *
- * Desteklenen Google E-Tablo sütunları:
- *   - Üye Kodu (zorunlu, örn: ESOGU-042)
- *   - Ad Soyad    (zorunlu)
- *   - Öğrenci No  (opsiyonel)
- *   - Statü    (Aktif Üye | Takım Oyuncusu | Yönetim Kurulu)
- *   - Dönem    (örn: 2026-2027)
- *   - Durum    (AKTİF | PASİF)
- *   - Token    (21 karakterlik gizli kod — link ve QR doğrulama için)
- *   - PIN      (4 haneli gizli PIN — yedek manuel giriş için)
+ * Okunan Google E-Tablo ("API" sayfası, Web'de yayınlanmış CSV) sütunları:
+ *   - Üye Kodu, Ad Soyad (zorunlu)
+ *   - Öğrenci No   (Apps Script maskeli yazar: ••••1042; düz gelirse API maskeler)
+ *   - Statü        (Üye | Ekip Üyesi | Takım Oyuncusu | Yönetim Kurulu)
+ *   - Dönem, Durum (AKTİF | PASİF)
+ *   - TokenHash    (sha256(token), hex) — eski kurulumda düz "Token" sütunu da desteklenir
+ *   - PinHash      ("h1:" + HMAC-SHA256(PASS_PIN_PEPPER, KOD + ":" + PIN), hex) — eski kurulumda düz "PIN" de desteklenir
+ *   - VerifyToken  (QR'da kullanılan ayrı doğrulama kimliği)
+ *
+ * Ortam değişkenleri:
+ *   - PASS_SHEET_CSV_URL        (zorunlu) "API" sayfasının CSV adresi
+ *   - PASS_PIN_PEPPER           (önerilir) PIN hash'i ve oturum anahtarları için gizli değer; Apps Script'teki ile aynı olmalı
+ *   - PASS_ALLOW_PLAIN_PIN      "0" yapılırsa düz PIN sütunu artık kabul edilmez (geçiş bitince)
+ *   - UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (veya KV_REST_API_URL / KV_REST_API_TOKEN)
+ *                               Tanımlıysa deneme sınırları kalıcı tutulur; yoksa sunucu belleğine düşer.
  */
 
 const crypto = require("crypto");
@@ -25,12 +34,13 @@ const CACHE_HEADERS = {
   Expires: "0",
 };
 
-const RATE_LIMIT_WINDOW_MS = 3 * 60 * 1000;
-const RATE_LIMIT_MAX_IP = 12;
-const RATE_LIMIT_MAX_CODE = 5;
+// Deneme sınırları: IP başına 10 dakikada 20 hata; üye kodu başına 24 saatte 10 hatalı PIN
+const RATE_LIMIT_IP = { max: 20, windowS: 10 * 60 };
+const RATE_LIMIT_CODE = { max: 10, windowS: 24 * 60 * 60 };
 const RATE_LIMIT_MAX_ENTRIES = 2000;
 const MAX_BODY_BYTES = 8192;
 const SHEET_CACHE_TTL_MS = 45_000;
+const PIN_PATTERN = /^\d{4,6}$/;
 
 const failedAttempts = new Map();
 let cachedRows = null;
@@ -58,6 +68,57 @@ function timingSafeStringEqual(a, b) {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+function sha256Hex(value) {
+  return crypto.createHash("sha256").update(String(value), "utf8").digest("hex");
+}
+
+function getPepper() {
+  return String(process.env.PASS_PIN_PEPPER || "").trim();
+}
+
+function normalizeCodeForHash(code) {
+  return String(code || "").trim().toUpperCase();
+}
+
+// Apps Script'teki hashPin_ ile birebir aynı olmalı
+function computePinHash(code, pin, pepper) {
+  return (
+    "h1:" +
+    crypto
+      .createHmac("sha256", pepper)
+      .update(normalizeCodeForHash(code) + ":" + String(pin), "utf8")
+      .digest("hex")
+  );
+}
+
+// Kod + PIN ile girişten sonra cihaza kaydedilen oturum anahtarı (token'ın kendisi tabloda tutulmadığı için)
+function makeSessionToken(code, tokenHash, pepper) {
+  const normCode = normalizeCodeForHash(code);
+  const codePart = Buffer.from(normCode, "utf8").toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", pepper)
+    .update("session:" + normCode + ":" + tokenHash, "utf8")
+    .digest("base64url");
+  return "ps1." + codePart + "." + sig;
+}
+
+function parseSessionToken(value) {
+  const m = /^ps1\.([A-Za-z0-9_-]{1,40})\.([A-Za-z0-9_-]{43})$/.exec(String(value || ""));
+  if (!m) return null;
+  try {
+    const code = Buffer.from(m[1], "base64url").toString("utf8");
+    return code ? { code } : null;
+  } catch {
+    return null;
+  }
+}
+
+function maskStudentNo(value) {
+  const s = String(value || "").trim();
+  if (!s || s.includes("•") || s.length <= 4) return s;
+  return "•".repeat(Math.min(6, s.length - 4)) + s.slice(-4);
+}
+
 function getClientIp(req) {
   const headers = req && req.headers ? req.headers : {};
   const vercelForwarded = headers["x-vercel-forwarded-for"];
@@ -76,49 +137,110 @@ function getClientIp(req) {
   return typeof remote === "string" && remote ? remote.slice(0, 64) : "unknown";
 }
 
-function pruneRateLimits(now) {
+/* ----------------------------------------------------------------------------
+ * Deneme sınırı deposu: Upstash Redis (REST, bağımlılıksız) varsa kalıcı, yoksa bellek içi
+ * Anahtarlarda IP ve üye kodu düz tutulmaz, kısaltılmış SHA-256 özeti kullanılır.
+ * -------------------------------------------------------------------------- */
+
+function rateLimitKey(kind, value) {
+  return "pp:rl:" + kind + ":" + sha256Hex(value).slice(0, 32);
+}
+
+function getUpstashConfig() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ""), token };
+}
+
+async function upstashPipeline(commands) {
+  const cfg = getUpstashConfig();
+  if (!cfg) return null;
+  try {
+    const response = await fetch(cfg.url + "/pipeline", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + cfg.token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(commands),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!Array.isArray(data) || data.some((item) => !item || item.error)) return null;
+    return data.map((item) => item.result);
+  } catch {
+    return null;
+  }
+}
+
+function pruneMemoryLimits(now) {
   if (failedAttempts.size <= RATE_LIMIT_MAX_ENTRIES) return;
   for (const [key, entry] of failedAttempts) {
-    if (entry.resetAt <= now) {
-      failedAttempts.delete(key);
-    }
+    if (entry.resetAt <= now) failedAttempts.delete(key);
   }
   if (failedAttempts.size > RATE_LIMIT_MAX_ENTRIES) {
     const overflow = failedAttempts.size - RATE_LIMIT_MAX_ENTRIES;
     let removed = 0;
     for (const key of failedAttempts.keys()) {
       failedAttempts.delete(key);
-      removed++;
-      if (removed >= overflow) break;
+      if (++removed >= overflow) break;
     }
   }
 }
 
-function getRateLimitRetryAfter(key, maxAttempts, now) {
+function memoryGet(key, now) {
   const entry = failedAttempts.get(key);
-  if (!entry) return 0;
+  if (!entry) return null;
   if (entry.resetAt <= now) {
     failedAttempts.delete(key);
-    return 0;
+    return null;
   }
-  if (entry.count >= maxAttempts) {
-    return Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
-  }
-  return 0;
+  return entry;
 }
 
-function recordFailedAttempt(key, now) {
-  pruneRateLimits(now);
-  const existing = failedAttempts.get(key);
-  if (!existing || existing.resetAt <= now) {
-    failedAttempts.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-  } else {
-    existing.count += 1;
+// limits: [{ key, max, windowS }] → bekleme süresi (sn), sınır aşılmadıysa 0
+async function getRetryAfter(limits) {
+  const now = Date.now();
+  const remote = await upstashPipeline(limits.flatMap((l) => [["GET", l.key], ["TTL", l.key]]));
+  let retryAfter = 0;
+  limits.forEach((l, i) => {
+    let count = 0;
+    let ttl = 0;
+    if (remote) {
+      count = Number(remote[2 * i]) || 0;
+      ttl = Number(remote[2 * i + 1]) || 0;
+    } else {
+      const entry = memoryGet(l.key, now);
+      if (entry) {
+        count = entry.count;
+        ttl = Math.ceil((entry.resetAt - now) / 1000);
+      }
+    }
+    if (count >= l.max) retryAfter = Math.max(retryAfter, ttl > 0 ? ttl : l.windowS);
+  });
+  return retryAfter;
+}
+
+async function recordFailure(limits) {
+  const remote = await upstashPipeline(
+    limits.flatMap((l) => [["INCR", l.key], ["EXPIRE", l.key, l.windowS, "NX"]])
+  );
+  if (remote) return;
+  const now = Date.now();
+  pruneMemoryLimits(now);
+  for (const l of limits) {
+    const entry = memoryGet(l.key, now);
+    if (entry) entry.count += 1;
+    else failedAttempts.set(l.key, { count: 1, resetAt: now + l.windowS * 1000 });
   }
 }
 
-function clearFailedAttempt(key) {
-  if (key) failedAttempts.delete(key);
+async function clearFailures(key) {
+  if (!key) return;
+  failedAttempts.delete(key);
+  await upstashPipeline([["DEL", key]]);
 }
 
 async function readJsonBody(req) {
@@ -285,6 +407,9 @@ function resolveTier(statuRaw) {
   ) {
     return { tier: "board", label: statuRaw || "Yönetim Kurulu" };
   }
+  if (norm.includes("ekip") || norm.includes("crew") || norm.includes("team")) {
+    return { tier: "team", label: statuRaw || "Ekip Üyesi" };
+  }
   if (
     norm.includes("takim") ||
     norm.includes("oyuncu") ||
@@ -294,7 +419,7 @@ function resolveTier(statuRaw) {
   ) {
     return { tier: "player", label: statuRaw || "Takım Oyuncusu" };
   }
-  return { tier: "member", label: statuRaw || "Aktif Üye" };
+  return { tier: "member", label: statuRaw || "Üye" };
 }
 
 function isStatusActive(statusRaw) {
@@ -409,50 +534,50 @@ module.exports = async function handler(req, res) {
   }
 
   const body = parsedBody.body;
-  const rawTokenOrId =
-    typeof body.token === "string"
-      ? body.token.trim()
-      : typeof body.id === "string"
-        ? body.id.trim()
-        : typeof body.t === "string"
-          ? body.t.trim()
-          : "";
-  const rawCode = typeof body.code === "string" ? body.code.trim() : "";
-  const rawPin = typeof body.pin === "string" ? body.pin.trim() : "";
+  const pickString = (...keys) => {
+    for (const k of keys) {
+      if (typeof body[k] === "string") return body[k].trim();
+    }
+    return "";
+  };
+  const rawVerify = pickString("verify", "v");
+  const rawTokenOrId = rawVerify ? "" : pickString("token", "id", "t");
+  const rawCode = pickString("code");
+  const rawPin = pickString("pin");
 
-  const isPinLogin = Boolean(rawCode && rawPin);
-  const isTokenLogin = !isPinLogin && Boolean(rawTokenOrId);
+  const isVerifyLogin = Boolean(rawVerify);
+  const isPinLogin = !isVerifyLogin && Boolean(rawCode && rawPin);
+  const isTokenLogin = !isVerifyLogin && !isPinLogin && Boolean(rawTokenOrId);
 
   if (
-    (!isPinLogin && !isTokenLogin) ||
-    rawTokenOrId.length > 64 ||
+    (!isVerifyLogin && !isPinLogin && !isTokenLogin) ||
+    rawVerify.length > 128 ||
+    rawTokenOrId.length > 128 ||
     rawCode.length > 64 ||
-    rawPin.length > 16
+    (isPinLogin && !PIN_PATTERN.test(rawPin))
   ) {
     sendJson(res, 400, {
       ok: false,
       error: "INVALID_CODE",
-      message: "Geçerli bir üye kodu + 4 haneli PIN veya doğrulama linki girin.",
+      message: "Geçerli bir üye kodu + 6 haneli PIN veya doğrulama linki girin.",
     });
     return;
   }
 
-  const now = Date.now();
-  const ipKey = "ip:" + getClientIp(req);
-  const codeNormKey = isPinLogin ? normalizeKey(rawCode) : "";
-  const codeKey = codeNormKey ? "code:" + codeNormKey : "";
+  const ipLimit = { key: rateLimitKey("ip", getClientIp(req)), ...RATE_LIMIT_IP };
+  const codeLimit = isPinLogin
+    ? { key: rateLimitKey("code", normalizeKey(rawCode)), ...RATE_LIMIT_CODE }
+    : null;
+  const activeLimits = codeLimit ? [ipLimit, codeLimit] : [ipLimit];
 
-  const retryAfter = Math.max(
-    getRateLimitRetryAfter(ipKey, RATE_LIMIT_MAX_IP, now),
-    codeKey ? getRateLimitRetryAfter(codeKey, RATE_LIMIT_MAX_CODE, now) : 0
-  );
+  const retryAfter = await getRetryAfter(activeLimits);
   if (retryAfter > 0) {
     res.setHeader("Retry-After", String(retryAfter));
     sendJson(res, 429, {
       ok: false,
       error: "RATE_LIMITED",
       retryAfter,
-      message: "Çok fazla hatalı deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.",
+      message: "Çok fazla hatalı deneme yapıldı. Lütfen bir süre bekleyip tekrar deneyin.",
     });
     return;
   }
@@ -479,73 +604,20 @@ module.exports = async function handler(req, res) {
   }
 
   const headers = rows[0].map(normalizeKey);
-  const colCode = findColumnIndex(headers, [
-    "uyekodu",
-    "uyeno",
-    "uyenumarasi",
-    "kod",
-    "code",
-    "id",
-    "passid",
-  ]);
-  const colToken = findColumnIndex(headers, [
-    "token",
-    "gizlikod",
-    "dogrulamakodu",
-    "secret",
-  ]);
-  const colPin = findColumnIndex(headers, [
-    "pin",
-    "pinkodu",
-    "pincode",
-    "sifre",
-    "parola",
-    "passcode",
-  ]);
-  const colName = findColumnIndex(headers, [
-    "adsoyad",
-    "adisoyadi",
-    "isim",
-    "ad",
-    "name",
-    "fullname",
-  ]);
+  const colCode = findColumnIndex(headers, ["uyekodu", "uyeno", "uyenumarasi", "kod", "code", "id", "passid"]);
+  const colTokenHash = findColumnIndex(headers, ["tokenhash", "tokenozeti"]);
+  const colToken = findColumnIndex(headers, ["token", "gizlikod", "dogrulamakodu", "secret"]);
+  const colPinHash = findColumnIndex(headers, ["pinhash", "pinozeti"]);
+  const colPin = findColumnIndex(headers, ["pin", "pinkodu", "pincode", "sifre", "parola", "passcode"]);
+  const colVerify = findColumnIndex(headers, ["verifytoken", "verifyid", "dogrulamakimligi", "qrkimligi"]);
+  const colName = findColumnIndex(headers, ["adsoyad", "adisoyadi", "isim", "ad", "name", "fullname"]);
   const colStudentNo = findColumnIndex(headers, [
-    "ogrencino",
-    "ogrencinumarasi",
-    "ogrencinumaraniz",
-    "ogrno",
-    "okulno",
-    "okulnumarasi",
-    "studentno",
-    "studentid",
-    "studentnumber",
-    "numara",
-    "no",
+    "ogrencino", "ogrencinumarasi", "ogrencinumaraniz", "ogrno", "okulno", "okulnumarasi",
+    "studentno", "studentid", "studentnumber", "numara", "no",
   ]);
-  const colStatusRole = findColumnIndex(headers, [
-    "statu",
-    "rol",
-    "kademe",
-    "role",
-    "tier",
-    "unvan",
-  ]);
-  const colTerm = findColumnIndex(headers, [
-    "donem",
-    "gecerlilik",
-    "gecerlilikdonemi",
-    "term",
-    "sezon",
-    "yil",
-  ]);
-  const colActive = findColumnIndex(headers, [
-    "durum",
-    "anlikdurum",
-    "status",
-    "aktif",
-    "active",
-  ]);
+  const colStatusRole = findColumnIndex(headers, ["statu", "rol", "kademe", "role", "tier", "unvan"]);
+  const colTerm = findColumnIndex(headers, ["donem", "gecerlilik", "gecerlilikdonemi", "term", "sezon", "yil"]);
+  const colActive = findColumnIndex(headers, ["durum", "anlikdurum", "status", "aktif", "active"]);
 
   if (colCode === -1 || colName === -1) {
     sendJson(res, 500, {
@@ -556,49 +628,100 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const queryNorm = isPinLogin ? rawCode.toLocaleUpperCase("tr-TR") : "";
-  const queryKey = isPinLogin ? normalizeKey(rawCode) : "";
+  const pepper = getPepper();
+  const allowPlainPin = String(process.env.PASS_ALLOW_PLAIN_PIN || "").trim() !== "0";
+  const cell = (r, col) => {
+    if (col === -1) return "";
+    const v = (r[col] || "").trim();
+    return isPlaceholderValue(v) ? "" : v;
+  };
+  const readRow = (r) => {
+    const plainToken = cell(r, colToken);
+    const storedHash = cell(r, colTokenHash).toLowerCase();
+    return {
+      code: (r[colCode] || "").trim(),
+      plainToken,
+      tokenHash: storedHash || (plainToken ? sha256Hex(plainToken) : ""),
+      pin: cell(r, colPinHash) || cell(r, colPin),
+      verifyToken: cell(r, colVerify),
+    };
+  };
+
+  const sessionInfo = isTokenLogin ? parseSessionToken(rawTokenOrId) : null;
+  const queryCodeKey = isPinLogin
+    ? normalizeKey(rawCode)
+    : sessionInfo
+      ? normalizeKey(sessionInfo.code)
+      : "";
+  const tokenInputHash = isTokenLogin && !sessionInfo ? sha256Hex(rawTokenOrId) : "";
+  const verifyInputHash = isVerifyLogin && colVerify === -1 ? sha256Hex(rawVerify) : "";
+
   let match = null;
-  let matchedToken = "";
+  let matchInfo = null;
+  let pinMisconfigured = false;
 
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
-    const rowCode = (r[colCode] || "").trim();
-    if (!rowCode) continue;
+    const info = readRow(r);
+    if (!info.code) continue;
+    // Fail-closed: kimlik bilgisi olmayan satır hiçbir modda eşleşmez
+    if (!info.tokenHash && !info.pin && !info.verifyToken) continue;
 
-    const rawRowToken = colToken !== -1 ? (r[colToken] || "").trim() : "";
-    const rowToken = isPlaceholderValue(rawRowToken) ? "" : rawRowToken;
-    const rawRowPin = colPin !== -1 ? (r[colPin] || "").trim() : "";
-    const rowPin = isPlaceholderValue(rawRowPin) ? "" : rawRowPin;
-
-    // Fail-closed: Hem Token hem PIN boşsa kimlik doğrulamasız erişime kesinlikle düşme
-    if (!rowToken && !rowPin) continue;
-
-    if (isPinLogin) {
-      // Mod 2: Üye Kodu + 4 Haneli PIN sabit-zamanlı eşleştirmesi
-      const codeMatches =
-        rowCode.toLocaleUpperCase("tr-TR") === queryNorm ||
-        normalizeKey(rowCode) === queryKey;
-      if (codeMatches) {
-        if (rowPin && timingSafeStringEqual(rowPin, rawPin)) {
-          match = r;
-          matchedToken = rowToken;
-        }
+    if (isVerifyLogin) {
+      const ok =
+        colVerify !== -1
+          ? Boolean(info.verifyToken) && timingSafeStringEqual(info.verifyToken, rawVerify)
+          : Boolean(info.tokenHash) && timingSafeStringEqual(info.tokenHash, verifyInputHash);
+      if (ok) {
+        match = r;
+        matchInfo = info;
         break;
       }
-    } else if (rowToken && !match) {
-      // Mod 1: Gizli Token ile tam (yalnızca .trim()) sabit-zamanlı eşleştirme
-      if (timingSafeStringEqual(rowToken, rawTokenOrId)) {
-        match = r;
-        matchedToken = rowToken;
+      continue;
+    }
+
+    if (isPinLogin || sessionInfo) {
+      if (normalizeKey(info.code) !== queryCodeKey) continue;
+      if (isPinLogin) {
+        if (info.pin.startsWith("h1:")) {
+          if (!pepper) {
+            pinMisconfigured = true;
+          } else if (timingSafeStringEqual(info.pin.toLowerCase(), computePinHash(info.code, rawPin, pepper))) {
+            match = r;
+            matchInfo = info;
+          }
+        } else if (info.pin && allowPlainPin && timingSafeStringEqual(info.pin, rawPin)) {
+          match = r;
+          matchInfo = info;
+        }
+      } else if (pepper && info.tokenHash) {
+        const expected = makeSessionToken(info.code, info.tokenHash, pepper);
+        if (timingSafeStringEqual(expected, rawTokenOrId)) {
+          match = r;
+          matchInfo = info;
+        }
       }
+      break;
+    }
+
+    if (info.tokenHash && timingSafeStringEqual(info.tokenHash, tokenInputHash)) {
+      match = r;
+      matchInfo = info;
+      break;
     }
   }
 
+  if (pinMisconfigured && !match) {
+    sendJson(res, 503, {
+      ok: false,
+      error: "NOT_CONFIGURED",
+      message: "Player Pass doğrulama servisi şu an yapılandırılıyor. Lütfen daha sonra tekrar deneyin.",
+    });
+    return;
+  }
+
   if (!match) {
-    const failNow = Date.now();
-    recordFailedAttempt(ipKey, failNow);
-    if (codeKey) recordFailedAttempt(codeKey, failNow);
+    await recordFailure(activeLimits);
 
     if (isPinLogin) {
       // PIN denemelerinde hafif yavaşlatma (kaba kuvvet koruması)
@@ -606,7 +729,7 @@ module.exports = async function handler(req, res) {
       sendJson(res, 401, {
         ok: false,
         error: "INVALID_CREDENTIALS",
-        message: "Üye kodu veya 4 haneli PIN hatalı. Lütfen kontrol edip tekrar deneyin.",
+        message: "Üye kodu veya PIN hatalı. Lütfen kontrol edip tekrar deneyin.",
       });
       return;
     }
@@ -614,32 +737,59 @@ module.exports = async function handler(req, res) {
     sendJson(res, 404, {
       ok: false,
       error: "NOT_FOUND",
-      message: "Bu koda ait bir Player Pass kaydı bulunamadı. Üye Kodu + 4 haneli PIN ile giriş yapmayı deneyin.",
+      message: isVerifyLogin
+        ? "Bu QR kod geçerli bir Player Pass'e ait değil ya da güncel değil. Üyeden kartını yenileyip QR'ı tekrar göstermesini isteyin."
+        : "Bu bağlantıya ait bir Player Pass kaydı bulunamadı. Üye Kodu ve PIN ile giriş yapmayı deneyin.",
     });
     return;
   }
 
-  clearFailedAttempt(codeKey);
+  if (codeLimit) await clearFailures(codeLimit.key);
 
-  const statuText = colStatusRole !== -1 ? (match[colStatusRole] || "").trim() : "Aktif Üye";
+  const statuText = colStatusRole !== -1 ? (match[colStatusRole] || "").trim() : "";
   const { tier, label } = resolveTier(statuText);
   const active = colActive !== -1 ? isStatusActive(match[colActive]) : false;
   const rawStudentNo = colStudentNo !== -1 ? (match[colStudentNo] || "").trim() : "";
-  const studentNo = isPlaceholderValue(rawStudentNo) ? "" : rawStudentNo;
+  const studentNo = isPlaceholderValue(rawStudentNo) ? "" : maskStudentNo(rawStudentNo);
+  const term = colTerm !== -1 && match[colTerm] ? match[colTerm].trim() : "2026–2027";
+  const publicMember = {
+    name: (match[colName] || "").trim(),
+    studentNo,
+    role: label,
+    tier,
+    term,
+    active,
+    statusText: active ? "AKTİF" : "PASİF",
+  };
+
+  // İşletme doğrulaması: yalnızca doğrulama bilgisi, hiçbir anahtar veya üye kodu yok
+  if (isVerifyLogin) {
+    sendJson(res, 200, {
+      ok: true,
+      mode: "verify",
+      verifiedAt: new Date().toISOString(),
+      member: publicMember,
+    });
+    return;
+  }
+
+  let passToken = "";
+  if (isTokenLogin) {
+    passToken = rawTokenOrId;
+  } else if (matchInfo.plainToken) {
+    passToken = matchInfo.plainToken;
+  } else if (pepper && matchInfo.tokenHash) {
+    passToken = makeSessionToken(matchInfo.code, matchInfo.tokenHash, pepper);
+  }
+  // QR kimliği: ayrı VerifyToken; eski kurulumda (sütun yoksa) geriye dönük olarak düz token
+  const verifyToken = matchInfo.verifyToken || (colVerify === -1 ? matchInfo.plainToken : "");
 
   sendJson(res, 200, {
     ok: true,
+    mode: "owner",
     verifiedAt: new Date().toISOString(),
-    passToken: matchedToken,
-    member: {
-      code: (match[colCode] || "").trim(),
-      name: (match[colName] || "").trim(),
-      studentNo,
-      role: label,
-      tier,
-      term: colTerm !== -1 && match[colTerm] ? match[colTerm].trim() : "2026–2027",
-      active,
-      statusText: active ? "AKTİF" : "PASİF",
-    },
+    passToken,
+    verifyToken,
+    member: { code: matchInfo.code, ...publicMember },
   });
 };

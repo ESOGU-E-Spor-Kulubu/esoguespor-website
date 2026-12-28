@@ -43,8 +43,8 @@
   <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/tokens.css?v=6">
-  <link rel="stylesheet" href="/pass.css?v=11">
-  <link rel="stylesheet" href="/theme-core.css?v=12">
+  <link rel="stylesheet" href="/pass.css?v=12">
+  <link rel="stylesheet" href="/theme-core.css?v=13">
   <script src="/theme-boot.js?v=12"></script>
 </head>
 
@@ -76,7 +76,8 @@
     <div id="localPreviewBar" class="local-preview-bar" hidden>
       <div class="local-preview-bar__label">Yerel Tasarım Önizleme (Canlı sitede gizlidir)</div>
       <div class="local-preview-bar__btns">
-        <button type="button" class="preview-chip" data-demo="member">Aktif Üye</button>
+        <button type="button" class="preview-chip" data-demo="member">Üye</button>
+        <button type="button" class="preview-chip" data-demo="team">Ekip Üyesi</button>
         <button type="button" class="preview-chip" data-demo="player">Takım Oyuncusu</button>
         <button type="button" class="preview-chip" data-demo="board">Yönetim Kurulu</button>
         <button type="button" class="preview-chip" data-demo="passive">Pasif Kart</button>
@@ -84,12 +85,12 @@
       </div>
     </div>
 
-    <!-- 1. Üye Kodu + 4 Haneli PIN Giriş Ekranı -->
+    <!-- 1. Üye Kodu + 6 Haneli PIN Giriş Ekranı -->
     <section id="viewLookup" class="panel-box" hidden>
       <p class="panel-eyebrow">Dijital Üyelik Doğrulama</p>
       <h1 class="panel-title">ESOGÜ Player Pass</h1>
       <p class="panel-desc">
-        Partner indirimleri ve etkinlik doğrulaması için <strong>Üye Kodunu</strong> ve <strong>4 haneli PIN</strong>'ini gir ya da özel kart linkinle aç.
+        Partner indirimleri ve etkinlik doğrulaması için <strong>Üye Kodunu</strong> ve <strong>6 haneli PIN</strong>'ini gir ya da özel kart linkinle aç.
       </p>
       <div id="lookupError" class="lookup-error" role="alert" hidden>
         <strong id="lookupErrorTitle"></strong>
@@ -112,7 +113,7 @@
           >
         </div>
         <div class="field-group">
-          <label class="field-label" for="lookupPin">4 Haneli PIN</label>
+          <label class="field-label" for="lookupPin">6 Haneli PIN</label>
           <input
             id="lookupPin"
             class="lookup-input lookup-input--pin"
@@ -121,8 +122,8 @@
             pattern="[0-9]*"
             autocomplete="current-password"
             enterkeyhint="go"
-            maxlength="8"
-            placeholder="••••"
+            maxlength="6"
+            placeholder="••••••"
           >
         </div>
         <button type="submit" class="btn-primary">Kartımı Aç</button>
@@ -137,7 +138,7 @@
       </p>
       <div class="join-promo">
         <span>Henüz Player Pass'in yok mu?</span>
-        <a href="/#katil">Aktif Üye Başvurusu Yap</a>
+        <a href="/#katil">Nasıl alırım?</a>
       </div>
     </section>
 
@@ -169,7 +170,7 @@
       <div id="verifyBanner" class="verify-banner verify-banner--active">
         <div class="verify-banner__left">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="verifyBannerText" aria-live="polite">AKTİF ÜYE DOĞRULANDI</span>
+          <span id="verifyBannerText" aria-live="polite">ÜYE DOĞRULANDI</span>
         </div>
         <span id="bannerClock" class="verify-banner__clock">--:--:--</span>
       </div>
@@ -196,7 +197,7 @@
 
             <div class="tier-badge">
               <span id="tierIcon" aria-hidden="true"></span>
-              <span id="memberRole">AKTİF ÜYE</span>
+              <span id="memberRole">ÜYE</span>
             </div>
           </div>
 
@@ -274,7 +275,7 @@
       </div>
 
       <p class="id-check-hint">
-        Anlaşmalı işletmeler indirim öncesinde karttaki <strong>Ad Soyad</strong> ve <strong>Öğrenci No</strong> bilgilerini öğrenci kimliğinizle karşılaştırabilir.
+        Anlaşmalı işletmeler indirim öncesinde karttaki <strong>Ad Soyad</strong> ve <strong>öğrenci numarasının son 4 hanesini</strong> öğrenci kimliğinizle karşılaştırabilir.
         <a href="/kvkk" class="inline-legal-link">KVKK Aydınlatma Metni</a>
       </p>
     </section>
@@ -287,10 +288,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/data.js?v=17" defer></script>
-  <script src="/themes.js?v=28" defer></script>
+  <script src="/data.js?v=18" defer></script>
+  <script src="/themes.js?v=29" defer></script>
   <script src="/qr.js?v=2" defer></script>
-  <script src="/pass.js?v=11" defer></script>
+  <script src="/pass.js?v=12" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

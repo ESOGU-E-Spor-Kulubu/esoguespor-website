@@ -39,9 +39,9 @@
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=6">
-  <link rel="stylesheet" href="style.css?v=38">
-  <link rel="stylesheet" href="theme-core.css?v=11">
-  <link rel="stylesheet" href="assistant.css?v=4">
+  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="theme-core.css?v=13">
+  <link rel="stylesheet" href="assistant.css?v=5">
   <script src="theme-boot.js?v=12"></script>
 </head>
 
@@ -173,14 +173,14 @@
         <div class="about-sticky-col">
           <span class="drawer-kicker">Kulüp Hikâyesi</span>
           <h1>ESOGÜ <span>E-Spor</span> Kulübü</h1>
-          <p class="about-lead">Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu <strong>ESOGÜ E-Spor Kulübü</strong>; oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek bir çatı altında buluşturur.</p>
-          <p class="about-body">Yalnızca ekran başında bir araya gelen bir topluluk değil; turnuva organizasyonundan içerik üretimine kadar öğrencilerin birlikte öğrendiği, ürettiği ve eğlendiği sürdürülebilir bir kulüp kültürü inşa ediyoruz.</p>
+          <p class="about-lead">Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu <strong>ESOGÜ E-Spor Kulübü</strong>, üniversitemizin Sağlık, Kültür ve Spor Daire Başkanlığı'na (SKS) bağlı bir öğrenci topluluğudur. Oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek bir çatı altında buluşturmayı amaçlıyoruz.</p>
+          <p class="about-body">Yeni kurulduk ve ilk ekibimizi oluşturuyoruz. Yalnızca ekran başında bir araya gelen bir topluluk değil; turnuva organizasyonundan içerik üretimine kadar öğrencilerin birlikte öğrendiği, ürettiği ve eğlendiği sürdürülebilir bir kulüp kültürü kurmak istiyoruz.</p>
           <div class="actions">
             <a class="btn-3d primary" href="/#katil">
-              <span class="btn-top">Aramıza Katıl</span>
+              <span class="btn-top">Topluluğa Katıl</span>
             </a>
-            <a class="btn-3d secondary" href="/">
-              <span class="btn-top">Ana Sayfaya Dön</span>
+            <a class="btn-3d secondary" href="/#ekip">
+              <span class="btn-top">Ekibe Başvur</span>
             </a>
           </div>
         </div>
@@ -190,25 +190,34 @@
             <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg></span>
             <div>
               <h2>Turnuva &amp; Rekabet</h2>
-              <p>Kampüs içi ve üniversiteler arası ödüllü turnuvalar ve şehir içi kafe elemeleriyle rekabeti canlı tutuyoruz.</p>
+              <p>Kampüs içi ve üniversiteler arası turnuvalar düzenlemeyi, şehirdeki internet kafe elemelerini topluluğumuza duyurmayı hedefliyoruz.</p>
             </div>
           </li>
           <li>
             <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users" /></svg></span>
             <div>
               <h2>Topluluk &amp; Buluşmalar</h2>
-              <p>Aktif bir oyun topluluğu, watchparty'ler ve buluşmalarla yeni arkadaşlıklar kazandırıyoruz.</p>
+              <p>WhatsApp ve sesli kanalımızda oyun arkadaşı bulmayı kolaylaştırıyor; watchparty ve buluşmalar planlıyoruz.</p>
             </div>
           </li>
           <li>
             <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-trending" /></svg></span>
             <div>
               <h2>Sektör &amp; Kariyer Buluşmaları</h2>
-              <p>Oyun geliştirme, yayın ve espor alanında çalışan konuklarla söyleşiler düzenleyerek sektörle köprü kuruyoruz.</p>
+              <p>Oyun geliştirme, yayın ve espor alanında çalışan konuklarla söyleşiler düzenleyerek sektörle köprü kurmak istiyoruz.</p>
             </div>
           </li>
         </ul>
       </div>
+    </section>
+
+    <!-- YÖNETİM KURULU (data.js -> BOARD; liste boşken gizli) -->
+    <section id="yonetim" class="section reveal" aria-labelledby="yonetim-title" hidden>
+      <span class="drawer-kicker">Ekibimiz</span>
+      <div class="sec-head">
+        <h2 id="yonetim-title">Yönetim Kurulu</h2>
+      </div>
+      <ul class="board-list" id="board-list"></ul>
     </section>
 
     <!-- SIKÇA SORULAN SORULAR (Doğrudan Görünür 2 Sütunlu Akordeon) -->
@@ -258,13 +267,6 @@
       </div>
     </section>
   </main>
-
-  <!-- SAĞ KENAR YÜZEN İLETİŞİM KULAKÇIĞI -->
-  <button type="button" class="drawer-edge-tab" data-drawer-open="contact" aria-label="İletişim kanallarını aç" title="İletişim Kanalları">
-    <span class="det-dot" aria-hidden="true"></span>
-    <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
-    <span>İletişim</span>
-  </button>
 
   <!-- SAĞDAN AÇILAN İLETİŞİM ÇEKMECESİ / MOBİLDE BOTTOM SHEET -->
   <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
@@ -363,6 +365,7 @@
         <div>
           <strong>ESOGÜ E-Spor Kulübü</strong>
           <p>Eskişehir Osmangazi Üniversitesi</p>
+          <p class="footer-sks">SKS'ye bağlı öğrenci topluluğu</p>
         </div>
       </div>
       <div class="footer-right">
@@ -394,10 +397,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=17" defer></script>
-  <script src="script.js?v=31" defer></script>
-  <script src="themes.js?v=28" defer></script>
-  <script src="assistant.js?v=2" defer></script>
+  <script src="data.js?v=18" defer></script>
+  <script src="script.js?v=32" defer></script>
+  <script src="themes.js?v=29" defer></script>
+  <script src="assistant.js?v=3" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

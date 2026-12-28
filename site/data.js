@@ -15,12 +15,21 @@
  * ETKİNLİK alanları:
  *   date          : "YYYY-AA-GG" ya da "YYYY-AA-GGTSS:DD" (örn. "2026-12-15T19:00")
  *   title, game, place : metin
+ *   gameCode      : (opsiyonel) takvim rengi ve filtresi: "lol" | "val" | "tft" | "gen" (varsayılan "gen")
+ *   placeLink     : (opsiyonel) mekânın harita bağlantısı
  *   link          : (opsiyonel) kayıt/bilgi bağlantısı
+ *   linkText      : (opsiyonel) yaklaşan etkinlikte kayıt butonunun yazısı (varsayılan "Kayıt Ol")
+ *   pastLinkText  : (opsiyonel) geçmiş etkinlikte link yazısı (varsayılan "Etkinlik Sayfası")
+ *   organizer     : (opsiyonel) etkinliği kulüp dışında biri düzenlediyse adı (örn. "optimi.gg");
+ *                   kartta "Düzenleyen: ..." olarak görünür. Kulübün kendi etkinliğinde boş bırakın.
  *   clubOrganized : (opsiyonel, boolean) true ise etkinlik Schema.org Event JSON-LD çıktısına eklenir
+ *                   (yalnızca kulübün kendi düzenlediği etkinliklerde true yapın)
  *   endDate       : (opsiyonel) bitiş tarihi ("YYYY-AA-GG" veya "YYYY-AA-GGTSS:DD", JSON-LD)
  *   isFree        : (opsiyonel, boolean) true ise ücretsiz katılım bilgisi (JSON-LD offers) eklenir
  *   image         : (opsiyonel) etkinlik görsel yolu veya tam URL (JSON-LD; boşsa varsayılan görsel kullanılır)
- *   Etkinlik listesi boşsa "Etkinlikler" bölümü ve menü bağlantısı gizlenir.
+ *   Geçmiş etkinlikler silinmez: takvimde "Tamamlandı" rozetiyle, listede "Geçmiş Etkinlikler" altında görünür.
+ *   Yaklaşan etkinlik yokken liste bunu söyler ve geçmiş etkinlikleri gösterir.
+ *   Liste tamamen boşsa takvim yine görünür ve "planlı etkinlik yok" mesajı verir.
  *
  * DÖNEMSEL TEMA (SEASONAL_THEME) — Ana site ve Player Pass (/pass) için ortak:
  *   "auto"       : Takvime göre otomatik çalışır.
@@ -48,22 +57,32 @@ const TOURNAMENT_TICKER = [
   "ESOGÜ E-SPOR"
 ];
 
+/*
+ * KATILIM BAĞLANTILARI
+ *   MEMBER_SIGNUP_URL : Herkese açık, kısa "Üye Kaydı" formu (Player Pass Üye Kartı için).
+ *                       Boşken sitedeki "Üye Kaydı" butonları gizlenir ve "yakında" notu görünür.
+ *                       Form hazır olunca Google Forms bağlantısını buraya yapıştırın.
+ *   TEAM_APPLY_URL    : Kurucu / aktif ekip başvuru formu (görev almak isteyenler, Ekip Kartı).
+ */
+const MEMBER_SIGNUP_URL = "https://forms.gle/5mpoU2U3f4v8swqAA";
+const TEAM_APPLY_URL = "/kayit";
+
 const ANNOUNCEMENTS = [
   {
-    tag: "Kayıtlar Açık",
-    title: "Aktif Üye Alımları Açık",
-    text: "League of Legends, VALORANT ve Teamfight Tactics turnuvalarımızda mücadele etmek veya topluluk etkinliklerimize katılmak için kayıt formunu doldur.",
+    tag: "Başvurular Açık",
+    title: "Kurucu Ekibimizi Kuruyoruz",
+    text: "Kulübü birlikte büyütmek, organizasyon, sosyal medya veya sponsorluk alanlarında düzenli görev almak istiyorsan ekip başvurusu yap. Sadece oynamak ve etkinlikleri takip etmek için WhatsApp topluluğumuz yeterli.",
     image: "img/duyurular/kayit.webp",
     width: 1920,
     height: 1080,
-    alt: "ESOGÜ E-Spor Kulübü aktif üye alımları açık",
-    link: "/kayit",
-    linkText: "Kayıt Formu"
+    alt: "ESOGÜ E-Spor Kulübü ekip başvuruları açık",
+    link: "/#katil",
+    linkText: "Nasıl Katılırım?"
   },
   {
     tag: "Final Haftası",
-    title: "Final Haftasında Başarılar — Bahar Sezonu Geliyor",
-    text: "Tüm ESOGÜ öğrencilerine final sınavlarında başarılar! Sınavlar biter bitmez LoL, VALORANT ve TFT kulüp etkinlikleriyle geri dönüyoruz; duyurular için WhatsApp topluluğumuzda yerini al.",
+    title: "Final Haftasında Başarılar — Bahar Dönemi Geliyor",
+    text: "Tüm ESOGÜ öğrencilerine final sınavlarında başarılar! Bahar döneminde ilk kulüp etkinliklerimizle karşınızda olacağız; duyurular için WhatsApp topluluğumuzda yerini al.",
     image: "img/duyurular/genelduyuru.webp",
     width: 1920,
     height: 1080,
@@ -75,24 +94,53 @@ const ANNOUNCEMENTS = [
   }
 ];
 
-const EVENTS = [];
+const EVENTS = [
+  {
+    date: "2026-12-19T11:00",
+    title: "Eskişehir LoL Kafe Kupası Elemesi — MCY E-Spor",
+    game: "League of Legends",
+    gameCode: "lol",
+    place: "MCY E-Spor internet kafe",
+    placeLink: "https://maps.app.goo.gl/2UEf1bvgTjZJKhNy7",
+    organizer: "optimi.gg",
+    link: "https://optimi.gg/eskisehir---lol-kafe-kupasi-elemesi---mcy-espor"
+  },
+  {
+    date: "2026-12-20T11:00",
+    title: "Eskişehir LoL Kafe Kupası Elemesi — LEO Game Center",
+    game: "League of Legends",
+    gameCode: "lol",
+    place: "LEO Game Center internet kafe",
+    placeLink: "https://maps.app.goo.gl/pLUo6HTbgL7AMqkZA",
+    organizer: "optimi.gg",
+    link: "https://optimi.gg/eskisehir---lol-kafe-kupasi-elemesi---leo-game-center"
+  }
+];
 
 const FAQS = [
   {
+    q: "Topluluğa katılmak ile ekibe katılmak arasındaki fark ne?",
+    a: "Topluluk herkese açık ve ücretsiz: oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli, form doldurman gerekmez. Ekip ise kulübün işleyişinde düzenli görev almak isteyenler için; organizasyon, sosyal medya ve tasarım ya da sponsorluk alanlarında çalışmak istiyorsan ekip başvuru formunu doldur."
+  },
+  {
+    q: "Player Pass nedir, nasıl alırım?",
+    a: "Player Pass, anlaşmalı işletmelerde gösterdiğin QR doğrulamalı dijital üye kartıdır. Kısa üye kaydını dolduran ESOGÜ öğrencileri Üye Kartı, kulüpte görev alan ekip üyeleri Ekip Kartı alır. Üye kaydı formunu doldurduktan sonra kaydın onaylanınca kartın e-postana gelir."
+  },
+  {
     q: "Kulübe katılmak için belirli bir rank veya seviye gerekiyor mu?",
-    a: "Hayır. İster rekabetçi turnuvalarda mücadele etmek iste, ister haftalık topluluk lobilerinde keyifli vakit geçir; her seviyeden ESOGÜ öğrencisine kapımız açık."
+    a: "Hayır. İster rekabetçi turnuvalarda yarışmak iste, ister sadece keyif için oyna; her seviyeden oyuncuya kapımız açık."
   },
   {
     q: "Sadece Eskişehir Osmangazi Üniversitesi öğrencileri mi katılabilir?",
-    a: "Resmi kulüp üyeliği ESOGÜ öğrencilerine yöneliktir. Ancak sesli iletişim kanalımızdaki topluluk sohbetlerine ve açık duyurularımıza oyun kültürünü paylaşan tüm arkadaşlarımız katılabilir."
+    a: "Kulüp üyeliği, ekip başvurusu ve Player Pass ESOGÜ öğrencilerine yöneliktir. WhatsApp ve sesli iletişim kanalımızdaki topluluk sohbetlerine ise oyun kültürünü paylaşan tüm arkadaşlarımız katılabilir."
   },
   {
     q: "LoL, VALORANT ve TFT dışında başka oyunlar da oynanıyor mu?",
-    a: "Ana turnuva odağımız bu üç oyun olsa da sesli iletişim kanalımızda farklı oyunlar için de takım arkadaşları bulabilir, topluluk taleplerine göre düzenlenen özel etkinliklere katılabilirsin."
+    a: "Ana odağımız bu üç oyun olsa da sesli iletişim kanalımızda farklı oyunlar için de takım arkadaşları bulabilirsin. Topluluktan gelen taleplere göre başka oyunlarda da etkinlik düzenleyebiliriz."
   },
   {
-    q: "Oyuncu olmak dışında organizasyon, tasarım veya yayın ekibinde yer alabilir miyim?",
-    a: "Kesinlikle! Yeni kurulan dinamik bir topluluk olarak grafik tasarım, sosyal medya, video kurgu, turnuva organizasyonu ve yayın alanlarında birlikte üretmek isteyen tüm arkadaşlarımızı bekliyoruz. Kayıt formunda ilgi alanını belirtmen yeterli."
+    q: "Oyuncu olmak dışında organizasyon, tasarım veya sponsorluk ekibinde yer alabilir miyim?",
+    a: "Kesinlikle! Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Organizasyon ve saha, sosyal medya ve tasarım ya da sponsorluk ve kurumsal iletişim alanlarında görev almak istiyorsan ekip başvuru formunu doldur."
   },
   {
     q: "Kulüp üyeliği ve etkinliklere katılım ücretli mi?",
@@ -103,6 +151,16 @@ const FAQS = [
     a: "Tüm güncel turnuva, buluşma ve duyurularımızı WhatsApp topluluğumuzdan, Instagram hesabımızdan ve web sitemizdeki Duyurular ile Takvim bölümlerinden anlık olarak paylaşıyoruz."
   }
 ];
+
+/*
+ * YÖNETİM KURULU (hakkimizda.html "Ekibimiz" bölümü)
+ *   name  : Ad Soyad
+ *   role  : Görev (örn. "Başkan", "Sponsorluk Sorumlusu")
+ *   image : (opsiyonel) kare fotoğraf yolu (örn. "img/ekip/ad-soyad.webp"); boşsa baş harfler gösterilir
+ *   link  : (opsiyonel) LinkedIn vb. profil bağlantısı
+ * Liste boşken bölüm gizlenir. Sitede görünecek herkesin yazılı onayını alın.
+ */
+const BOARD = [];
 
 /*
  * SPONSORLAR & ANLAŞMALI İŞLETMELER (sponsorlar.html):

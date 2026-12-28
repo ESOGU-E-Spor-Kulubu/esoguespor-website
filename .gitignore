@@ -2,9 +2,12 @@
 *
 !.gitignore
 !README.md
+!DEVIR.md
 !LICENSE
 !vercel.json
 !api/
 !api/**
 !site/
 !site/**
+!scripts/
+!scripts/**

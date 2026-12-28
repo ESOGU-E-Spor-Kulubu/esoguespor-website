@@ -622,7 +622,8 @@ html.light-mode .lookup-error strong {
 }
 
 /* Kademe 2: TAKIM OYUNCUSU (Enerjik Turuncu / Agresif Espor Kadrosu) */
-.pass-card[data-tier="player"] {
+.pass-card[data-tier="player"],
+.pass-card[data-tier="team"] {
   --accent: #F4A261;
   --accent-2: #ea580c;
   --accent-rgb: 244, 162, 97;

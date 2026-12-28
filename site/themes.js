@@ -676,7 +676,7 @@
     const densityScale = isPassPage ? 0.72 : 1;
 
     if (activeTheme === 'winter') {
-      const flakeCount = Math.round((isMobile ? 42 : 70) * densityScale);
+      const flakeCount = Math.round((isMobile ? 24 : 70) * densityScale); // Dar ekranda kar metnin arkasından daha seyrek geçer
       for (let i = 0; i < flakeCount; i++) {
         const layer = i % 3;
         particles.push({

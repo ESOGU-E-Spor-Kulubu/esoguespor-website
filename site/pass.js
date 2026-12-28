@@ -1,9 +1,9 @@
 /**
  * ESOGÜ E-Spor Kulübü — Dijital Player Pass İstemci Motoru
  * - Tek tık özel link (/pass/<TOKEN>) -> telefona (localStorage) otomatik kaydeder
- * - Yedek manuel giriş: Üye Kodu + 4 Haneli PIN -> telefona otomatik kaydeder
- * - İşletme QR doğrulama (?verify=1) -> cihaza kaydetmeden anlık doğrulama açar
- * - 3 kademe teması (Aktif Üye / Takım Oyuncusu / Yönetim Kurulu) + Anti-SS canlı saat & 3D tilt
+ * - Yedek manuel giriş: Üye Kodu + 6 Haneli PIN -> telefona otomatik kaydeder
+ * - İşletme QR doğrulama (/pass/<VerifyToken>?verify=1) -> cihaza kaydetmeden, yalnızca doğrulama bilgisiyle açar
+ * - 4 kademe teması (Üye / Ekip Üyesi / Takım Oyuncusu / Yönetim Kurulu) + Anti-SS canlı saat & 3D tilt
  */
 (function () {
   "use strict";
@@ -13,9 +13,15 @@
   const TIER_META = {
     member: {
       tagline: "OFFICIAL MEMBER PASS",
-      sub: "ESOGÜ AKTİF ÜYE",
+      sub: "ESOGÜ ÜYE",
       icon:
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    },
+    team: {
+      tagline: "OFFICIAL CREW PASS",
+      sub: "ESOGÜ EKİP ÜYESİ",
+      icon:
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     },
     player: {
       tagline: "OFFICIAL ROSTER PASS",
@@ -36,9 +42,19 @@
     member: {
       code: "ESOGU-042",
       name: "Emre Kaya",
-      studentNo: "152120231042",
-      role: "Aktif Üye",
+      studentNo: "••••1042",
+      role: "Üye",
       tier: "member",
+      term: "2026–2027",
+      active: true,
+      statusText: "AKTİF",
+    },
+    team: {
+      code: "ESOGU-007",
+      name: "Zeynep Arslan",
+      studentNo: "••••1007",
+      role: "Ekip Üyesi",
+      tier: "team",
       term: "2026–2027",
       active: true,
       statusText: "AKTİF",
@@ -46,7 +62,7 @@
     player: {
       code: "ESOGU-011",
       name: "Mert Demir",
-      studentNo: "152120221018",
+      studentNo: "••••1018",
       role: "Takım Oyuncusu",
       tier: "player",
       term: "2026–2027",
@@ -56,7 +72,7 @@
     board: {
       code: "ESOGU-001",
       name: "Kadir Yılmaz",
-      studentNo: "152120211005",
+      studentNo: "••••1005",
       role: "Yönetim Kurulu",
       tier: "board",
       term: "2026–2027",
@@ -66,8 +82,8 @@
     passive: {
       code: "ESOGU-099",
       name: "Örnek Pasif Üye",
-      studentNo: "152120201099",
-      role: "Aktif Üye",
+      studentNo: "••••1099",
+      role: "Üye",
       tier: "member",
       term: "2025–2026",
       active: false,
@@ -136,6 +152,7 @@
   const urlParams = new URLSearchParams(window.location.search);
   let isVerifyMode = urlParams.get("verify") === "1";
   let activePassToken = "";
+  let activeVerifyToken = "";
   let lastFailedToken = "";
   let lastFailedFromSaved = false;
   let clockTimer = null;
@@ -294,11 +311,11 @@
     );
   }
 
-  function renderMemberCard(member, passToken) {
+  function renderMemberCard(member, passToken, verifyToken) {
     const tierKey = TIER_META[member.tier] ? member.tier : "member";
     const meta = TIER_META[tierKey];
     const isActive = Boolean(member.active);
-    const safeRole = String(member.role || "Aktif Üye");
+    const safeRole = String(member.role || "Üye");
     const safeName = String(member.name || "—");
     const safeCode = String(member.code || "—");
 
@@ -306,6 +323,7 @@
     const hasPassToken = Boolean(cleanPassToken);
 
     activePassToken = cleanPassToken;
+    activeVerifyToken = String(verifyToken || "").trim();
     lastFailedToken = "";
     lastFailedFromSaved = false;
 
@@ -354,9 +372,9 @@
       "meta-cell__value " +
       (isActive ? "status-pill--active" : "status-pill--passive");
 
-    // Yerel SVG QR Kod (?verify=1 ekli — kafe görevlisinin telefonuna kaydetmez)
-    if (hasPassToken) {
-      const qrUrl = buildQrVerifyUrl(activePassToken);
+    // Yerel SVG QR Kod: giriş anahtarını değil, yalnızca ayrı doğrulama kimliğini (VerifyToken) taşır
+    if (activeVerifyToken) {
+      const qrUrl = buildQrVerifyUrl(activeVerifyToken);
       try {
         els.qrBox.innerHTML = window.ESOGU_QR.toSvg(qrUrl, 2);
       } catch {
@@ -544,7 +562,7 @@
           reportError(
             "Giriş Başarısız",
             (data && data.message) ||
-              "Üye kodu veya 4 haneli PIN hatalı. Bilgilerini kontrol edip tekrar dene."
+              "Üye kodu veya PIN hatalı. Bilgilerini kontrol edip tekrar dene."
           );
           return;
         }
@@ -564,7 +582,7 @@
         reportError(
           "Kart Bulunamadı",
           (data && data.message) ||
-            "Bu koda ait kayıtlı bir Player Pass bulunamadı. Üye Kodu ve 4 haneli PIN ile tekrar dene."
+            "Bu koda ait kayıtlı bir Player Pass bulunamadı. Üye Kodu ve 6 haneli PIN ile tekrar dene."
         );
         return;
       }
@@ -578,6 +596,9 @@
       }
 
       const passToken = String(data.passToken || "").trim();
+      const verifyToken = isVerifyMode
+        ? String(opts.retryToken || "").trim()
+        : String(data.verifyToken || "").trim();
 
       // Üye kendi cihazındaysa yalnızca geçerli token varsa kaydet ve adres çubuğundan gizli token'ı temizle
       if (!isVerifyMode) {
@@ -594,7 +615,7 @@
       }
 
       clearLookupError();
-      renderMemberCard(data.member, passToken);
+      renderMemberCard(data.member, passToken, verifyToken);
     } catch (err) {
       if (mySeq !== reqSeq) return;
       const isTimeout =
@@ -620,7 +641,7 @@
 
   function fetchByToken(token, fromSavedDevice, inlineForm) {
     return requestPass(
-      { token },
+      isVerifyMode ? { verify: token } : { token },
       {
         fromSavedDevice: Boolean(fromSavedDevice),
         inlineForm: Boolean(inlineForm),
@@ -761,6 +782,10 @@
   });
 
   els.refreshBtn.addEventListener("click", () => {
+    if (isVerifyMode && activeVerifyToken) {
+      fetchByToken(activeVerifyToken, false);
+      return;
+    }
     if (activePassToken) {
       const savedToken = !isVerifyMode ? loadDeviceToken() : "";
       const isSavedSession = Boolean(savedToken && savedToken === activePassToken);
@@ -776,7 +801,7 @@
     els.lookupPin.value = "";
     showInlineLookupError(
       "Yeniden Doğrulama Gerekli",
-      "Bu kart için özel doğrulama bağlantısı tanımlı değil. Güncel durumu görmek için Üye Kodu ve 4 haneli PIN ile tekrar giriş yap."
+      "Bu kart için özel doğrulama bağlantısı tanımlı değil. Güncel durumu görmek için Üye Kodu ve 6 haneli PIN ile tekrar giriş yap."
     );
   });
 
@@ -840,7 +865,7 @@
         return;
       }
       if (LOCAL_DEMOS[mode]) {
-        renderMemberCard(LOCAL_DEMOS[mode], LOCAL_DEMOS[mode].code);
+        renderMemberCard(LOCAL_DEMOS[mode], LOCAL_DEMOS[mode].code, LOCAL_DEMOS[mode].code);
       }
     });
   }
@@ -857,7 +882,7 @@
   const savedToken = !isVerifyMode ? loadDeviceToken() : "";
 
   if (localDemoParam && LOCAL_DEMOS[localDemoParam]) {
-    renderMemberCard(LOCAL_DEMOS[localDemoParam], LOCAL_DEMOS[localDemoParam].code);
+    renderMemberCard(LOCAL_DEMOS[localDemoParam], LOCAL_DEMOS[localDemoParam].code, LOCAL_DEMOS[localDemoParam].code);
   } else if (urlToken) {
     fetchByToken(urlToken, false);
   } else if (savedToken) {

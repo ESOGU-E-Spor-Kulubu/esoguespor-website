@@ -1,0 +1,197 @@
+# ESOGÜ E-Spor Kulübü — Teknik Devir ve İşletme Rehberi
+
+Bu belge, kulübün web sitesi, Player Pass ve e-posta altyapısının **kimde, nerede ve nasıl** yönetildiğini anlatır.
+Yönetim değiştiğinde ya da bir hesaba erişim gerektiğinde ilk bakılacak yer burasıdır.
+
+> **Bu repo herkese açıktır.** Bu belgeye şifre, API anahtarı, kişisel e-posta adresi veya telefon yazmayın.
+> Kimin hangi hesapta yetkili olduğunu gösteren **erişim listesi**, kulübün ortak Google Drive'ında
+> yalnızca yönetim kuruluyla paylaşılan bir belgede tutulur (bkz. [Erişim listesi şablonu](#erişim-listesi-şablonu)).
+
+---
+
+## 1. Servis Haritası
+
+| Servis | Ne için kullanılıyor | Nerede yönetilir | Olması gereken sahiplik |
+| --- | --- | --- | --- |
+| **GitHub** | Sitenin kaynak kodu. `main` dalına gönderilen her değişiklik otomatik yayına çıkar. | github.com → repo | Kulüp adına bir **GitHub organizasyonu**; en az 2 yönetici |
+| **Vercel** | Sitenin barındırılması, sunucu fonksiyonları (`api/`), ortam değişkenleri, Web Analytics | vercel.com → proje | Bir **Vercel takımı** ya da projede en az 2 yetkili |
+| **Squarespace Domains** | `esoguespor.org` alan adı kaydı **ve DNS kayıtları** (MX, SPF, DKIM, DMARC) | Squarespace → Domains | Kulübün ortak hesabı; **otomatik yenileme açık**; en az 2 yönetici |
+| **ImprovMX** | `@esoguespor.org` adreslerine gelen e-postaları kulübün Gmail kutusuna yönlendirir | improvmx.com | Kulübün ortak Google hesabıyla |
+| **Resend** | Player Pass (`pass@`) ve toplu duyuru (`duyuru@`) e-postalarını gönderir | resend.com | Kulübün ortak Google hesabıyla |
+| **Google (kulüp hesabı)** | Ekip Başvuru Formu, Üye Kayıt Formu, Player Pass tablosu, Apps Script, Gmail kutusu | Google Drive / Forms / Sheets | **Kulübün ortak hesabı sahip olmalı**, kişisel hesaplar düzenleyici |
+| **Upstash Redis** | Player Pass hatalı giriş denemesi sınırları | console.upstash.com veya Vercel → Storage | Vercel projesine bağlı |
+| **WhatsApp Topluluğu** | Üye iletişimi (`/whatsapp` adresi buraya yönlenir) | WhatsApp | En az 2 yönetici |
+| **Instagram, LinkedIn, X** | Sosyal medya | İlgili uygulamalar | Kulübün ortak e-postasıyla, en az 2 yetkili |
+
+**Temel kural:** Hiçbir servis tek bir kişinin kişisel hesabına bağlı kalmamalı. O kişi mezun olduğunda kulüp
+alan adını, siteyi veya üye listesini kaybedebilir.
+
+---
+
+## 2. Gizli Değerler Nerede Durur?
+
+Gizli değerler **asla koda veya bu belgeye** yazılmaz. Yalnızca aşağıdaki yerlerde tutulur.
+
+### Vercel → Settings → Environment Variables
+
+| Değişken | Ne işe yarar |
+| --- | --- |
+| `PASS_SHEET_CSV_URL` | Player Pass tablosunun **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi |
+| `PASS_PIN_PEPPER` | PIN hash'i ve kayıtlı cihaz oturumları için gizli değer. Apps Script'tekiyle **birebir aynı** olmalı |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (ya da `KV_REST_API_URL`, `KV_REST_API_TOKEN`) | Kalıcı deneme sınırı |
+| `PASS_ALLOW_PLAIN_PIN` | `0` ise tablodaki düz PIN'ler kabul edilmez (geçiş bittikten sonra) |
+| `WHATSAPP_URL` | `/whatsapp` adresinin yönlendiği WhatsApp topluluğu davet bağlantısı |
+| `VOICE_CHANNEL_URL` | `/sesli-kanal` adresinin yönlendiği sesli kanal bağlantısı |
+
+Ortam değişkeni değiştirildikten sonra **Deployments → ⋯ → Redeploy** yapılmadan yeni değer devreye girmez.
+
+### Apps Script → Proje Ayarları → Komut Dosyası Özellikleri
+
+| Özellik | Ne işe yarar |
+| --- | --- |
+| `RESEND_API_KEY` | Resend üzerinden e-posta gönderimi |
+| `PASS_PIN_PEPPER` | Vercel'deki ile aynı değer |
+
+Apps Script'in kaynak kodu repoda `scripts/player-pass-apps-script.gs` olarak durur. E-tablodaki kod değiştirilirse
+bu dosya da güncellenmeli (ya da tersi); ikisi farklılaşırsa bir sonraki kişi yanlış kodu yapıştırabilir.
+
+### Player Pass tablosu
+
+| Sekme | İçerik | Yayınlanır mı? |
+| --- | --- | --- |
+| `Sayfa1` | Yönetimin çalıştığı ana tablo: düz PIN, kart linki, e-posta, izinler | **Asla** |
+| `API` | Script'in otomatik ürettiği kopya: yalnızca hash'ler ve maskeli öğrenci no | **Evet, yalnızca bu** |
+| `Form Yanıtları 1` | Ekip Başvuru Formu yanıtları | Hayır |
+| `Form Yanıtları 2` | Üye Kayıt Formu yanıtları | Hayır |
+| `Duyuru` | Toplu duyuru taslağı ve gönderim kaydı | Hayır |
+
+`API` sekmesine elle dokunmayın; her düzenlemede Sayfa1'den yeniden üretilir.
+
+---
+
+## 3. Rutin İşler
+
+### Yeni üye / ekip üyesi onayı
+
+1. Form yanıtı `Sayfa1`'e **PASİF** olarak düşer.
+2. Öğrenci numarasının ESOGÜ formatında olduğunu kontrol edin.
+3. `Durum` sütununu **AKTİF** yapın. Player Pass e-postası otomatik gider.
+
+### Üye Kartı sahibi ekibe başvurdu
+
+`Statü` hücresi **sarı** olur ve hücreye başvuru tarihi not olarak düşer. Kabul edilirse Statü'yü
+`Ekip Üyesi` yapın ve sarı rengi kaldırın; reddedilirse yalnızca rengi ve notu kaldırın.
+
+### Kart iptali (ayrılma, mezuniyet, kötüye kullanım)
+
+`Durum` → **PASİF**. API sekmesi hemen güncellenir. Google'ın yayınladığı CSV birkaç dakika gecikmeyle yenilenir,
+site de 45 saniye önbellekte tutar. Yani iptal birkaç dakika içinde işletme doğrulamasına yansır.
+
+### Telefonunu kaybeden ya da linki sızan üye
+
+1. O satırdaki `Token`, `PIN` ve `VerifyToken` hücrelerini silin. Script yenilerini otomatik üretir.
+2. Satırı seçip **⚡ ESOGÜ Pass → Seçili Satıra Maili Tekrar Gönder**.
+Eski link, PIN ve QR hemen geçersiz olur.
+
+### Silme talebi (KVKK)
+
+Kartı PASİF yapın ve en geç **30 gün** içinde `Sayfa1` ile ilgili `Form Yanıtları` sekmesindeki satırı silin.
+Talebe yanıt süresi en fazla 30 gündür (`/kvkk`, 6. bölüm).
+
+### Toplu duyuru
+
+**⚡ ESOGÜ Pass → Duyuru Sekmesini Hazırla**, ardından önce **Test Alıcısına Gönder**, sonra **Duyuruyu Gönder**.
+Duyuru yalnızca AKTİF ekip üyelerine ve `Duyuru İzni` sütunu **EVET** olan AKTİF üyelere gider.
+Bu sütunu elle doldurmayın; izin yalnızca formdan gelmelidir.
+
+### Etkinlik fotoğrafı paylaşmadan önce
+
+Fotoğraftaki kişilerin `Fotoğraf İzni` sütununun **EVET** olduğunu kontrol edin.
+
+### Site içeriği (duyuru, etkinlik, SSS, yönetim kurulu)
+
+Tamamı `site/data.js` dosyasından yönetilir. Ayrıntı: [README.md](README.md) içindeki "İçerik Nasıl Güncellenir?" bölümü.
+CSS veya JS dosyası değiştirildiğinde HTML dosyalarındaki `?v=` numarasını bir artırın; yoksa ziyaretçiler eski sürümü görebilir.
+
+---
+
+## 4. Dönem Takvimi
+
+| Ne zaman | Ne yapılır | Nerede |
+| --- | --- | --- |
+| **Her Eylül (yeni akademik yıl)** | Yenilenmeyen kartları PASİF yapın; 30 gün içinde silin | `Sayfa1` |
+| | Yeni dönem adını yazın (ör. `2027-2028`) | Apps Script → `CONFIG.DEFAULT_TERM` (+ `scripts/` kopyası) |
+| | Form yanıt sekmelerini temizleyin (Sayfa1'e aktarılmış olanlar) | `Form Yanıtları 1` ve `2` |
+| | Yönetim kurulu değiştiyse Bölüm 5'i uygulayın | |
+| **Her Aralık** | Final haftası tarihlerini yeni yıl için güncelleyin (şu an yalnızca **4–15 Ocak 2027** tanımlı) | `site/themes.js` (`finals` satırı) ve `site/theme-boot.js` (aynı tarih) |
+| **Her dönem sonu** | Reddedilen ekip başvurularını silin (değerlendirmeden en geç 3 ay sonra) | `Sayfa1`, `Form Yanıtları 1` |
+| **Alan adı yenileme tarihinden 1 ay önce** | Otomatik yenilemenin açık ve ödeme yönteminin geçerli olduğunu kontrol edin | Squarespace → Domains |
+| **Yılda bir** | Erişim listesini gözden geçirin; ayrılanların yetkisini kaldırın | Tüm servisler |
+| **Yılda bir** | KVKK metnini uygulamayla karşılaştırın; değiştiyse "Son güncelleme" tarihini yenileyin | `site/kvkk.html` |
+
+Diğer dönemsel temalar (kış, sakura, milli bayramlar vb.) her yıl aynı tarihlerde kendiliğinden çalışır;
+listesi `site/data.js` içindeki `SEASONAL_THEME` açıklamasındadır.
+
+---
+
+## 5. Yönetim Değişimi (Devir Günü Kontrol Listesi)
+
+Giden ve gelen sorumlu **birlikte** yapar.
+
+- [ ] Gelen kişi her servise (Bölüm 1) **kendi hesabıyla** yönetici olarak eklendi ve girişi denedi.
+- [ ] Giden kişinin yetkisi kaldırıldı (GitHub, Vercel, Squarespace, Google dosyaları, ImprovMX, Resend, Upstash, WhatsApp, sosyal medya).
+- [ ] Giden kişinin erişimi olan gizli değerler yenilendi:
+  - [ ] **Resend API anahtarı:** Resend'de yeni anahtar oluşturun, Apps Script'e yazın, eskisini silin.
+  - [ ] **Upstash token:** Upstash'te yenileyin, Vercel'e yazın, Redeploy.
+  - [ ] **WhatsApp davet bağlantısı** (gerekirse): WhatsApp'ta sıfırlayın, `WHATSAPP_URL`'yi güncelleyin.
+  - [ ] **`PASS_PIN_PEPPER`** yalnızca sızdığından şüpheleniliyorsa değiştirilir. Değişirse Vercel ve Apps Script'te aynı anda güncelleyin, ardından **🔐 Güvenlik Yükseltmesi: Tüm PIN ve Linkleri Yenile** ve **Onaylı (AKTİF) Üyelere Mail Gönder**.
+- [ ] `site/data.js` → `BOARD` listesi güncellendi (yeni üyelerin yazılı onayıyla).
+- [ ] KVKK metnindeki iletişim bilgisi hâlâ doğru.
+- [ ] Erişim listesi belgesi güncellendi.
+
+---
+
+## 6. Bir Şey Bozulursa
+
+| Belirti | Önce buna bakın |
+| --- | --- |
+| Site açılmıyor ya da son değişiklik bir şeyi bozdu | Vercel → Deployments → çalışan son sürümün **⋯ → Promote to Production** (anında geri alır) |
+| Player Pass "Doğrulama servisi hatası" | Vercel'de `PASS_SHEET_CSV_URL` doğru mu? Tabloda `API` sekmesi hâlâ yayında mı? |
+| Kod + PIN ile giriş "yapılandırılıyor" hatası veriyor | Vercel'de `PASS_PIN_PEPPER` eksik; ekleyip Redeploy |
+| Kod + PIN hep "hatalı" | Vercel ile Apps Script'teki `PASS_PIN_PEPPER` farklı. Aynı yapın, ardından menüden **🔐 API Sayfasını Güncelle** |
+| Player Pass e-postası gitmiyor | Satırda e-posta var mı (`Mail Durumu` = "E-POSTA YOK")? Resend panelinde hata var mı? `RESEND_API_KEY` geçerli mi? |
+| `@esoguespor.org` adresine gelen e-posta düşmüyor | ImprovMX panelindeki kayıtlar; Squarespace DNS'te MX kayıtları silinmiş mi? |
+| E-postalarımız spam'e düşüyor | Squarespace DNS'te SPF, Resend DKIM ve DMARC kayıtları yerinde mi? |
+
+---
+
+## 7. E-posta Doğrulama (DNS) Kayıtları
+
+Squarespace → Domains → `esoguespor.org` → DNS bölümünde şunlar bulunmalı:
+
+| Kayıt | Amaç |
+| --- | --- |
+| ImprovMX **MX** kayıtları | Gelen e-postanın yönlendirilmesi |
+| **SPF** (TXT, `v=spf1 ...`) | Hangi sunucuların adımıza e-posta gönderebileceği |
+| Resend **DKIM** kayıtları | Gönderilen e-postaların imzası |
+| **DMARC** (TXT, ad `_dmarc`) | Sahte e-postalara karşı politika. Başlangıç değeri: `v=DMARC1; p=none; rua=mailto:iletisim@esoguespor.org`. Birkaç hafta sorun görülmezse `p=quarantine` yapılır. |
+
+Bu kayıtları silmeyin veya değiştirmeyin; değiştirmeniz gerekirse önce ilgili servisin (ImprovMX, Resend) panelindeki güncel değerleri kontrol edin.
+
+---
+
+## Erişim Listesi Şablonu
+
+Aşağıdaki tabloyu **bu repoya değil**, kulübün ortak Google Drive'ında yalnızca yönetim kuruluyla paylaşılan bir belgeye kopyalayıp doldurun.
+
+| Servis | Hesap (hangi e-postayla açıldı) | Yöneticiler (ad, görev) | Son kontrol tarihi | Notlar (yenileme tarihi, plan) |
+| --- | --- | --- | --- | --- |
+| GitHub | | | | |
+| Vercel | | | | |
+| Squarespace Domains | | | | Yenileme tarihi: November 20, 2027 for TRY 540 |
+| ImprovMX | | | | |
+| Resend | | | | |
+| Google (Form, Tablo, Script, Gmail) | | | | |
+| Upstash | | | | |
+| WhatsApp Topluluğu | | | | |
+| Instagram / LinkedIn / X | | | | |

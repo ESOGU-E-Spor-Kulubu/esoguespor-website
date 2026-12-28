@@ -40,9 +40,9 @@
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=6">
-  <link rel="stylesheet" href="style.css?v=38">
-  <link rel="stylesheet" href="theme-core.css?v=11">
-  <link rel="stylesheet" href="assistant.css?v=4">
+  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="theme-core.css?v=13">
+  <link rel="stylesheet" href="assistant.css?v=5">
   <script src="theme-boot.js?v=12"></script>
 
   <script type="application/ld+json">
@@ -300,16 +300,20 @@
       <div class="hero-copy">
         <div class="season-badge" id="season-badge" hidden></div>
         <h1>ESOGÜ <span>E-Spor</span> Kulübü</h1>
-        <p class="hero-sub">Eskişehir Osmangazi Üniversitesi'nde rekabetçi ruhu, takım disiplinini ve oyun tutkusunu tek
-          çatı altında buluşturuyoruz.</p>
+        <p class="hero-sub">LoL, VALORANT ve TFT oynayan ESOGÜ öğrencilerinin buluşma noktası. Yeni kurulduk;
+          ilk dönemimizi birlikte şekillendirelim.</p>
         <div class="actions">
           <a class="btn-3d primary magnetic-btn" href="#katil">
-            <span class="btn-top">Aramıza Katıl</span>
+            <span class="btn-top">Topluluğa Katıl</span>
           </a>
-          <a class="btn-3d secondary" href="#sponsor">
-            <span class="btn-top">İş Birliği Yap</span>
+          <a class="btn-3d secondary" href="#ekip">
+            <span class="btn-top">Ekibe Başvur</span>
           </a>
         </div>
+        <p class="hero-trust">
+          <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+          <span>Eskişehir Osmangazi Üniversitesi SKS'ye bağlı öğrenci topluluğu</span>
+        </p>
         <a class="hero-next-event spotlight-card" id="hero-next-event" href="#etkinlikler" hidden></a>
         <a class="hero-next-event hero-spotlight spotlight-card" id="hero-spotlight" href="#duyurular" hidden></a>
         <div class="countdown-card" id="winter-countdown" hidden></div>
@@ -583,36 +587,36 @@
         <span class="games-band-hint">İncelemek için bir oyuna dokun</span>
       </div>
       <div class="games-showcase" id="games-showcase">
-        <article class="game-panel spotlight-card game-lol is-active" data-game-panel="lol" tabindex="0" aria-expanded="true">
+        <article class="game-panel spotlight-card game-lol is-active" data-game-panel="lol">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
             <img class="game-logo" src="img/oyunlar/lol.webp" width="148" height="160" alt="League of Legends logosu" loading="lazy" decoding="async">
-            <h3>League of Legends</h3>
+            <h3><button type="button" class="gp-toggle" aria-expanded="true" aria-controls="gp-body-lol">League of Legends</button></h3>
           </div>
-          <div class="gp-body">
-            <p>Kampüs içi 5v5 turnuvalar, üniversiteler arası 5v5, düzenli eğlence modu turnuvaları ve takım antrenmanlarıyla sihirdar vadisi ruhunu birlikte yaşıyoruz.</p>
+          <div class="gp-body" id="gp-body-lol">
+            <p>Kampüs içi 5v5 turnuvalar, üniversiteler arası maçlar ve eğlence modu etkinlikleri planlıyoruz. Takım kurmak isteyen her seviyeden oyuncuya kapımız açık.</p>
           </div>
         </article>
 
-        <article class="game-panel spotlight-card game-val" data-game-panel="val" tabindex="0" aria-expanded="false">
+        <article class="game-panel spotlight-card game-val" data-game-panel="val">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
             <img class="game-logo" src="img/oyunlar/valorant.webp" width="195" height="160" alt="VALORANT logosu" loading="lazy" decoding="async">
-            <h3>VALORANT</h3>
+            <h3><button type="button" class="gp-toggle" aria-expanded="false" aria-controls="gp-body-val">VALORANT</button></h3>
           </div>
-          <div class="gp-body">
-            <p>Düzenli scrim'ler, rekabetçi dereceli odaları ve kampüs içi/üniversiteler arası ödüllü turnuvalarla oyun keyfini üst seviyeye taşıyoruz.</p>
+          <div class="gp-body" id="gp-body-val">
+            <p>Scrim'ler, birlikte dereceli oynayacak takım arkadaşları ve kampüs içi turnuvalar için VALORANT oyuncularımızı bir araya getirmeyi hedefliyoruz.</p>
           </div>
         </article>
 
-        <article class="game-panel spotlight-card game-tft" data-game-panel="tft" tabindex="0" aria-expanded="false">
+        <article class="game-panel spotlight-card game-tft" data-game-panel="tft">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
             <img class="game-logo logo-tft" src="img/oyunlar/tft.webp" width="194" height="180" alt="Teamfight Tactics logosu" loading="lazy" decoding="async">
-            <h3>Teamfight Tactics</h3>
+            <h3><button type="button" class="gp-toggle" aria-expanded="false" aria-controls="gp-body-tft">Teamfight Tactics</button></h3>
           </div>
-          <div class="gp-body">
-            <p>Bireysel strateji geliştirme, meta ve yama analizleri ile haftalık topluluk lobi turnuvalarında hamle hamle zirveye oynuyoruz.</p>
+          <div class="gp-body" id="gp-body-tft">
+            <p>Topluluk lobileri, meta ve yama sohbetleri ve bireysel oyuncular için turnuvalarla TFT oyuncularını buluşturmayı planlıyoruz.</p>
           </div>
         </article>
       </div>
@@ -623,8 +627,8 @@
       <div class="sec-head">
         <h2>Turnuva &amp; Etkinlik Takvimi</h2>
       </div>
-      <p class="lead">Gelecek turnuvalarımızı, gamenight'larımızı, watchparty'lerimizi ve diğer etkinliklerimizi
-        takvimden takip edebilir, doğrudan kaydolabilirsiniz.</p>
+      <p class="lead">Kulübümüzün etkinliklerini ve topluluğumuza duyurduğumuz partner etkinliklerini buradan takip
+        edebilir, yaklaşan etkinliklere doğrudan kaydolabilirsin.</p>
 
       <div class="calendar-layout">
         <!-- Sol: İnteraktif Aylık Takvim -->
@@ -672,44 +676,74 @@
       </div>
     </section>
 
-    <!-- BÖLÜM 5: ASİMETRİK 60/40 KATIL & SPONSOR BANDI -->
+    <!-- BÖLÜM 5: KATILIM YOLLARI (Topluluk / Ekip) + SPONSOR ŞERİDİ -->
     <section id="katil" class="section-band reveal reveal-stagger">
       <div class="section">
-        <div class="duo duo--asymmetric">
-          <article class="duo-card duo-card--join spotlight-card">
-            <span class="duo-tag">Topluluk Üyeliği</span>
-            <h2>Aramıza Katıl</h2>
-            <p>İster turnuvalarda mücadele et, ister topluluk etkinliklerinde keyifli vakit geçir, ister yeni kurulan bu
-              yapının bir parçası olup birlikte üret.</p>
+        <div class="sec-head">
+          <h2>Aramıza Katıl</h2>
+        </div>
+        <p class="lead">İki yol var: oynamak ve topluluğun parçası olmak için topluluğa katıl, kulübü birlikte
+          kurmak için ekibe başvur.</p>
+        <div class="duo duo--asymmetric join-paths">
+          <article id="topluluk" class="duo-card duo-card--join spotlight-card">
+            <span class="duo-tag">Herkese açık · Ücretsiz</span>
+            <h3>Topluluğa Katıl</h3>
+            <p>Turnuvalara katılmak, takım arkadaşı bulmak ve etkinlikleri takip etmek için form doldurman gerekmez.</p>
+            <ul class="join-list">
+              <li>WhatsApp topluluğundan duyuruları ilk sen öğren</li>
+              <li>Sesli kanalda takım arkadaşı bul</li>
+              <li>Kısa üye kaydıyla <strong>Player Pass Üye Kartı</strong> al, anlaşmalı işletmelerde indirim kazan</li>
+            </ul>
+            <p class="join-note" data-member-signup-pending>Üye kaydı yakında açılıyor; WhatsApp topluluğundan duyuracağız.</p>
             <div class="actions">
-              <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener">
-                <span class="btn-top">Kayıt Formu</span>
+              <a class="btn-3d primary" href="/whatsapp" target="_blank" rel="noopener">
+                <span class="btn-top">WhatsApp Topluluğu</span>
+              </a>
+              <a class="btn-3d secondary" href="#" target="_blank" rel="noopener" data-member-signup hidden>
+                <span class="btn-top">Üye Kaydı</span>
+              </a>
+              <a class="btn-3d secondary" href="/sesli-kanal" target="_blank" rel="noopener" data-member-signup-alt>
+                <span class="btn-top">Sesli Kanal</span>
               </a>
             </div>
           </article>
-          <article id="sponsor" class="duo-card duo-card--sponsor spotlight-card">
-            <span class="duo-tag">Kurumsal İş Birliği</span>
-            <h2>Sponsorlar &amp; Partnerlik</h2>
-            <p>Eskişehir Osmangazi Üniversitesi'nin dinamik ve tutkulu öğrenci kitlesiyle markanızı buluşturun. Turnuva,
-              forma ve dijital etkinlik sponsorluklarına açığız.</p>
-            <div class="duo-util-row">
-              <button type="button" class="copy-email-btn copy-email-btn--duo" data-copy-email="sponsor@esoguespor.org" aria-label="sponsor@esoguespor.org adresini kopyala">
-                <span class="copy-icon-stack" aria-hidden="true">
-                  <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
-                  <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
-                </span>
-                <span>E-postayı Kopyala</span>
-              </button>
-            </div>
+          <article id="ekip" class="duo-card duo-card--team spotlight-card">
+            <span class="duo-tag">Kurucu ekip · 2026–2027</span>
+            <h3>Ekibe Katıl</h3>
+            <p>Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Düzenli görev alıp kulübü birlikte büyütmek istiyorsan
+              başvur.</p>
+            <ul class="join-list join-list--team">
+              <li>Organizasyon ve saha görevleri</li>
+              <li>Sosyal medya ve tasarım</li>
+              <li>Sponsorluk ve kurumsal iletişim</li>
+            </ul>
+            <p class="join-note">Ekip üyeleri <strong>Player Pass Ekip Kartı</strong> alır. Başvuru Google Forms
+              üzerinden yapılır ve yaklaşık 3 dakika sürer.</p>
             <div class="actions">
-              <a class="btn-3d secondary" href="/sponsorlar">
-                <span class="btn-top">Sponsorlar &amp; Avantajlar</span>
-              </a>
-              <a class="btn-3d secondary" href="mailto:sponsor@esoguespor.org">
-                <span class="btn-top">E-posta Gönder</span>
+              <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
+                <span class="btn-top">Ekip Başvurusu</span>
               </a>
             </div>
           </article>
+        </div>
+
+        <div id="sponsor" class="discover-strip sponsor-strip spotlight-card">
+          <div class="ds-copy">
+            <strong>İşletme veya marka mısınız?</strong>
+            <span>Turnuva, forma, etkinlik sponsorluğu ve öğrencilere özel indirim iş birliklerine açığız.</span>
+          </div>
+          <div class="sponsor-strip-actions">
+            <button type="button" class="copy-email-btn copy-email-btn--duo" data-copy-email="sponsor@esoguespor.org" aria-label="sponsor@esoguespor.org adresini kopyala">
+              <span class="copy-icon-stack" aria-hidden="true">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+              </span>
+              <span>E-postayı Kopyala</span>
+            </button>
+            <a class="btn-3d secondary" href="/sponsorlar">
+              <span class="btn-top">Sponsorlar &amp; İş Birliği</span>
+            </a>
+          </div>
         </div>
 
         <div class="discover-strip spotlight-card">
@@ -750,13 +784,6 @@
       </div>
     </section>
   </main>
-
-  <!-- SAĞ KENAR YÜZEN İLETİŞİM KULAKÇIĞI -->
-  <button type="button" class="drawer-edge-tab" data-drawer-open="contact" aria-label="İletişim kanallarını aç" title="İletişim Kanalları">
-    <span class="det-dot" aria-hidden="true"></span>
-    <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
-    <span>İletişim</span>
-  </button>
 
   <!-- SAĞDAN AÇILAN İLETİŞİM ÇEKMECESİ / MOBİLDE BOTTOM SHEET -->
   <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
@@ -872,11 +899,13 @@
         <div>
           <strong>ESOGÜ E-Spor Kulübü</strong>
           <p>Eskişehir Osmangazi Üniversitesi</p>
+          <p class="footer-sks">SKS'ye bağlı öğrenci topluluğu</p>
         </div>
       </div>
       <div class="footer-right">
         <div class="footer-links-row">
           <a class="footer-legal-link" href="/sponsorlar">Sponsorlar</a>
+          <a class="footer-legal-link" href="/hakkimizda">Hakkımızda</a>
           <a class="footer-legal-link" href="/linkler">Bağlantılar</a>
           <a class="footer-legal-link" href="/kvkk">KVKK Aydınlatma Metni</a>
           <a class="footer-pass-link" href="/pass">Player Pass <svg class="icon" aria-hidden="true">
@@ -903,10 +932,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=17" defer></script>
-  <script src="script.js?v=31" defer></script>
-  <script src="themes.js?v=28" defer></script>
-  <script src="assistant.js?v=2" defer></script>
+  <script src="data.js?v=18" defer></script>
+  <script src="script.js?v=32" defer></script>
+  <script src="themes.js?v=29" defer></script>
+  <script src="assistant.js?v=3" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

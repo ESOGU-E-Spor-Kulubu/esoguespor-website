@@ -52,15 +52,6 @@
   flex: none;
 }
 
-.asst-fab-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24);
-  flex: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .asst-fab:hover {
     transform: translateY(-2px);
@@ -519,12 +510,8 @@ html.light-mode .asst-input {
 }
 
 /* Mobil Uyumluluk:
-   - İletişim üst çubukta (.mobile-contact-btn) açıkça etiketli olduğu için yüzen kulakçık gizlenir
    - Sol alt köşede Asistan, sağ alt köşede Yukarı Çık durur */
 @media (max-width: 900px) {
-  .drawer-edge-tab {
-    display: none;
-  }
   .asst-widget {
     left: calc(16px + env(safe-area-inset-left, 0px));
     right: auto;
@@ -543,6 +530,23 @@ html.light-mode .asst-input {
   }
   .toast {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Küçük telefonlarda Asistan yalnızca ikon olarak durur, içeriğin üstünü daha az kapatır */
+@media (max-width: 640px) {
+  .asst-fab {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .asst-fab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 

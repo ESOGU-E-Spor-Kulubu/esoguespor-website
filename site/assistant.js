@@ -17,6 +17,14 @@
     'Sponsorluk & iş birliği'
   ];
 
+  // Katılım bağlantıları data.js'ten okunur (MEMBER_SIGNUP_URL / TEAM_APPLY_URL)
+  function memberSignupUrl() {
+    return typeof MEMBER_SIGNUP_URL === 'string' ? MEMBER_SIGNUP_URL.trim() : '';
+  }
+  function teamApplyUrl() {
+    return typeof TEAM_APPLY_URL === 'string' && TEAM_APPLY_URL.trim() ? TEAM_APPLY_URL.trim() : '/kayit';
+  }
+
   // Türkçe normalizasyon (İngilizce klavye / yazım toleransı)
   function norm(raw) {
     return String(raw || '')
@@ -261,9 +269,13 @@
         ],
         reply: () => ({
           title: 'Dijital Player Pass',
-          text: 'Player Pass, ESOGÜ E-Spor kulüp üyelerine özel QR doğrulamalı dijital kimlik kartıdır. Eskişehir’deki anlaşmalı işletmelerde ödeme öncesinde aktif kartını göstererek indirimlerden yararlanabilirsin.',
+          text: 'Player Pass, anlaşmalı işletmelerde gösterdiğin QR doğrulamalı dijital üye kartıdır. Kısa üye kaydını dolduran ESOGÜ öğrencileri Üye Kartı, kulüpte görev alan ekip üyeleri Ekip Kartı alır.' +
+            (memberSignupUrl() ? '' : ' Üye kaydı açıldığında WhatsApp topluluğumuzdan duyuracağız.'),
           actions: [
-            { label: "Player Pass'i Aç", href: '/pass', primary: true },
+            ...(memberSignupUrl()
+              ? [{ label: 'Üye Kaydı', href: memberSignupUrl(), external: true, primary: true }]
+              : [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }]),
+            { label: "Player Pass'i Aç", href: '/pass' },
             { label: 'Anlaşmalı İşletmeler', href: '/sponsorlar' }
           ],
           followUps: ['Nasıl üye olurum?', 'Anlaşmalı işletmeler & indirimler']
@@ -327,12 +339,13 @@
         ],
         reply: () => ({
           title: 'Kulübe Katılım',
-          text: 'Resmi kulüp üyeliği ESOGÜ öğrencilerine yöneliktir ve tamamen ücretsizdir. Her seviyeden oyuncu ile organizasyon, tasarım veya yayın alanlarında üretmek isteyen öğrenciler kayıt formunu doldurabilir.',
+          text: 'İki yol var ve ikisi de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli; form doldurman gerekmez. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekip başvuru formunu doldur.',
           actions: [
-            { label: 'Kayıt Formunu Aç', href: '/kayit', external: true, primary: true },
-            { label: 'Sıkça Sorulanlar', href: '/hakkimizda#sss' }
+            { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true },
+            { label: 'Ekip Başvurusu', href: teamApplyUrl(), external: true },
+            { label: 'Katılım Yolları', href: '/#katil' }
           ],
-          followUps: ['Ücretli mi?', 'Rank şartı var mı?', 'Organizasyon ekibine katılabilir miyim?']
+          followUps: ['Player Pass nedir?', 'Rank şartı var mı?', 'Ücretli mi?']
         })
       },
       {
@@ -341,7 +354,7 @@
         reply: () => ({
           title: 'Üyelik Ücretli mi?',
           text: 'Hayır, kulübümüze üyelik ve düzenlediğimiz topluluk etkinliklerine katılım tamamen ücretsizdir.',
-          actions: [{ label: 'Kayıt Formu', href: '/kayit', external: true, primary: true }],
+          actions: [{ label: 'Katılım Yolları', href: '/#katil', primary: true }],
           followUps: ['Nasıl üye olurum?', 'Anlaşmalı işletmeler & indirimler']
         })
       },
@@ -350,8 +363,8 @@
         score: [['rank', 5], ['seviye', 5], ['lig', 4], ['elo', 5], ['iyi oynamak', 4], ['acemi', 4]],
         reply: () => ({
           title: 'Rank / Seviye Şartı',
-          text: 'Hayır, belirli bir rank veya seviye şartı yok. İster rekabetçi turnuvalarda mücadele etmek iste, ister haftalık topluluk lobilerinde eğlen; her seviyeden ESOGÜ öğrencisine kapımız açık.',
-          actions: [{ label: 'Kayıt Formu', href: '/kayit', external: true, primary: true }],
+          text: 'Hayır, belirli bir rank veya seviye şartı yok. İster rekabetçi turnuvalarda yarışmak iste, ister sadece keyif için oyna; her seviyeden oyuncuya kapımız açık.',
+          actions: [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }],
           followUps: ['Hangi oyunlar var?', 'Nasıl üye olurum?']
         })
       },
@@ -362,9 +375,9 @@
           ['video', 3], ['sosyal medya', 5], ['ekip', 4], ['yonetim', 4], ['gorev', 3], ['gonullu', 4]
         ],
         reply: () => ({
-          title: 'Organizasyon & Üretim Ekibi',
-          text: 'Oyuncu olmak dışında grafik tasarım, sosyal medya, video kurgu, turnuva organizasyonu ve yayın alanlarında birlikte üretmek isteyen tüm arkadaşlarımızı bekliyoruz. Kayıt formunda ilgi alanını belirtmen yeterli.',
-          actions: [{ label: 'Kayıt Formu', href: '/kayit', external: true, primary: true }],
+          title: 'Kulüp Ekibi',
+          text: 'Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Organizasyon ve saha, sosyal medya ve tasarım ya da sponsorluk ve kurumsal iletişim alanlarında düzenli görev almak istiyorsan ekip başvuru formunu doldur. Ekip üyeleri Player Pass Ekip Kartı alır.',
+          actions: [{ label: 'Ekip Başvurusu', href: teamApplyUrl(), external: true, primary: true }],
           followUps: ['Nasıl üye olurum?', 'İletişim kanalları']
         })
       },
@@ -406,7 +419,7 @@
         score: [['hakkimizda', 5], ['kimsiniz', 5], ['kulup ne', 4], ['esogu espor', 4], ['hikaye', 4]],
         reply: () => ({
           title: 'ESOGÜ E-Spor Kulübü',
-          text: 'Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu resmi espor kulübüyüz. Oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek çatı altında buluşturuyoruz.',
+          text: 'Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu, SKS\'ye bağlı yeni bir e-spor topluluğuyuz. Oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek çatı altında buluşturmayı amaçlıyoruz.',
           actions: [{ label: 'Hakkımızda & SSS', href: '/hakkimizda', primary: true }],
           followUps: ['Nasıl üye olurum?', 'Hangi oyunlar var?']
         })
@@ -592,9 +605,10 @@
   fab.type = 'button';
   fab.setAttribute('aria-expanded', 'false');
   fab.setAttribute('aria-controls', 'assistant-window');
-  fab.appendChild(el('span', 'asst-fab-dot'));
+  fab.setAttribute('aria-label', 'Otomatik kulüp asistanını aç');
+  fab.title = 'Kulüp Asistanı (otomatik yanıt)';
   fab.appendChild(svgIcon('i-voice'));
-  fab.appendChild(el('span', '', 'Asistan'));
+  fab.appendChild(el('span', 'asst-fab-label', 'Asistan'));
 
   widget.appendChild(win);
   widget.appendChild(fab);

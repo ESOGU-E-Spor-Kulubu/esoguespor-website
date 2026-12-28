@@ -27,10 +27,17 @@
   const navHeader = document.querySelector('.nav');
   const menuBtn = document.querySelector('.menu-btn');
   const navEl = document.querySelector('.nav nav');
+  // Mobil menü açıkken sayfanın geri kalanı klavye ve ekran okuyucu için devre dışı kalır
+  function setMenuBackgroundInert(on) {
+    document.querySelectorAll('main, footer, .back-to-top, .asst-widget').forEach(node => {
+      node.inert = on;
+    });
+  }
   function closeMenu(restoreFocus = false) {
     if (!navEl.classList.contains('open')) return;
     navEl.classList.remove('open');
     document.body.classList.remove('menu-open');
+    setMenuBackgroundInert(false);
     document.documentElement.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn.setAttribute('aria-label', 'Menüyü aç');
@@ -38,6 +45,7 @@
   }
   menuBtn.addEventListener('click', () => {
     const open = navEl.classList.toggle('open');
+    setMenuBackgroundInert(open);
     document.body.classList.toggle('menu-open', open);
     document.documentElement.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
@@ -66,6 +74,54 @@
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Katılım Bağlantıları (data.js -> MEMBER_SIGNUP_URL / TEAM_APPLY_URL)
+  const memberSignupUrl = typeof MEMBER_SIGNUP_URL === 'string' ? MEMBER_SIGNUP_URL.trim() : '';
+  const teamApplyUrl = typeof TEAM_APPLY_URL === 'string' && TEAM_APPLY_URL.trim() ? TEAM_APPLY_URL.trim() : '/kayit';
+  document.querySelectorAll('[data-member-signup]').forEach(link => {
+    if (memberSignupUrl) {
+      link.href = memberSignupUrl;
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  });
+  document.querySelectorAll('[data-member-signup-pending]').forEach(node => {
+    node.hidden = Boolean(memberSignupUrl);
+  });
+  document.querySelectorAll('[data-member-signup-alt]').forEach(node => {
+    node.hidden = Boolean(memberSignupUrl);
+  });
+  document.querySelectorAll('[data-team-apply]').forEach(link => {
+    link.href = teamApplyUrl;
+  });
+
+  // Yönetim Kurulu (hakkimizda.html -> #yonetim, data.js -> BOARD)
+  const boardSection = document.getElementById('yonetim');
+  const boardList = document.getElementById('board-list');
+  const boardItems = (typeof BOARD !== 'undefined' && Array.isArray(BOARD) ? BOARD : [])
+    .filter(m => m && String(m.name || '').trim() && String(m.role || '').trim());
+  if (boardSection && boardList && boardItems.length) {
+    boardItems.forEach(m => {
+      const name = String(m.name).trim();
+      const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
+        .map(part => part.charAt(0).toLocaleUpperCase('tr-TR')).join('');
+      const avatar = m.image
+        ? el('img', { class: 'board-avatar', src: String(m.image), alt: '', width: '96', height: '96', loading: 'lazy', decoding: 'async' })
+        : el('span', { class: 'board-avatar board-avatar--mono', 'aria-hidden': 'true', text: initials });
+      const nameEl = m.link
+        ? el('a', { href: String(m.link), target: '_blank', rel: 'noopener', text: name })
+        : el('span', { text: name });
+      boardList.appendChild(el('li', { class: 'board-card spotlight-card' }, [
+        avatar,
+        el('div', { class: 'board-meta' }, [
+          el('strong', { class: 'board-name' }, [nameEl]),
+          el('span', { class: 'board-role', text: String(m.role).trim() })
+        ])
+      ]));
+    });
+    boardSection.hidden = false;
+  }
 
   // Anlaşmalı İşletmeler Vitrin Şeridi (data.js -> sponsors)
   const partnerStrip = document.getElementById('partner-strip');
@@ -195,17 +251,22 @@
       slide.appendChild(el('div', { class: 'slide-media' }, [img]));
     }
     const ctaText = a.linkText || 'Detaylar';
+    // Sayfa içi çapalar (#katil, /#katil) aynı sekmede açılır; diğerleri yeni sekmede
+    const isInPageLink = hasLink && /^\/?#/.test(String(a.link));
+    const ctaAttrs = {
+      class: 'btn-3d primary slide-cta',
+      href: a.link,
+      'aria-label': `${slideTitle} — ${ctaText}`
+    };
+    if (!isInPageLink) {
+      ctaAttrs.target = '_blank';
+      ctaAttrs.rel = 'noopener';
+    }
     slide.appendChild(el('div', { class: 'slide-text' }, [
       a.tag ? el('span', { class: 'tag', text: a.tag }) : null,
       el('h3', { text: slideTitle, title: slideTitle }),
       a.text ? el('p', { text: a.text, title: a.text }) : null,
-      hasLink ? el('a', {
-        class: 'btn-3d primary slide-cta',
-        href: a.link,
-        target: '_blank',
-        rel: 'noopener',
-        'aria-label': `${slideTitle} — ${ctaText}`
-      }, [
+      hasLink ? el('a', ctaAttrs, [
         el('span', { class: 'btn-top' }, [
           document.createTextNode(ctaText),
           icon('arrow')
@@ -539,7 +600,14 @@
       const meta = parsed ? getCountdownMeta(parsed.date, parsed.hasTime) : null;
       return meta && !meta.isPast;
     });
-    const firstEvent = upcoming || events[0] || null;
+    // Yaklaşan etkinlik yoksa takvim en son geçmiş etkinliğin ayında açılır
+    const firstEvent = upcoming || events[events.length - 1] || null;
+
+    function isEventPast(ev) {
+      const parsed = parseEventDate(ev.date);
+      const meta = parsed ? getCountdownMeta(parsed.date, parsed.hasTime) : null;
+      return Boolean(meta && meta.isPast);
+    }
     const firstDate = firstEvent ? parseEventDate(firstEvent.date).date : new Date();
     let viewYear = firstDate.getFullYear();
     let viewMonth = firstDate.getMonth();
@@ -602,7 +670,7 @@
         const dt = new Date(y, m - 1, d);
         return `${fmtDayFull.format(dt)} ${gamePart}Etkinlikleri`;
       }
-      return selectedGameCode ? `${gamePart}Turnuva & Etkinlikleri` : 'Tüm Yaklaşan Turnuvalar';
+      return selectedGameCode ? `${gamePart}Etkinlikleri` : 'Tüm Etkinlikler';
     }
 
     function syncCalendarSelection() {
@@ -810,7 +878,74 @@
       return el('span', { class: `event-countdown ${meta.cls}`, text: meta.text });
     }
 
-    // Turnuva Kartlarını Listele
+    // Turnuva Kartlarını Listele (önce yaklaşanlar, sonra en yeniden eskiye geçmiş etkinlikler)
+    function buildEventCard(ev, isPast) {
+      const parsed = parseEventDate(ev.date);
+      if (!parsed) return null;
+      const d = parsed.date;
+      const hasTime = parsed.hasTime;
+      const code = ev.gameCode || 'gen';
+
+      const placeEl = ev.place
+        ? (ev.placeLink
+          ? el('a', { class: 'event-place-link', href: ev.placeLink, target: '_blank', rel: 'noopener', title: 'Konumu haritada aç' }, [
+              icon('pin'),
+              document.createTextNode(ev.place)
+            ])
+          : el('span', {}, [icon('pin'), document.createTextNode(ev.place)]))
+        : null;
+
+      const metaSpans = [
+        el('span', {}, [icon('clock'), document.createTextNode(hasTime ? fmtTime.format(d) : 'Saat Açıklanacak')]),
+        placeEl,
+        ev.prize ? el('span', { class: 'prize' }, [icon('trophy'), document.createTextNode(ev.prize)]) : null,
+        ev.organizer ? el('span', { class: 'event-organizer' }, [icon('users'), document.createTextNode(`Düzenleyen: ${ev.organizer}`)]) : null
+      ].filter(Boolean);
+
+      let actionChildren;
+      if (isPast) {
+        actionChildren = [
+          ev.link ? el('a', { class: 'event-past-link', href: ev.link, target: '_blank', rel: 'noopener' }, [
+            document.createTextNode(ev.pastLinkText || 'Etkinlik Sayfası'),
+            icon('arrow-up-right')
+          ]) : null
+        ];
+      } else {
+        actionChildren = [
+          ev.link ? el('a', { class: 'btn-3d primary', href: ev.link, target: '_blank', rel: 'noopener' }, [
+            el('span', { class: 'btn-top', text: ev.linkText || 'Kayıt Ol' })
+          ]) : null,
+          el('a', {
+            class: 'event-cal-add',
+            href: buildGoogleCalUrl(ev),
+            target: '_blank',
+            rel: 'noopener',
+            title: 'Google Takvimine hatırlatıcı olarak ekle'
+          }, [
+            icon('calendar'),
+            document.createTextNode('Takvime Ekle')
+          ])
+        ];
+      }
+
+      return el('li', { class: 'spotlight-card' + (isPast ? ' is-past' : '') }, [
+        el('div', { class: 'event-date' }, [
+          el('b', { text: String(d.getDate()) }),
+          el('span', { text: fmtMonthShort.format(d) })
+        ]),
+        el('div', { class: 'event-info' }, [
+          el('div', { class: 'event-top-row' }, [
+            el('span', { class: `event-game-badge badge-${code}`, text: ev.game || 'Espor' }),
+            buildCountdownBadge(d, hasTime),
+            ev.status ? el('span', { class: 'event-status', text: ev.status }) : null
+          ]),
+          el('h3', { text: ev.title }),
+          el('div', { class: 'event-meta' }, metaSpans)
+        ]),
+        actionChildren.some(Boolean) ? el('div', { class: 'event-action' }, actionChildren) : null
+      ]);
+    }
+
     function renderEventCards(items, label, animate = false) {
       eventsList.classList.toggle('is-filtering', Boolean(animate));
       eventsList.innerHTML = '';
@@ -822,66 +957,35 @@
           class: 'no-events-box',
           text: events.length === 0
             ? 'Şu an planlanmış yaklaşan turnuva veya etkinlik bulunmuyor. Yeni etkinlikler açıklandığında burada yer alacak.'
-            : 'Seçilen filtrede planlanmış turnuva bulunmuyor. Diğer oyunları veya tarihleri inceleyebilirsiniz.'
+            : 'Seçilen filtrede etkinlik bulunmuyor. Diğer oyunları veya tarihleri inceleyebilirsin.'
         }));
         return;
       }
 
-      items.forEach(ev => {
-        const parsed = parseEventDate(ev.date);
-        if (!parsed) return;
-        const d = parsed.date;
-        const hasTime = parsed.hasTime;
-        const code = ev.gameCode || 'gen';
+      const upcomingItems = items.filter(ev => !isEventPast(ev));
+      const pastItems = items.filter(ev => isEventPast(ev)).reverse();
 
-        const placeEl = ev.place
-          ? (ev.placeLink
-            ? el('a', { class: 'event-place-link', href: ev.placeLink, target: '_blank', rel: 'noopener', title: 'Konumu haritada aç' }, [
-                icon('pin'),
-                document.createTextNode(ev.place)
-              ])
-            : el('span', {}, [icon('pin'), document.createTextNode(ev.place)]))
-          : null;
+      if (upcomingItems.length === 0 && !selectedDateKey) {
+        eventsList.appendChild(el('li', {
+          class: 'no-events-box no-events-box--compact',
+          text: 'Şu an planlanmış yaklaşan etkinlik yok. Yeni etkinlikleri WhatsApp topluluğumuzdan ve Instagram hesabımızdan duyuruyoruz.'
+        }));
+      }
 
-        const metaSpans = [
-          el('span', {}, [icon('clock'), document.createTextNode(hasTime ? fmtTime.format(d) : 'Saat Açıklanacak')]),
-          placeEl,
-          ev.prize ? el('span', { class: 'prize' }, [icon('trophy'), document.createTextNode(ev.prize)]) : null
-        ].filter(Boolean);
-
-        const card = el('li', { class: 'spotlight-card' }, [
-          el('div', { class: 'event-date' }, [
-            el('b', { text: String(d.getDate()) }),
-            el('span', { text: fmtMonthShort.format(d) })
-          ]),
-          el('div', { class: 'event-info' }, [
-            el('div', { class: 'event-top-row' }, [
-              el('span', { class: `event-game-badge badge-${code}`, text: ev.game || 'Espor' }),
-              buildCountdownBadge(d, hasTime),
-              ev.status ? el('span', { class: 'event-status', text: ev.status }) : null
-            ]),
-            el('h3', { text: ev.title }),
-            el('div', { class: 'event-meta' }, metaSpans)
-          ]),
-          el('div', { class: 'event-action' }, [
-            ev.link ? el('a', { class: 'btn-3d primary', href: ev.link, target: '_blank', rel: 'noopener' }, [
-              el('span', { class: 'btn-top', text: ev.linkText || 'Kayıt Ol' })
-            ]) : null,
-            el('a', {
-              class: 'event-cal-add',
-              href: buildGoogleCalUrl(ev),
-              target: '_blank',
-              rel: 'noopener',
-              title: 'Google Takvimine hatırlatıcı olarak ekle'
-            }, [
-              icon('calendar'),
-              document.createTextNode('Takvime Ekle')
-            ])
-          ])
-        ]);
-
-        eventsList.appendChild(card);
+      upcomingItems.forEach(ev => {
+        const card = buildEventCard(ev, false);
+        if (card) eventsList.appendChild(card);
       });
+
+      if (pastItems.length) {
+        if (upcomingItems.length || !selectedDateKey) {
+          eventsList.appendChild(el('li', { class: 'events-divider', text: 'Geçmiş Etkinlikler' }));
+        }
+        pastItems.forEach(ev => {
+          const card = buildEventCard(ev, true);
+          if (card) eventsList.appendChild(card);
+        });
+      }
     }
 
     // Etkileşimli Oyun Filtreleri (LoL / VALORANT / TFT / Genel)
@@ -1442,13 +1546,15 @@
     gamePanels.forEach(panel => {
       const isMatch = panel.dataset.gamePanel === gameKey;
       panel.classList.toggle('is-active', isMatch);
-      panel.setAttribute('aria-expanded', String(isMatch));
+      const toggle = panel.querySelector('.gp-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', String(isMatch));
     });
   }
   gamePanels.forEach(panel => {
     const key = panel.dataset.gamePanel;
+    // Kartın tamamı fareyle tıklanabilir; klavye ve ekran okuyucu için başlıktaki buton kullanılır
     panel.addEventListener('click', e => {
-      if (e.target.closest('a, button')) return;
+      if (e.target.closest('a')) return;
       clearTimeout(gameHoverTimer);
       setActiveGamePanel(key);
     });
@@ -1460,13 +1566,6 @@
     });
     panel.addEventListener('mouseleave', () => {
       clearTimeout(gameHoverTimer);
-    });
-    panel.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        clearTimeout(gameHoverTimer);
-        setActiveGamePanel(key);
-      }
     });
   });
   document.querySelectorAll('[data-game-jump]').forEach(link => {
@@ -1503,11 +1602,29 @@
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
   let lastDrawerTrigger = null;
 
+  // Çekmece açıkken arka plandaki her şey klavye ve ekran okuyucu için devre dışı (aria-modal ile tutarlı)
+  function setDrawerBackgroundInert(on) {
+    if (!contactDrawer) return;
+    Array.from(document.body.children).forEach(node => {
+      if (!(node instanceof HTMLElement) || node === contactDrawer || node.id === 'toast' || node.tagName === 'SCRIPT') return;
+      if (on) {
+        if (!node.inert) {
+          node.inert = true;
+          node.dataset.drawerInert = '1';
+        }
+      } else if (node.dataset.drawerInert) {
+        node.inert = false;
+        delete node.dataset.drawerInert;
+      }
+    });
+  }
+
   function openContactDrawer(triggerEl) {
     if (!contactDrawer) return;
     lastDrawerTrigger = triggerEl || document.activeElement;
     contactDrawer.hidden = false;
     contactDrawer.setAttribute('aria-hidden', 'false');
+    setDrawerBackgroundInert(true);
     document.documentElement.classList.add('drawer-open');
     document.body.classList.add('drawer-open');
     requestAnimationFrame(() => {
@@ -1520,6 +1637,7 @@
     if (!contactDrawer || contactDrawer.hidden) return;
     contactDrawer.classList.remove('is-open');
     contactDrawer.setAttribute('aria-hidden', 'true');
+    setDrawerBackgroundInert(false);
     document.documentElement.classList.remove('drawer-open');
     document.body.classList.remove('drawer-open');
     const finishClose = () => {
@@ -1551,23 +1669,5 @@
   });
   if (window.location.hash === '#iletisim') {
     openContactDrawer(null);
-  }
-
-  // Masaüstünde sağ kenar kulakçığı için sayfa yüklenişinde 1 kez hafif nudge
-  const edgeTab = document.querySelector('.drawer-edge-tab');
-  if (edgeTab && !reducedMotion && window.innerWidth > 900) {
-    const nudgeTimer = setTimeout(() => {
-      if (contactDrawer && !contactDrawer.hidden) return;
-      edgeTab.classList.add('is-nudged');
-      edgeTab.addEventListener('animationend', () => {
-        edgeTab.classList.remove('is-nudged');
-      }, { once: true });
-    }, 2000);
-    document.querySelectorAll('[data-drawer-open="contact"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        clearTimeout(nudgeTimer);
-        edgeTab.classList.remove('is-nudged');
-      }, { once: true });
-    });
   }
 })();

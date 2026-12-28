@@ -1,13 +1,15 @@
 # ESOGÜ E-Spor Kulübü — Resmi Web Sitesi
 
-[![Vercel](https://img.shields.io/badge/Hosted%20on-Vercel-000000?logo=vercel&logoColor=white)](https://esoguespor.vercel.app/)
+[![Vercel](https://img.shields.io/badge/Hosted%20on-Vercel-000000?logo=vercel&logoColor=white)](https://esoguespor.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://github.com/sefepolat/esoguespor-website)
 [![Tech Stack](https://img.shields.io/badge/stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-orange)](https://github.com/sefepolat/esoguespor-website)
 [![License: MIT](https://img.shields.io/badge/License-MIT%20%2B%20Brand%20Reserved-blue.svg)](LICENSE)
 
 Eskişehir Osmangazi Üniversitesi E-Spor Kulübü'nün resmi web sitesi. **League of Legends**, **VALORANT** ve **Teamfight Tactics** odaklı rekabetçi oyuncu topluluğumuzu, turnuvalarımızı, duyurularımızı ve kurumsal iş birliklerimizi tek bir modern merkezde buluşturur.
 
-Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML5, modern CSS3 ve Vanilla ES6+ JavaScript** mimarisiyle, en yüksek performans ve erişilebilirlik standartlarında geliştirilmiştir. [Vercel](https://vercel.com/) üzerinde statik olarak yayınlanır: **[esoguespor.vercel.app](https://esoguespor.vercel.app/)**
+Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML5, modern CSS3 ve Vanilla ES6+ JavaScript** mimarisiyle, en yüksek performans ve erişilebilirlik standartlarında geliştirilmiştir. [Vercel](https://vercel.com/) üzerinde statik olarak yayınlanır: **[esoguespor.org](https://esoguespor.org/)**
+
+> Kulüp yönetimi değişirken ya da bir hesaba erişim gerektiğinde önce **[DEVIR.md](DEVIR.md)** dosyasına bakın.
 
 ---
 
@@ -33,9 +35,9 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 - **Gövde & Okuma Metinleri:** `Plus Jakarta Sans` (Yüksek okunabilirlik ve modern geometrik anatomi)
 
 ### 🚀 SEO, Güvenlik & Performans
-- **Sıfır Bağımlılık (Zero Dependencies):** Paket yöneticisi (`npm`/`yarn`) veya devasa `node_modules` bağımlılığı olmadan anında açılış.
+- **Sıfır Bağımlılık (Zero Dependencies):** Paket yöneticisi (`npm`/`yarn`) veya `node_modules` yok. Sunucu fonksiyonları da yalnızca Node.js'in yerleşik modüllerini kullanır (Upstash'e REST ile bağlanılır).
 - **Sosyal Medya & SEO:** Open Graph (`og:image`, `og:title`), Twitter Card (`summary_large_image`), `sitemap.xml`, `robots.txt` ve Schema.org JSON-LD arama motoru yapısal verisi.
-- **Güvenlik Başlıkları:** `_headers` dosyasıyla CSP, HSTS, X-Frame-Options ve agresif statik önbellekleme optimizasyonu.
+- **Güvenlik Başlıkları:** `vercel.json` içindeki `headers` bölümüyle CSP (satır içi betik/stil yok), HSTS, X-Frame-Options, Referrer-Policy ve statik dosya önbellekleme.
 - **Erişilebilirlik (a11y):** Ekran okuyucu etiketleri (`aria-*`), atlama bağlantısı (`skip to content`) ve tam klavye kontrolü.
 
 ---
@@ -45,15 +47,26 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 ```
 .
 ├── vercel.json         # Vercel dağıtım, güvenlik başlıkları ve yönlendirme ayarları
-├── .gitignore          # Sadece site/, api/ ve ana yapılandırma dosyalarını repoya dahil eder
+├── .gitignore          # Beyaz liste: yalnızca site/, api/, scripts/ ve ana belgeler repoya girer
 ├── README.md           # Proje dokümantasyonu
+├── DEVIR.md            # Servisler, gizli değerlerin yeri, dönem takvimi ve yönetim devri
 ├── LICENSE             # Telif ve lisans bilgileri
-├── api/                # Gizli ortam değişkenleriyle çalışan yönlendirici fonksiyonlar
+├── api/
+│   ├── pass.js         # Player Pass doğrulama API'si (hash'li PIN, QR doğrulama, deneme sınırı)
+│   ├── whatsapp.js     # /whatsapp → WHATSAPP_URL yönlendirmesi
+│   └── sesli-kanal.js  # /sesli-kanal → VOICE_CHANNEL_URL yönlendirmesi
+├── scripts/
+│   ├── player-pass-apps-script.gs  # Google E-Tablo'daki Apps Script'in kaynağı (gizli değer içermez)
+│   └── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
 └── site/               # Canlıya çıkan üretim dizini
     ├── index.html      # Ana sayfa (Semantik HTML5 & SEO)
+    ├── hakkimizda.html, sponsorlar.html, linkler.html, kvkk.html
+    ├── pass.html       # Dijital Player Pass (pass.js, pass.css, qr.js)
     ├── style.css       # Tasarım sistemi, CSS değişkenleri ve animasyonlar
     ├── script.js       # Mikro etkileşimler, slider ve animasyon motoru
-    ├── data.js         # Duyurular, etkinlikler ve SSS veri tabanı
+    ├── assistant.js    # Tarayıcıda çalışan, sunucuya veri göndermeyen Kulüp Asistanı
+    ├── themes.js       # Dönemsel temalar (tarihler: DEVIR.md > Dönem Takvimi)
+    ├── data.js         # Duyurular, etkinlikler, SSS, katılım bağlantıları, yönetim kurulu
     ├── 404.html        # Özel 404 sayfası
     ├── robots.txt      # Arama motoru indeksleme rehberi
     ├── sitemap.xml     # Site haritası
@@ -105,15 +118,24 @@ Duyurular ve etkinlikler tek bir merkezden, `site/data.js` dosyasından yönetil
 
 ```javascript
 {
-  date: "2026-12-15T19:00",
+  date: "2027-03-15T19:00",
   title: "Kampüs İçi VALORANT Turnuvası",
   game: "VALORANT",
+  gameCode: "val",            // lol | val | tft | genel (takvim filtresi)
   place: "Online // Sesli İletişim Kanalı",
-  link: "https://esoguespor.vercel.app/sesli-kanal"
+  link: "/sesli-kanal",
+  clubOrganized: true         // Sadece kulübün kendi düzenlediği etkinliklerde; arama motorlarına Event olarak bildirilir
+  // organizer: "optimi.gg"   // Partner etkinliğinde kartta "Düzenleyen: ..." satırı çıkar
 }
 ```
 
-*Not: `EVENTS` listesinde en az bir etkinlik varsa "Etkinlikler" bölümü ve menü bağlantısı otomatik olarak görünür; liste boş olduğunda bölüm kendiliğinden gizlenir.*
+*Not: Takvim bölümü her zaman görünür. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa listenin başında kısa bir bilgi kutusu çıkar. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
+
+### Katılım Bağlantıları ve Yönetim Kurulu
+
+- `MEMBER_SIGNUP_URL`: Üye kaydı formu hazır olduğunda adresini buraya yazın. Boş kaldığı sürece "Üye Kaydı" butonları gizlenir ve yerine "yakında" notu görünür.
+- `TEAM_APPLY_URL`: Ekip başvuru formu (varsayılan `/kayit`).
+- `BOARD`: Hakkımızda sayfasındaki Yönetim Kurulu bölümü. Liste boşken bölüm gizlidir. Fotoğraf ve isim eklemeden önce kişilerin yazılı onayını alın.
 
 ---
 
@@ -130,7 +152,18 @@ git push origin main
 **Vercel Dağıtım Parametreleri (`vercel.json`):**
 - **Production branch:** `main`
 - **Output directory:** `site`
-- **Gizli Yönlendirmeler:** `/whatsapp` (`WHATSAPP_URL`) ve `/sesli-kanal` (`VOICE_CHANNEL_URL`) Vercel Environment Variables üzerinden yönetilir.
+- **Bağlantı Yönlendirmeleri:** `/whatsapp` (`WHATSAPP_URL`) ve `/sesli-kanal` (`VOICE_CHANNEL_URL`) hedefleri Vercel Environment Variables'ta tutulur. Amaç bağlantıyı koda yazmadan tek yerden değiştirebilmektir; adresi açan herkes davet bağlantısına ulaşır, yani bu bağlantılar gizli değildir. Davet bağlantısı sızarsa WhatsApp'tan sıfırlayıp yeni adresi Vercel'e yazın.
+
+**Player Pass API'si (`api/pass.js`) ortam değişkenleri:**
+
+| Değişken | Gerekli mi | Açıklama |
+|---|---|---|
+| `PASS_SHEET_CSV_URL` | Evet | Google E-Tablo'daki **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi. Sayfa1 asla yayınlanmaz. |
+| `PASS_PIN_PEPPER` | Evet | PIN hash'i ve oturum anahtarları için uzun rastgele gizli değer. Apps Script'teki `PASS_PIN_PEPPER` ile birebir aynı olmalı. Değiştirilirse tüm PIN'ler ve kayıtlı cihaz oturumları geçersiz olur. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Önerilir | Hatalı deneme sınırlarını kalıcı tutar (kod başına 24 saatte 10 hatalı PIN, IP başına 10 dakikada 20 hata). Tanımlı değilse sunucu belleğine düşer. Vercel KV adları (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) da kabul edilir. Paket gerekmez, REST ile çağrılır. |
+| `PASS_ALLOW_PLAIN_PIN` | Hayır | Tüm kartlar yeni sisteme geçince `0` yapın; düz PIN sütunu artık kabul edilmez. |
+
+API, tabloda düz PIN, düz token veya tam öğrenci numarası beklemez: `TokenHash`, `PinHash` (`h1:` + HMAC-SHA256), `VerifyToken` ve maskeli öğrenci numarası okur. Eski formatlı tablolar (düz `Token` / `PIN` sütunları) geçiş süresince çalışmaya devam eder. İşletme QR'ı yalnızca `VerifyToken` taşır ve doğrulama yanıtında giriş anahtarı, üye kodu veya tam öğrenci numarası yer almaz.
 
 ---
 
@@ -155,7 +188,7 @@ git push origin main
 
 ## 📬 İletişim & Topluluk
 
-- **Resmi E-Posta:** [espor.esogu@gmail.com](mailto:espor.esogu@gmail.com)
+- **Resmi E-Posta:** [iletisim@esoguespor.org](mailto:iletisim@esoguespor.org)
 - **Instagram:** [@esogu_espor](https://www.instagram.com/esogu_espor/)
 - **LinkedIn:** [ESOGÜ E-Spor Kulübü](https://www.linkedin.com/company/esoguespor/)
 - **Üniversite:** Eskişehir Osmangazi Üniversitesi (ESOGÜ), Eskişehir / Türkiye

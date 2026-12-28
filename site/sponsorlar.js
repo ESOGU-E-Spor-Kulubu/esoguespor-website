@@ -862,10 +862,17 @@
   // ==========================================================================
   const menuBtn = document.querySelector('.menu-btn');
   const navEl = document.querySelector('.nav nav');
+  // Mobil menü açıkken sayfanın geri kalanı klavye ve ekran okuyucu için devre dışı kalır
+  function setMenuBackgroundInert(on) {
+    document.querySelectorAll('main, footer, .back-to-top, .asst-widget').forEach(node => {
+      node.inert = on;
+    });
+  }
   function closeMenu(restoreFocus = false) {
     if (!navEl || !navEl.classList.contains('open')) return;
     navEl.classList.remove('open');
     document.body.classList.remove('menu-open');
+    setMenuBackgroundInert(false);
     document.documentElement.classList.remove('menu-open');
     if (menuBtn) {
       menuBtn.setAttribute('aria-expanded', 'false');
@@ -876,6 +883,7 @@
   if (menuBtn && navEl) {
     menuBtn.addEventListener('click', () => {
       const open = navEl.classList.toggle('open');
+    setMenuBackgroundInert(open);
       document.body.classList.toggle('menu-open', open);
       document.documentElement.classList.toggle('menu-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
@@ -908,11 +916,29 @@
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
   let lastDrawerTrigger = null;
 
+  // Çekmece açıkken arka plandaki her şey klavye ve ekran okuyucu için devre dışı (aria-modal ile tutarlı)
+  function setDrawerBackgroundInert(on) {
+    if (!contactDrawer) return;
+    Array.from(document.body.children).forEach(node => {
+      if (!(node instanceof HTMLElement) || node === contactDrawer || node.id === 'toast' || node.tagName === 'SCRIPT') return;
+      if (on) {
+        if (!node.inert) {
+          node.inert = true;
+          node.dataset.drawerInert = '1';
+        }
+      } else if (node.dataset.drawerInert) {
+        node.inert = false;
+        delete node.dataset.drawerInert;
+      }
+    });
+  }
+
   function openContactDrawer(triggerEl) {
     if (!contactDrawer) return;
     lastDrawerTrigger = triggerEl || document.activeElement;
     contactDrawer.hidden = false;
     contactDrawer.setAttribute('aria-hidden', 'false');
+    setDrawerBackgroundInert(true);
     document.documentElement.classList.add('drawer-open');
     document.body.classList.add('drawer-open');
     requestAnimationFrame(() => {
@@ -925,6 +951,7 @@
     if (!contactDrawer || contactDrawer.hidden) return;
     contactDrawer.classList.remove('is-open');
     contactDrawer.setAttribute('aria-hidden', 'true');
+    setDrawerBackgroundInert(false);
     document.documentElement.classList.remove('drawer-open');
     document.body.classList.remove('drawer-open');
     const finishClose = () => {
@@ -953,22 +980,5 @@
   });
   if (window.location.hash === '#iletisim') {
     openContactDrawer(null);
-  }
-
-  const edgeTab = document.querySelector('.drawer-edge-tab');
-  if (edgeTab && !reducedMotion && window.innerWidth > 900) {
-    const nudgeTimer = setTimeout(() => {
-      if (contactDrawer && !contactDrawer.hidden) return;
-      edgeTab.classList.add('is-nudged');
-      edgeTab.addEventListener('animationend', () => {
-        edgeTab.classList.remove('is-nudged');
-      }, { once: true });
-    }, 2000);
-    document.querySelectorAll('[data-drawer-open="contact"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        clearTimeout(nudgeTimer);
-        edgeTab.classList.remove('is-nudged');
-      }, { once: true });
-    });
   }
 })();
