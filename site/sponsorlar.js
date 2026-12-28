@@ -884,7 +884,16 @@
     window.addEventListener('resize', () => {
       if (window.innerWidth > 1024 && navEl.classList.contains('open')) closeMenu(false);
     });
-    navEl.addEventListener('click', () => closeMenu(false));
+    navEl.addEventListener('click', e => {
+      const modeBtn = e.target.closest('[data-mode-toggle]');
+      if (modeBtn) {
+        e.stopPropagation();
+        const realToggle = document.getElementById('mode-toggle');
+        if (realToggle) realToggle.click();
+        return;
+      }
+      closeMenu(false);
+    });
     document.addEventListener('click', e => {
       if (navEl.classList.contains('open') && headerNav && !headerNav.contains(e.target)) {
         closeMenu(false);

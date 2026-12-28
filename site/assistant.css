@@ -2,24 +2,27 @@
    ESOGÜ E-SPOR — Sağ Alt Yüzen Yerel Kulüp Asistanı (assistant.css)
    ========================================================================== */
 
-/* Sağ alt köşede Yukarı Çık & Toast çakışma koruması */
+/* Sağ alt köşede Yukarı Çık, sol alt köşede Asistan (masaüstü + mobil sıfır çakışma) */
 .back-to-top {
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  left: auto;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 .toast {
-  bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Sağ Alt Yüzen Asistan Kapsayıcısı */
+/* Sol Alt Yüzen Asistan Kapsayıcısı */
 .asst-widget {
   position: fixed;
-  right: calc(20px + env(safe-area-inset-right, 0px));
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  right: auto;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 55;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -517,13 +520,14 @@ html.light-mode .asst-input {
 
 /* Mobil Uyumluluk:
    - İletişim üst çubukta (.mobile-contact-btn) açıkça etiketli olduğu için yüzen kulakçık gizlenir
-   - Sağ alt köşede yalnızca Asistan, sol alt köşede yalnızca Yukarı Çık durur */
+   - Sol alt köşede Asistan, sağ alt köşede Yukarı Çık durur */
 @media (max-width: 900px) {
   .drawer-edge-tab {
     display: none;
   }
   .asst-widget {
-    right: calc(16px + env(safe-area-inset-right, 0px));
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: auto;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .asst-fab {
@@ -532,8 +536,8 @@ html.light-mode .asst-input {
     font-size: 0.82rem;
   }
   .back-to-top {
-    left: calc(16px + env(safe-area-inset-left, 0px));
-    right: auto;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    left: auto;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .toast {

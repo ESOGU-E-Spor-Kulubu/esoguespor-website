@@ -2432,24 +2432,6 @@ html.js .hero-copy .hero-spotlight {
   }
 }
 
-.gp-index {
-  position: absolute;
-  top: 22px;
-  right: 24px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--muted);
-  opacity: 0.55;
-  letter-spacing: 0.06em;
-  transition: color 220ms ease, opacity 220ms ease;
-}
-
-.game-panel.is-active .gp-index {
-  color: var(--game-accent);
-  opacity: 0.9;
-}
-
 .game-panel.game-lol {
   --game-accent: #68B6BA;
   --game-glow: rgba(104, 182, 186, 0.25);
@@ -2987,7 +2969,14 @@ html.light-mode .drawer-panel {
 }
 
 /* RESPONSIVE */
+.nav-mobile-theme {
+  display: none;
+}
+
 @media (max-width: 1024px) {
+  .nav-right-controls .mode-toggle {
+    display: none;
+  }
   .mobile-contact-btn {
     display: inline-flex;
   }
@@ -2995,6 +2984,32 @@ html.light-mode .drawer-panel {
     margin: 8px 24px 4px;
     justify-content: center;
     padding: 11px 16px;
+  }
+  .nav-mobile-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 24px 16px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  html.light-mode .nav-mobile-theme {
+    background: rgba(15, 23, 42, 0.05);
+  }
+  .nav-mobile-theme .icon-sun { display: block; }
+  .nav-mobile-theme .icon-moon { display: none; }
+  html.light-mode .nav-mobile-theme .icon-sun { display: none; }
+  html.light-mode .nav-mobile-theme .icon-moon { display: block; }
+  .nav nav .nav-cta {
+    margin: 8px 24px 8px;
   }
 }
 

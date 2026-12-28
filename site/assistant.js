@@ -605,7 +605,10 @@
     fab.setAttribute('aria-expanded', String(open));
     if (open) {
       scrollToBottom();
-      requestAnimationFrame(() => input.focus());
+      const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 900;
+      if (isDesktopPointer) {
+        requestAnimationFrame(() => input.focus());
+      }
     }
   }
 
