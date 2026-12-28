@@ -1,0 +1,11 @@
+#!/bin/sh
+# ESOGÜ E-Spor — commit öncesi CSS/JS sürüm numaralarını (?v=) dosya içeriğine göre günceller.
+# Kurulum (her bilgisayarda bir kez): git config core.hooksPath .githooks
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: Node.js bulunamadı; ?v= sürümleri güncellenemedi." >&2
+  echo "Node kurun ya da elle çalıştırın: node scripts/bump-versions.js" >&2
+  exit 1
+fi
+
+node scripts/bump-versions.js --stage || exit 1

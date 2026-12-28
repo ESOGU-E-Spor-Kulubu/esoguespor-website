@@ -339,10 +339,11 @@
         ],
         reply: () => ({
           title: 'Kulübe Katılım',
-          text: 'İki yol var ve ikisi de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli; form doldurman gerekmez. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekip başvuru formunu doldur.',
+          text: 'İki yol var ve ikisi de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli. Anlaşmalı işletmelerde indirim için Player Pass Üye Kartı istersen kısa üye kaydını doldur. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekibe başvur.',
           actions: [
             { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true },
-            { label: 'Ekip Başvurusu', href: teamApplyUrl(), external: true },
+            ...(memberSignupUrl() ? [{ label: 'Üye Kaydı', href: memberSignupUrl(), external: true }] : []),
+            { label: 'Ekibe Başvur', href: teamApplyUrl(), external: true },
             { label: 'Katılım Yolları', href: '/#katil' }
           ],
           followUps: ['Player Pass nedir?', 'Rank şartı var mı?', 'Ücretli mi?']
@@ -377,7 +378,7 @@
         reply: () => ({
           title: 'Kulüp Ekibi',
           text: 'Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Organizasyon ve saha, sosyal medya ve tasarım ya da sponsorluk ve kurumsal iletişim alanlarında düzenli görev almak istiyorsan ekip başvuru formunu doldur. Ekip üyeleri Player Pass Ekip Kartı alır.',
-          actions: [{ label: 'Ekip Başvurusu', href: teamApplyUrl(), external: true, primary: true }],
+          actions: [{ label: 'Ekibe Başvur', href: teamApplyUrl(), external: true, primary: true }],
           followUps: ['Nasıl üye olurum?', 'İletişim kanalları']
         })
       },
@@ -562,8 +563,7 @@
   const titleWrap = el('div', 'asst-win-title-wrap');
   titleWrap.appendChild(el('strong', 'asst-win-title', 'Kulüp Asistanı'));
   const status = el('span', 'asst-status');
-  status.appendChild(el('span', 'asst-status-dot'));
-  status.appendChild(document.createTextNode('Çevrimiçi · Hızlı Rehber'));
+  status.appendChild(document.createTextNode('Otomatik yanıt · Hızlı Rehber'));
   titleWrap.appendChild(status);
 
   const winControls = el('div', 'asst-win-controls');
@@ -614,9 +614,21 @@
   widget.appendChild(fab);
   document.body.appendChild(widget);
 
+  // Mobilde sayfanın en üstünde Asistan düğmesi hero metninin üstüne binmesin:
+  // kısa bir kaydırmadan sonra görünür (pencere açıksa her zaman görünür)
+  const compactMq = window.matchMedia('(max-width: 900px)');
+  function syncFabIdle() {
+    const idle = compactMq.matches && window.scrollY < 160 && win.hidden;
+    widget.classList.toggle('asst-widget--idle', idle);
+  }
+  window.addEventListener('scroll', syncFabIdle, { passive: true });
+  if (compactMq.addEventListener) compactMq.addEventListener('change', syncFabIdle);
+  syncFabIdle();
+
   function setAssistantOpen(open) {
     win.hidden = !open;
     fab.setAttribute('aria-expanded', String(open));
+    syncFabIdle();
     if (open) {
       scrollToBottom();
       const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 900;

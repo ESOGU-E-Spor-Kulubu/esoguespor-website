@@ -69,6 +69,17 @@ const TEAM_APPLY_URL = "/kayit";
 
 const ANNOUNCEMENTS = [
   {
+    tag: "Üye Kaydı Açık",
+    title: "Player Pass Üye Kartın Hazır",
+    text: "Kısa üye kaydı açıldı. ESOGÜ öğrencisiysen kaydını yap; onaylanınca anlaşmalı işletmelerde indirim kazandıran Player Pass Üye Kartın e-postana gelsin.",
+    image: "img/duyurular/genelduyuru.webp",
+    width: 1920,
+    height: 1080,
+    alt: "ESOGÜ E-Spor Kulübü üye kaydı açık",
+    link: MEMBER_SIGNUP_URL,
+    linkText: "Üye Kaydı"
+  },
+  {
     tag: "Başvurular Açık",
     title: "Kurucu Ekibimizi Kuruyoruz",
     text: "Kulübü birlikte büyütmek, organizasyon, sosyal medya veya sponsorluk alanlarında düzenli görev almak istiyorsan ekip başvurusu yap. Sadece oynamak ve etkinlikleri takip etmek için WhatsApp topluluğumuz yeterli.",
@@ -120,7 +131,7 @@ const EVENTS = [
 const FAQS = [
   {
     q: "Topluluğa katılmak ile ekibe katılmak arasındaki fark ne?",
-    a: "Topluluk herkese açık ve ücretsiz: oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli, form doldurman gerekmez. Ekip ise kulübün işleyişinde düzenli görev almak isteyenler için; organizasyon, sosyal medya ve tasarım ya da sponsorluk alanlarında çalışmak istiyorsan ekip başvuru formunu doldur."
+    a: "Topluluk herkese açık ve ücretsiz: oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli. Anlaşmalı işletmelerde indirim için Player Pass Üye Kartı istersen kısa üye kaydını doldurman yeterli. Ekip ise kulübün işleyişinde düzenli görev almak isteyenler için; organizasyon, sosyal medya ve tasarım ya da sponsorluk alanlarında çalışmak istiyorsan ekip başvuru formunu doldur."
   },
   {
     q: "Player Pass nedir, nasıl alırım?",

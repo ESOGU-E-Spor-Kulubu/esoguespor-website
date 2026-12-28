@@ -24,6 +24,20 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  transition: opacity 180ms ease, visibility 0s linear 0s;
+}
+
+/* Mobilde sayfanın en üstündeyken gizli (bkz. assistant.js syncFabIdle) */
+.asst-widget--idle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+
+/* Sayfa sonunda yüzen düğmeler (Asistan + Yukarı Çık) alt bilgi metninin üstüne binmesin */
+footer {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
 }
 
 .asst-fab {
@@ -172,14 +186,6 @@ html.light-mode .asst-win-head {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--teal);
-}
-
-.asst-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
 }
 
 .asst-clear-btn {
@@ -530,6 +536,9 @@ html.light-mode .asst-input {
   }
   .toast {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -38,6 +38,7 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 - **Sıfır Bağımlılık (Zero Dependencies):** Paket yöneticisi (`npm`/`yarn`) veya `node_modules` yok. Sunucu fonksiyonları da yalnızca Node.js'in yerleşik modüllerini kullanır (Upstash'e REST ile bağlanılır).
 - **Sosyal Medya & SEO:** Open Graph (`og:image`, `og:title`), Twitter Card (`summary_large_image`), `sitemap.xml`, `robots.txt` ve Schema.org JSON-LD arama motoru yapısal verisi.
 - **Güvenlik Başlıkları:** `vercel.json` içindeki `headers` bölümüyle CSP (satır içi betik/stil yok), HSTS, X-Frame-Options, Referrer-Policy ve statik dosya önbellekleme.
+- **Otomatik Sürümleme:** CSS/JS dosyaları 1 yıl önbelleklenir; `?v=` değerlerini commit sırasında `scripts/bump-versions.js` (pre-commit hook'u) dosya içeriğinden üretir. Yeni bilgisayarda bir kez `git config core.hooksPath .githooks` çalıştırın. Ayrıntı: [DEVIR.md](DEVIR.md).
 - **Erişilebilirlik (a11y):** Ekran okuyucu etiketleri (`aria-*`), atlama bağlantısı (`skip to content`) ve tam klavye kontrolü.
 
 ---
@@ -51,13 +52,16 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 ├── README.md           # Proje dokümantasyonu
 ├── DEVIR.md            # Servisler, gizli değerlerin yeri, dönem takvimi ve yönetim devri
 ├── LICENSE             # Telif ve lisans bilgileri
+├── .githooks/
+│   └── pre-commit      # Commit öncesi ?v= sürümlerini günceller (bump-versions.js)
 ├── api/
 │   ├── pass.js         # Player Pass doğrulama API'si (hash'li PIN, QR doğrulama, deneme sınırı)
 │   ├── whatsapp.js     # /whatsapp → WHATSAPP_URL yönlendirmesi
 │   └── sesli-kanal.js  # /sesli-kanal → VOICE_CHANNEL_URL yönlendirmesi
 ├── scripts/
 │   ├── player-pass-apps-script.gs  # Google E-Tablo'daki Apps Script'in kaynağı (gizli değer içermez)
-│   └── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
+│   ├── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
+│   └── bump-versions.js            # CSS/JS ?v= değerlerini dosya içeriğinden üretir
 └── site/               # Canlıya çıkan üretim dizini
     ├── index.html      # Ana sayfa (Semantik HTML5 & SEO)
     ├── hakkimizda.html, sponsorlar.html, linkler.html, kvkk.html

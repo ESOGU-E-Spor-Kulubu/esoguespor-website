@@ -1493,7 +1493,7 @@
         const isOnline = /online|çevrimiçi|sesli/i.test(ev.place || '');
         const imageUrl = ev.image
           ? (/^https?:\/\//i.test(ev.image) ? ev.image : `https://esoguespor.org/${String(ev.image).replace(/^\/+/, '')}`)
-          : 'https://esoguespor.org/img/marka/og-image.jpg?v=2';
+          : 'https://esoguespor.org/img/marka/og-image.jpg?v=8284c549';
         const node = {
           '@type': 'Event',
           name: ev.title,

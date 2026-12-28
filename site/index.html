@@ -19,8 +19,8 @@
   <meta property="og:title" content="ESOGÜ Elektronik Spor (E-Spor) Kulübü">
   <meta property="og:description" content="Eskişehir Osmangazi Üniversitesi resmi e-spor kulübü. League of Legends, VALORANT ve Teamfight Tactics odaklı turnuvalar, topluluk etkinlikleri ve duyurular.">
   <meta property="og:url" content="https://esoguespor.org/">
-  <meta property="og:image" content="https://esoguespor.org/img/marka/og-image.jpg?v=2">
-  <meta property="og:image:secure_url" content="https://esoguespor.org/img/marka/og-image.jpg?v=2">
+  <meta property="og:image" content="https://esoguespor.org/img/marka/og-image.jpg?v=8284c549">
+  <meta property="og:image:secure_url" content="https://esoguespor.org/img/marka/og-image.jpg?v=8284c549">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ESOGÜ Elektronik Spor (E-Spor) Kulübü">
   <meta name="twitter:description" content="League of Legends, VALORANT ve Teamfight Tactics odaklı turnuvalar, topluluk etkinlikleri ve duyurular.">
-  <meta name="twitter:image" content="https://esoguespor.org/img/marka/og-image.jpg?v=2">
+  <meta name="twitter:image" content="https://esoguespor.org/img/marka/og-image.jpg?v=8284c549">
   <meta name="twitter:image:alt" content="ESOGÜ Elektronik Spor (E-Spor) Kulübü">
 
   <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -39,11 +39,11 @@
   <link rel="preload" href="fonts/clash-display-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="tokens.css?v=6">
-  <link rel="stylesheet" href="style.css?v=39">
-  <link rel="stylesheet" href="theme-core.css?v=13">
-  <link rel="stylesheet" href="assistant.css?v=5">
-  <script src="theme-boot.js?v=12"></script>
+  <link rel="stylesheet" href="tokens.css?v=fca64bca">
+  <link rel="stylesheet" href="style.css?v=10bb669e">
+  <link rel="stylesheet" href="theme-core.css?v=483714a0">
+  <link rel="stylesheet" href="assistant.css?v=5ac376c4">
+  <script src="theme-boot.js?v=23a24413"></script>
 
   <script type="application/ld+json">
   {
@@ -239,6 +239,29 @@
       </symbol>
       <symbol id="i-check" viewBox="0 0 24 24">
         <polyline points="20 6 9 17 4 12" />
+      </symbol>
+      <!-- Oyun türü ikonları (Riot logoları yerine; kulübün kendi çizgi ikonları) -->
+      <symbol id="i-swords" viewBox="0 0 24 24">
+        <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+        <line x1="13" x2="19" y1="19" y2="13" />
+        <line x1="16" x2="20" y1="16" y2="20" />
+        <line x1="19" x2="21" y1="21" y2="19" />
+        <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+        <line x1="5" x2="9" y1="14" y2="18" />
+        <line x1="7" x2="4" y1="17" y2="20" />
+        <line x1="3" x2="5" y1="19" y2="21" />
+      </symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <line x1="22" x2="17" y1="12" y2="12" />
+        <line x1="7" x2="2" y1="12" y2="12" />
+        <line x1="12" x2="12" y1="7" y2="2" />
+        <line x1="12" x2="12" y1="22" y2="17" />
+        <circle cx="12" cy="12" r="1" />
+      </symbol>
+      <symbol id="i-board" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
       </symbol>
       <symbol id="i-copy" viewBox="0 0 24 24">
         <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -590,7 +613,7 @@
         <article class="game-panel spotlight-card game-lol is-active" data-game-panel="lol">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
-            <img class="game-logo" src="img/oyunlar/lol.webp" width="148" height="160" alt="League of Legends logosu" loading="lazy" decoding="async">
+            <span class="game-icon" aria-hidden="true"><svg class="icon"><use href="#i-swords" /></svg></span>
             <h3><button type="button" class="gp-toggle" aria-expanded="true" aria-controls="gp-body-lol">League of Legends</button></h3>
           </div>
           <div class="gp-body" id="gp-body-lol">
@@ -601,7 +624,7 @@
         <article class="game-panel spotlight-card game-val" data-game-panel="val">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
-            <img class="game-logo" src="img/oyunlar/valorant.webp" width="195" height="160" alt="VALORANT logosu" loading="lazy" decoding="async">
+            <span class="game-icon" aria-hidden="true"><svg class="icon"><use href="#i-crosshair" /></svg></span>
             <h3><button type="button" class="gp-toggle" aria-expanded="false" aria-controls="gp-body-val">VALORANT</button></h3>
           </div>
           <div class="gp-body" id="gp-body-val">
@@ -612,7 +635,7 @@
         <article class="game-panel spotlight-card game-tft" data-game-panel="tft">
           <div class="gp-glow" aria-hidden="true"></div>
           <div class="gp-head">
-            <img class="game-logo logo-tft" src="img/oyunlar/tft.webp" width="194" height="180" alt="Teamfight Tactics logosu" loading="lazy" decoding="async">
+            <span class="game-icon" aria-hidden="true"><svg class="icon"><use href="#i-board" /></svg></span>
             <h3><button type="button" class="gp-toggle" aria-expanded="false" aria-controls="gp-body-tft">Teamfight Tactics</button></h3>
           </div>
           <div class="gp-body" id="gp-body-tft">
@@ -688,11 +711,11 @@
           <article id="topluluk" class="duo-card duo-card--join spotlight-card">
             <span class="duo-tag">Herkese açık · Ücretsiz</span>
             <h3>Topluluğa Katıl</h3>
-            <p>Turnuvalara katılmak, takım arkadaşı bulmak ve etkinlikleri takip etmek için form doldurman gerekmez.</p>
+            <p>Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğuna katılman yeterli. Anlaşmalı işletmelerde indirim istersen kısa üye kaydını da doldur.</p>
             <ul class="join-list">
               <li>WhatsApp topluluğundan duyuruları ilk sen öğren</li>
               <li>Sesli kanalda takım arkadaşı bul</li>
-              <li>Kısa üye kaydıyla <strong>Player Pass Üye Kartı</strong> al, anlaşmalı işletmelerde indirim kazan</li>
+              <li>Üye kaydıyla <strong>Player Pass Üye Kartı</strong> al, anlaşmalı işletmelerde indirim kazan</li>
             </ul>
             <p class="join-note" data-member-signup-pending>Üye kaydı yakında açılıyor; WhatsApp topluluğundan duyuracağız.</p>
             <div class="actions">
@@ -709,7 +732,7 @@
           </article>
           <article id="ekip" class="duo-card duo-card--team spotlight-card">
             <span class="duo-tag">Kurucu ekip · 2026–2027</span>
-            <h3>Ekibe Katıl</h3>
+            <h3>Ekibe Başvur</h3>
             <p>Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Düzenli görev alıp kulübü birlikte büyütmek istiyorsan
               başvur.</p>
             <ul class="join-list join-list--team">
@@ -721,7 +744,7 @@
               üzerinden yapılır ve yaklaşık 3 dakika sürer.</p>
             <div class="actions">
               <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
-                <span class="btn-top">Ekip Başvurusu</span>
+                <span class="btn-top">Ekibe Başvur</span>
               </a>
             </div>
           </article>
@@ -932,10 +955,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=18" defer></script>
-  <script src="script.js?v=32" defer></script>
-  <script src="themes.js?v=29" defer></script>
-  <script src="assistant.js?v=3" defer></script>
+  <script src="data.js?v=68c60894" defer></script>
+  <script src="script.js?v=5f213dab" defer></script>
+  <script src="themes.js?v=8d0a31ed" defer></script>
+  <script src="assistant.js?v=4b61e893" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

@@ -249,7 +249,7 @@
     const seasonalLink = document.createElement('link');
     seasonalLink.id = 'seasonal-theme-css';
     seasonalLink.rel = 'stylesheet';
-    seasonalLink.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=24';
+    seasonalLink.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=a2bc99ba';
     document.head.appendChild(seasonalLink);
   }
 

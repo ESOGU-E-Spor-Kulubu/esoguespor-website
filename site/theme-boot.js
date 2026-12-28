@@ -33,7 +33,7 @@
       var l = document.createElement('link');
       l.id = 'seasonal-theme-css';
       l.rel = 'stylesheet';
-      l.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=24';
+      l.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=a2bc99ba';
       document.head.appendChild(l);
     }
   } catch (_) {}

@@ -111,7 +111,14 @@ Fotoğraftaki kişilerin `Fotoğraf İzni` sütununun **EVET** olduğunu kontrol
 ### Site içeriği (duyuru, etkinlik, SSS, yönetim kurulu)
 
 Tamamı `site/data.js` dosyasından yönetilir. Ayrıntı: [README.md](README.md) içindeki "İçerik Nasıl Güncellenir?" bölümü.
-CSS veya JS dosyası değiştirildiğinde HTML dosyalarındaki `?v=` numarasını bir artırın; yoksa ziyaretçiler eski sürümü görebilir.
+CSS ve JS dosyaları tarayıcıda **1 yıl** önbelleklenir; güncellemenin ziyaretçiye ulaşması bağlantılardaki `?v=` değerine bağlıdır.
+Bu değeri elle yazmayın: commit sırasında `.githooks/pre-commit` hook'u `scripts/bump-versions.js` betiğini çalıştırır ve
+her `?v=` değerini dosya içeriğinin kısa özetiyle (hash) günceller.
+
+- **Yeni bir bilgisayarda bir kez:** `git config core.hooksPath .githooks` (Node.js kurulu olmalı)
+- **Elle çalıştırmak için:** `node scripts/bump-versions.js` · kontrol için `node scripts/bump-versions.js --check`
+- **Yeni bir CSS/JS dosyası eklerseniz** bağlantısına `?v=1` yazın; betik doğru değeri kendisi koyar. `?v=` olmayan bağlantılar için uyarı verir.
+- GitHub'ın web arayüzünden yapılan düzenlemelerde hook çalışmaz; CSS/JS'i web'den değiştirdiyseniz sonraki ilk yerel commit'te sürümler düzelir. Acil durumda betiği yerelde çalıştırıp gönderin.
 
 ---
 

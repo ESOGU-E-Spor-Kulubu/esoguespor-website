@@ -2478,6 +2478,28 @@ html.js .hero-copy .hero-spotlight {
   gap: 8px;
 }
 
+/* Oyun kartı ikonu: Riot logoları yerine kulübün kendi çizgi ikonu (oyun rengiyle) */
+.game-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  color: var(--game-accent);
+  background: color-mix(in srgb, var(--game-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--game-accent) 42%, transparent);
+  transition: transform 260ms var(--ease-out), background-color 220ms ease;
+}
+.game-icon .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+.game-panel.is-active .game-icon {
+  background: color-mix(in srgb, var(--game-accent) 20%, transparent);
+}
+
 .game-panel h3 {
   font-size: clamp(1.32rem, 2vw, 1.75rem);
   transition: color 220ms ease;

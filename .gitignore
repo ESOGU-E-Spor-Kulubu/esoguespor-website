@@ -1,6 +1,7 @@
 # Varsayılan olarak her şeyi yoksay, sadece aşağıdakileri dahil et
 *
 !.gitignore
+!.gitattributes
 !README.md
 !DEVIR.md
 !LICENSE
@@ -11,3 +12,5 @@
 !site/**
 !scripts/
 !scripts/**
+!.githooks/
+!.githooks/**
