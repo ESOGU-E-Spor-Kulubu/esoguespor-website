@@ -97,5 +97,197 @@ const FAQS = [
   {
     q: "Kulüp üyeliği ve etkinliklere katılım ücretli mi?",
     a: "Hayır, kulübümüze üyelik ve düzenlediğimiz topluluk etkinliklerine katılım tamamen ücretsizdir."
+  },
+  {
+    q: "Turnuva ve topluluk etkinliklerinden nasıl haberdar olabilirim?",
+    a: "Tüm güncel turnuva, buluşma ve duyurularımızı WhatsApp topluluğumuzdan, Instagram hesabımızdan ve web sitemizdeki Duyurular ile Takvim bölümlerinden anlık olarak paylaşıyoruz."
   }
+];
+
+/*
+ * SPONSORLAR & ANLAŞMALI İŞLETMELER (sponsorlar.html):
+ *   id          : Benzersiz kısa anahtar (örn. "leo-game-center")
+ *   name        : Marka / işletme adı
+ *   tier        : Ortaklık türü (varsayılan: "Anlaşmalı İşletme"; ileride gerekirse "Etkinlik Partneri" vb.)
+ *   category    : Filtre kategorisi (önerilenler: "İnternet Kafe" | "Kafe" | "Yeme & İçme" | "Ekipman & Teknoloji")
+ *                 2+ farklı kategori varsa filtre çubuğu otomatik görünür.
+ *   perk        : Player Pass avantajları — tek metin veya madde dizisi: ["Yüklemelerde %20 indirim", "Turnuva odasında öncelik"]
+ *   perkTitle   : (opsiyonel) Avantaj kutusu başlığı (varsayılan: fiziksel işletmelerde "Player Pass Avantajı", online kodlu markalarda "ESOGÜ Öğrenci Avantajı")
+ *   promoCode   : (opsiyonel) Tek tıkla kopyalanabilir öne çıkan indirim kodu (örn. "ESOGUESPOR")
+ *   description : Kısa tanıtım metni
+ *   area        : Bölge filtresi için mahalle / konum grubu (örn. "Büyükdere" | "Eskibağlar" | "Yenibağlar" | "Tepebaşı" | "Adalar" | "Online")
+ *   shortName   : (opsiyonel) Ana sayfa şeridi için kısa ad (yoksa name kullanılır)
+ *   location    : Semt / adres bilgisi
+ *   mapUrl      : (opsiyonel) Google Maps bağlantısı
+ *   url         : (opsiyonel) Web sitesi veya Instagram bağlantısı
+ *   logo        : (opsiyonel) Varsayılan / açık mod görsel yolu (örn. "img/sponsors/mcy-color.svg"); boşsa monogram gösterilir
+ *   logoDark    : (opsiyonel) Koyu mod için ayrı logo yolu (örn. "img/sponsors/mcy-white.svg")
+ *   logoBg      : (opsiyonel) "light" (koyu yazılı şeffaf logolar için açık zemin) | "dark" (beyaz logolar için koyu zemin)
+ *   featured    : (opsiyonel, boolean) Varsayılan false — tüm partnerler eşit görünür
+ */
+// Sponsorluk sunum dosyası hazır olduğunda PDF yolunu buraya yazın (boşken buton gizlenir)
+const SPONSORSHIP_DECK_URL = "dosyalar/esogu-espor-sponsorluk-dosyasi.pdf";
+
+const sponsors = [
+  {
+    id: "wraith-esports",
+    name: "Wraith Esports",
+    shortName: "Wraith Esports",
+    tier: "Anlaşmalı Marka",
+    category: "Ekipman & Teknoloji",
+    perkTitle: "ESOGÜ Öğrenci Avantajı",
+    perk: [
+      "ogu.edu.tr öğrenci maili ile kayıt olanlara ESOGUESPOR indirim koduyla %10 indirim"
+    ],
+    promoCode: "ESOGUESPOR",
+    description: "Oyuncu faresi, klavye, mousepad, kulaklık ve çeşitli espor ekipmanlarında kendi özgün ürünlerinin yanı sıra dünyaca ünlü markaları da oyuncularla buluşturan ekipman mağazası.",
+    area: "Online",
+    location: "Online Mağaza (wraithesports.com)",
+    url: "https://wraithesports.com",
+    logo: "img/sponsors/wraith_esports_logo.svg",
+    featured: true
+  },
+  {
+    id: "leo-game-center",
+    name: "Leo Game Center E-Spor & İnternet",
+    shortName: "Leo Game Center",
+    tier: "Anlaşmalı İşletme",
+    category: "İnternet Kafe",
+    perk: [
+      "Yüklemelerde %20 indirim",
+      "İlk üyelikte 200 TL yüklemeye 100 TL bonus",
+      "5 kişilik gruplara önceden yer ayırtma imkânı"
+    ],
+    description: "Kampüse yakın konumu, yüksek performanslı sistemleri ve oyuncu ekipmanlarıyla konforlu bir oyun ortamı sunuyor.",
+    area: "Büyükdere",
+    location: "OGÜ Tramvay Durağı'na ~3 dk yürüme mesafesinde (Barış Manço Parkı yanı)",
+    mapUrl: "https://maps.app.goo.gl/pLUo6HTbgL7AMqkZA",
+    url: "https://www.instagram.com/leogameespor/",
+    logo: "img/sponsors/leo-light.svg",
+    logoDark: "img/sponsors/leo-dark.svg",
+    featured: false
+  },
+  {
+    id: "meeple-boardgame",
+    name: "Meeple Board Game & Cafe",
+    shortName: "Meeple",
+    tier: "Anlaşmalı İşletme",
+    category: "Kafe",
+    perk: [
+      "Tüm siparişlerde %10 indirim"
+    ],
+    description: "Geniş kutu oyunu koleksiyonu ve samimi atmosferiyle arkadaş grubunla keyifli vakit geçirebileceğin oyun kafesi.",
+    area: "Adalar",
+    location: "Es-Es Tramvay Durağı'na ~4 dk yürüme mesafesinde (Adalar)",
+    mapUrl: "https://maps.app.goo.gl/jux8SJcLsKTCix996",
+    url: "https://www.instagram.com/meepleboardgamecafe/",
+    logo: "img/sponsors/meeple_logo.svg",
+    logoDark: "img/sponsors/meeple_logo-dark.svg",
+    featured: false
+  },
+  {
+    id: "mcy-espor",
+    name: "MCY E-Spor",
+    shortName: "MCY E-Spor",
+    tier: "Anlaşmalı İşletme",
+    category: "İnternet Kafe",
+    perk: [
+      "Yüklemelerde %25 indirim"
+    ],
+    description: "Merkezi konumu, ilgili ekibi ve rahat ortamıyla hem bireysel oyun seansları hem de takım buluşmaları için kolay ulaşılabilir bir durak sunuyor.",
+    area: "Yenibağlar",
+    location: "Anadolu Üni. Tramvay Durağı'na ~3 dk, Espark'a ~7 dk yürüme mesafesinde (Eti Cd.)",
+    mapUrl: "https://maps.app.goo.gl/2UEf1bvgTjZJKhNy7",
+    url: "https://www.instagram.com/mcyespor/",
+    logo: "img/sponsors/mcy-color.svg",
+    logoDark: "img/sponsors/mcy-white.svg",
+    featured: false
+  },
+  {
+    id: "frystop",
+    name: "Fry Stop Eskişehir",
+    shortName: "Fry Stop",
+    tier: "Anlaşmalı İşletme",
+    category: "Yeme & İçme",
+    perk: [
+      "Tüm menülerde %15 indirim"
+    ],
+    description: "Taze hazırlanan çıtır atıştırmalıkları ve pratik menüleriyle gün içinde hızlı, lezzetli bir yemek molası sunuyor.",
+    area: "Eskibağlar",
+    location: "Bağlar Tramvay Durağı yanı (Yılmaz Büyükerşen Blv.)",
+    mapUrl: "https://maps.app.goo.gl/bWemJRs5iDMYUPBZ6",
+    url: "https://www.instagram.com/frystop.eskisehir/",
+    logo: "img/sponsors/frystop_logo.svg",
+    logoDark: "img/sponsors/frystop_logo-dark.svg",
+    featured: false
+  },
+  {
+    id: "pizzamax",
+    name: "PizzaMax Eskişehir",
+    shortName: "PizzaMax",
+    tier: "Anlaşmalı İşletme",
+    category: "Yeme & İçme",
+    perk: [
+      "Tüm menülerde %10 indirim"
+    ],
+    description: "Sınırsız pizza konsepti ve zengin çeşitleriyle özellikle turnuva sonrası kalabalık arkadaş buluşmaları için doyurucu bir seçenek.",
+    area: "Yenibağlar",
+    location: "Bağlar Tramvay Durağı'na ~2 dk, Espark'a 4–5 dk yürüme mesafesinde (Yılmaz Büyükerşen Blv.)",
+    mapUrl: "https://maps.app.goo.gl/XFoT8DhAJ8mQ1ZNb7",
+    url: "https://www.instagram.com/pizzamaxeskisehir/",
+    logo: "img/sponsors/pizzamax_logo.svg",
+    featured: false
+  },
+  {
+    id: "pibox-cafe",
+    name: "Pi Box Cafe",
+    shortName: "Pi Box Cafe",
+    tier: "Anlaşmalı İşletme",
+    category: "Kafe",
+    perk: [
+      "Tüm ürünlerde %10 indirim"
+    ],
+    description: "Sıcak ortamı ve zengin içecek seçenekleriyle gün içinde arkadaşlarınla buluşup dinlenebileceğin samimi bir kafe.",
+    area: "Yenibağlar",
+    location: "Anadolu Üni. Tramvay Durağı'na ~3 dk, Bağlar'a ~5 dk yürüme mesafesinde (Yılmaz Büyükerşen Blv.)",
+    mapUrl: "https://maps.app.goo.gl/VGbbXJUjZDzNG5X26",
+    url: "https://www.instagram.com/piboxcafe/",
+    logo: "img/sponsors/pibox_logo.svg",
+    featured: false
+  },
+  {
+    id: "serdivan-waffle",
+    name: "Serdivan Waffle",
+    shortName: "Serdivan Waffle",
+    tier: "Anlaşmalı İşletme",
+    category: "Yeme & İçme",
+    perk: [
+      "Tüm ürünlerde %10 indirim"
+    ],
+    description: "Taze hazırlanan waffle hamuru ve bol malzeme seçenekleriyle günün her saatinde tatlı bir mola sunuyor.",
+    area: "Eskibağlar",
+    location: "Anadolu Üni. Tramvay Durağı'na ~2 dk, Bağlar'a ~5 dk yürüme mesafesinde (Yılmaz Büyükerşen Blv.)",
+    mapUrl: "https://maps.app.goo.gl/z1s1pyafWVYCj1RH8",
+    url: "https://www.instagram.com/serdivanwaffle/",
+    logo: "img/sponsors/serdivan_logo.svg",
+    featured: false
+  },
+  /*{
+    id: "ferro-coffee",
+    name: "Ferro Coffee",
+    shortName: "Ferro Coffee",
+    tier: "Anlaşmalı İşletme",
+    category: "Kafe",
+    perk: [
+      "Tüm ürünlerde %20 indirim"
+    ],
+    description: "Nitelikli kahve çeşitleri ve modern tasarımıyla ders aralarında veya çalışma molalarında soluklanabileceğin sakin bir kahve durağı.",
+    area: "Yenibağlar",
+    location: "Bağlar ve Anadolu Üni. Tramvay Durakları'na 2–5 dk yürüme mesafesinde (Yılmaz Büyükerşen Blv.)",
+    mapUrl: "https://maps.app.goo.gl/snnFDEXuBwFgZjgg9",
+    url: "https://www.instagram.com/ferrocoffee.co/",
+    logo: "img/sponsors/ferro_logo.svg",
+    logoDark: "img/sponsors/ferro_logo-dark.svg",
+    featured: false
+  }*/
 ];

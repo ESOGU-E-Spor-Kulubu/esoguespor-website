@@ -58,14 +58,74 @@
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // Anlaşmalı İşletmeler Vitrin Şeridi (data.js -> sponsors)
+  const partnerStrip = document.getElementById('partner-strip');
+  const partnerStripList = document.getElementById('partner-strip-list');
+  const PINNED_STRIP_IDS = ['wraith-esports', 'leo-game-center', 'mcy-espor', 'meeple-boardgame'];
+  const sponsorItems = (typeof sponsors !== 'undefined' && Array.isArray(sponsors))
+    ? sponsors
+      .filter(s => s && typeof s === 'object' && String(s.name || '').trim())
+      .slice()
+      .sort((a, b) => {
+        const pa = PINNED_STRIP_IDS.indexOf(String(a.id || ''));
+        const pb = PINNED_STRIP_IDS.indexOf(String(b.id || ''));
+        if (pa !== -1 || pb !== -1) {
+          if (pa === -1) return 1;
+          if (pb === -1) return -1;
+          return pa - pb;
+        }
+        return String(a.name || '').localeCompare(String(b.name || ''), 'tr', { sensitivity: 'base' });
+      })
+    : [];
+  if (partnerStrip && partnerStripList && sponsorItems.length) {
+    const makeMono = name => {
+      const cleaned = String(name || '')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+        .trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'ES';
+      if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase('tr-TR');
+      return (parts[0][0] + parts[1][0]).toLocaleUpperCase('tr-TR');
+    };
+    const MAX_STRIP_CHIPS = 4;
+    const visibleSponsors = sponsorItems.slice(0, MAX_STRIP_CHIPS);
+    const remainingCount = Math.max(0, sponsorItems.length - visibleSponsors.length);
+    const frag = document.createDocumentFragment();
+    visibleSponsors.forEach(item => {
+      const chipChildren = [];
+      const lightLogo = item.logo && typeof item.logo === 'string' ? item.logo.trim() : '';
+      const darkLogo = item.logoDark && typeof item.logoDark === 'string' ? item.logoDark.trim() : '';
+      if (lightLogo && darkLogo) {
+        chipChildren.push(
+          el('img', { class: 'partner-chip-logo partner-chip-logo--dark', src: darkLogo, alt: '', loading: 'lazy', decoding: 'async' }),
+          el('img', { class: 'partner-chip-logo partner-chip-logo--light', src: lightLogo, alt: '', loading: 'lazy', decoding: 'async' })
+        );
+      } else if (lightLogo || darkLogo) {
+        chipChildren.push(el('img', { class: 'partner-chip-logo', src: lightLogo || darkLogo, alt: '', loading: 'lazy', decoding: 'async' }));
+      } else {
+        chipChildren.push(el('span', { class: 'partner-chip-mono', 'aria-hidden': 'true', text: makeMono(item.name) }));
+      }
+      chipChildren.push(el('span', { text: String(item.shortName || item.name) }));
+      const targetHref = item.id ? `/sponsorlar#${encodeURIComponent(String(item.id))}` : '/sponsorlar';
+      frag.appendChild(el('a', { class: 'partner-chip', href: targetHref }, chipChildren));
+    });
+    if (remainingCount > 0) {
+      frag.appendChild(
+        el('a', {
+          class: 'partner-chip partner-chip--more',
+          href: '/sponsorlar',
+          'aria-label': `${remainingCount} anlaşmalı işletme daha`
+        }, [
+          el('span', { text: `+${remainingCount}` })
+        ])
+      );
+    }
+    partnerStripList.appendChild(frag);
+    partnerStrip.hidden = false;
+  }
+
   // Duyurular (Yayın Kalitesinde Sabit Yükseklikli 16:9 Vitrin)
-  const slider = document.querySelector('.slider');
-  const track = slider.querySelector('.slides');
-  const dotsEl = slider.querySelector('.dots');
-  const controlsEl = slider.querySelector('.slider-controls');
-  const counterEl = document.getElementById('slider-counter');
-  const liveEl = document.getElementById('slider-live');
-  const pauseBtn = document.getElementById('slider-pause');
   function parseAnnouncementBound(raw, isEnd) {
     const str = String(raw || '').trim();
     if (!str) return null;
@@ -91,6 +151,15 @@
   const nowAnnMs = Date.now();
   const announcements = (typeof ANNOUNCEMENTS !== 'undefined' && Array.isArray(ANNOUNCEMENTS) ? ANNOUNCEMENTS : [])
     .filter(a => isAnnouncementActive(a, nowAnnMs));
+
+  const slider = document.querySelector('.slider');
+  if (slider) {
+  const track = slider.querySelector('.slides');
+  const dotsEl = slider.querySelector('.dots');
+  const controlsEl = slider.querySelector('.slider-controls');
+  const counterEl = document.getElementById('slider-counter');
+  const liveEl = document.getElementById('slider-live');
+  const pauseBtn = document.getElementById('slider-pause');
 
   announcements.forEach((a, i) => {
     const hasLink = Boolean(a.link);
@@ -353,6 +422,7 @@
     viewportEl.addEventListener('touchcancel', () => finishDrag(true));
     go(0, false, 'auto');
     restart(false);
+  }
   }
 
   // ==========================================================================
@@ -923,10 +993,9 @@
 
       faqList.appendChild(card);
     });
-
     faqSection.hidden = false;
   } else {
-    const navFaq = document.querySelector('#menu a[href="#sss"]');
+    const navFaq = document.querySelector('#menu a[href="#sss"], #menu a[href$="#sss"]');
     if (navFaq) navFaq.hidden = true;
   }
 
@@ -1355,5 +1424,141 @@
         '@graph': eventNodes
       });
     }
+  }
+  // 8. Tam Genişlikli Yatay Oyun Vitrini (LoL · VALORANT · TFT)
+  const gamePanels = Array.from(document.querySelectorAll('.game-panel[data-game-panel]'));
+  let gameHoverTimer = null;
+  function setActiveGamePanel(gameKey) {
+    if (!gamePanels.length) return;
+    gamePanels.forEach(panel => {
+      const isMatch = panel.dataset.gamePanel === gameKey;
+      panel.classList.toggle('is-active', isMatch);
+      panel.setAttribute('aria-expanded', String(isMatch));
+    });
+  }
+  gamePanels.forEach(panel => {
+    const key = panel.dataset.gamePanel;
+    panel.addEventListener('click', e => {
+      if (e.target.closest('a, button')) return;
+      clearTimeout(gameHoverTimer);
+      setActiveGamePanel(key);
+    });
+    panel.addEventListener('mouseenter', () => {
+      if (window.innerWidth > 900 && window.matchMedia('(hover: hover)').matches) {
+        clearTimeout(gameHoverTimer);
+        gameHoverTimer = setTimeout(() => setActiveGamePanel(key), 55);
+      }
+    });
+    panel.addEventListener('mouseleave', () => {
+      clearTimeout(gameHoverTimer);
+    });
+    panel.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        clearTimeout(gameHoverTimer);
+        setActiveGamePanel(key);
+      }
+    });
+  });
+  document.querySelectorAll('[data-game-jump]').forEach(link => {
+    link.addEventListener('click', () => {
+      const key = link.getAttribute('data-game-jump');
+      if (key) setActiveGamePanel(key);
+    });
+  });
+
+  // 9. Hero Öne Çıkan Duyuru Kutusu (#hero-spotlight — yaklaşan etkinlik yoksa en güncel duyuruyu gösterir)
+  const heroSpotlightEl = document.getElementById('hero-spotlight');
+  const heroNextEventEl = document.getElementById('hero-next-event');
+  const hasVisibleNextEvent = Boolean(heroNextEventEl && !heroNextEventEl.hidden);
+  if (heroSpotlightEl && !hasVisibleNextEvent && announcements.length) {
+    const topAnn = announcements[0];
+    heroSpotlightEl.textContent = '';
+    heroSpotlightEl.appendChild(
+      el('span', { class: 'hne-body' }, [
+        el('span', { class: 'hne-kicker' }, [
+          el('span', { class: 'hne-dot', 'aria-hidden': 'true' }),
+          document.createTextNode(topAnn.tag || 'Öne Çıkan Duyuru')
+        ]),
+        el('span', { class: 'hne-title', text: topAnn.title || 'Duyuru' })
+      ])
+    );
+    const arrowIcon = icon('arrow');
+    arrowIcon.classList.add('hne-arrow');
+    heroSpotlightEl.appendChild(arrowIcon);
+    heroSpotlightEl.hidden = false;
+  }
+
+  // 10. Sağdan Açılan İletişim Çekmecesi (#contact-drawer)
+  const contactDrawer = document.getElementById('contact-drawer');
+  const drawerCloseBtn = document.getElementById('drawer-close-btn');
+  let lastDrawerTrigger = null;
+
+  function openContactDrawer(triggerEl) {
+    if (!contactDrawer) return;
+    lastDrawerTrigger = triggerEl || document.activeElement;
+    contactDrawer.hidden = false;
+    contactDrawer.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('drawer-open');
+    document.body.classList.add('drawer-open');
+    requestAnimationFrame(() => {
+      contactDrawer.classList.add('is-open');
+      if (drawerCloseBtn) drawerCloseBtn.focus();
+    });
+  }
+
+  function closeContactDrawer() {
+    if (!contactDrawer || contactDrawer.hidden) return;
+    contactDrawer.classList.remove('is-open');
+    contactDrawer.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('drawer-open');
+    document.body.classList.remove('drawer-open');
+    const finishClose = () => {
+      contactDrawer.hidden = true;
+      if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === 'function') {
+        lastDrawerTrigger.focus();
+      }
+    };
+    if (reducedMotion) {
+      finishClose();
+    } else {
+      setTimeout(finishClose, 280);
+    }
+  }
+
+  document.querySelectorAll('[data-drawer-open="contact"]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      openContactDrawer(btn);
+    });
+  });
+  document.querySelectorAll('[data-drawer-close]').forEach(elClose => {
+    elClose.addEventListener('click', () => closeContactDrawer());
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && contactDrawer && !contactDrawer.hidden) {
+      closeContactDrawer();
+    }
+  });
+  if (window.location.hash === '#iletisim') {
+    openContactDrawer(null);
+  }
+
+  // Masaüstünde sağ kenar kulakçığı için sayfa yüklenişinde 1 kez hafif nudge
+  const edgeTab = document.querySelector('.drawer-edge-tab');
+  if (edgeTab && !reducedMotion && window.innerWidth > 900) {
+    const nudgeTimer = setTimeout(() => {
+      if (contactDrawer && !contactDrawer.hidden) return;
+      edgeTab.classList.add('is-nudged');
+      edgeTab.addEventListener('animationend', () => {
+        edgeTab.classList.remove('is-nudged');
+      }, { once: true });
+    }, 2000);
+    document.querySelectorAll('[data-drawer-open="contact"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearTimeout(nudgeTimer);
+        edgeTab.classList.remove('is-nudged');
+      }, { once: true });
+    });
   }
 })();

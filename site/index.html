@@ -41,7 +41,8 @@
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=6">
   <link rel="stylesheet" href="style.css?v=36">
-  <link rel="stylesheet" href="theme-core.css?v=12">
+  <link rel="stylesheet" href="theme-core.css?v=11">
+  <link rel="stylesheet" href="assistant.css?v=1">
   <script src="theme-boot.js?v=12"></script>
 
   <script type="application/ld+json">
@@ -254,15 +255,21 @@
       <span>ESOGÜ E-Spor</span>
     </a>
     <nav id="menu" aria-label="Ana gezinme">
-      <a href="#duyurular">Duyurular</a>
-      <a href="#hakkimizda">Hakkımızda</a>
-      <a href="#iletisim">İletişim</a>
+      <a href="#top">Ana Sayfa</a>
+      <a href="/hakkimizda">Hakkımızda</a>
+      <a href="/sponsorlar">Sponsorlar</a>
       <a href="#etkinlikler" id="nav-events">Takvim</a>
-      <a href="#sss">SSS</a>
+      <a href="#iletisim" class="nav-contact-trigger" data-drawer-open="contact">
+        <svg class="icon nav-contact-icon" aria-hidden="true"><use href="#i-voice" /></svg>
+        <span>İletişim</span>
+      </a>
       <a href="/pass" class="nav-pass">Player Pass</a>
       <a href="#katil" class="nav-cta">Katıl</a>
     </nav>
     <div class="nav-right-controls">
+      <button type="button" class="mobile-contact-btn" data-drawer-open="contact" aria-label="İletişim kanallarını aç" title="İletişim Kanalları">
+        <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
+      </button>
       <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Açık / koyu tema değiştir" title="Açık / Koyu Tema">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -281,8 +288,9 @@
   </header>
 
   <main id="icerik" tabindex="-1">
-    <!-- HERO: iki sütun, sola hizalı -->
-    <section class="hero">
+    <!-- BÖLÜM 1: AÇILIŞ SAHNESİ (Hero + İlk Ekranda Görünür Anlaşmalı İşletmeler Şeridi) -->
+    <div class="opening-stage">
+    <section class="hero" aria-label="Genel Bakış">
       <div class="hero-copy">
         <div class="season-badge" id="season-badge" hidden></div>
         <h1>ESOGÜ <span>E-Spor</span> Kulübü</h1>
@@ -297,6 +305,7 @@
           </a>
         </div>
         <a class="hero-next-event spotlight-card" id="hero-next-event" href="#etkinlikler" hidden></a>
+        <a class="hero-next-event hero-spotlight spotlight-card" id="hero-spotlight" href="#duyurular" hidden></a>
         <div class="countdown-card" id="winter-countdown" hidden></div>
         <div class="season-widget" id="season-widget" hidden></div>
       </div>
@@ -505,7 +514,23 @@
       </div>
     </section>
 
-    <!-- DUYURULAR (Yayın Kalitesinde Sabit Yükseklikli Vitrin) -->
+    <!-- ANLAŞMALI İŞLETMELER ŞERİDİ (İlk ekranda altta doğrudan görünür) -->
+    <aside class="partner-strip" id="partner-strip" aria-label="Anlaşmalı işletmeler ve Player Pass avantajları" hidden>
+      <div class="partner-strip-inner">
+        <span class="partner-strip-label">
+          <span class="partner-strip-dot" aria-hidden="true"></span>
+          <span>Anlaşmalı İşletmeler</span>
+        </span>
+        <div class="partner-strip-list" id="partner-strip-list"></div>
+        <a class="partner-strip-cta" href="/sponsorlar">
+          <span>Player Pass Avantajları</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+      </div>
+    </aside>
+    </div>
+
+    <!-- BÖLÜM 2: DUYURULAR (Yayın Kalitesinde Sabit Yükseklikli 16:9 Vitrin) -->
     <section id="duyurular" class="section reveal">
       <div class="sec-head">
         <h2>Duyurular</h2>
@@ -543,195 +568,50 @@
       </div>
     </section>
 
-    <!-- HAKKIMIZDA -->
-    <section id="hakkimizda" class="section-band reveal">
-      <div class="section">
-        <div class="about-grid">
-          <div class="about-copy">
-            <div class="sec-head">
-              <h2>Hakkımızda</h2>
-            </div>
-            <p class="about-lead">Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu <strong>ESOGÜ E-Spor
-                Kulübü</strong>; oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek bir çatı altında
-              buluşturur.</p>
-            <p class="about-body">Yalnızca ekran başında bir araya gelen bir topluluk değil; turnuva organizasyonundan
-              içerik üretimine kadar öğrencilerin birlikte öğrendiği, ürettiği ve eğlendiği sürdürülebilir bir kulüp
-              kültürü inşa ediyoruz.</p>
-          </div>
-
-          <ul class="features spotlight-card">
-            <li>
-              <span class="tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-trophy" />
-                </svg></span>
-              <div>
-                <h3>Turnuva &amp; Rekabet</h3>
-                <p>Kampüs içi ve üniversiteler arası ödüllü turnuvalar ve şehir içi kafe elemeleriyle rekabeti canlı
-                  tutuyoruz.</p>
-              </div>
-            </li>
-            <li>
-              <span class="tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-users" />
-                </svg></span>
-              <div>
-                <h3>Topluluk &amp; Buluşmalar</h3>
-                <p>Aktif bir oyun topluluğu, watchparty'ler ve buluşmalarla yeni arkadaşlıklar
-                  kazandırıyoruz.</p>
-              </div>
-            </li>
-            <li>
-              <span class="tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-trending" />
-                </svg></span>
-              <div>
-                <h3>Sektör &amp; Kariyer Buluşmaları</h3>
-                <p>Oyun geliştirme, yayın ve espor alanında çalışan konuklarla söyleşiler düzenleyerek sektörle köprü
-                  kuruyoruz.</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ODAK OYUNLARIMIZ -->
-    <section id="oyunlar" class="section reveal reveal-stagger">
-      <div class="sec-head">
-        <h2>Odak Oyunlarımız</h2>
-      </div>
-      <ul class="games2">
-        <li class="game-card spotlight-card tilt-element game-lol">
-          <img class="game-logo" src="img/oyunlar/lol.webp" width="148" height="160" alt="League of Legends logosu"
-            loading="lazy" decoding="async">
-          <h3>League of Legends</h3>
-          <p>Kampüs içi 5v5 turnuvalar, üniversiteler arası 5v5, düzenli eğlence modu turnuvaları ve takım
-            antrenmanlarıyla sihirdar vadisi ruhunu
-            birlikte yaşıyoruz.</p>
-        </li>
-        <li class="game-card spotlight-card tilt-element game-val">
-          <img class="game-logo" src="img/oyunlar/valorant.webp" width="195" height="160" alt="VALORANT logosu" loading="lazy" decoding="async">
-          <h3>VALORANT</h3>
-          <p>Düzenli scrim'ler, rekabetçi dereceli odaları ve kampüs içi/üniversiteler arası ödüllü turnuvalarla oyun
-            keyfini üst
-            seviyeye taşıyoruz.</p>
-        </li>
-        <li class="game-card spotlight-card tilt-element game-tft">
-          <img class="game-logo logo-tft" src="img/oyunlar/tft.webp" width="194" height="180" alt="Teamfight Tactics logosu"
-            loading="lazy" decoding="async">
-          <h3>Teamfight Tactics</h3>
-          <p>Bireysel strateji geliştirme, meta ve yama analizleri ile haftalık topluluk lobi turnuvalarında hamle hamle
-            zirveye oynuyoruz.</p>
-        </li>
-      </ul>
-    </section>
-
-    <!-- İLETİŞİM KANALLARIMIZ -->
-    <section id="iletisim" class="section-band reveal reveal-stagger">
-      <div class="section">
+    <!-- BÖLÜM 3: TAM GENİŞLİKLİ YATAY GENİŞLEYEN OYUN VİTRİNİ (Gerçek Metinler) -->
+    <section id="oyunlar" class="games-band reveal">
+      <div class="games-band-head">
         <div class="sec-head">
-          <h2>İletişim Kanallarımız</h2>
+          <h2>Odak Oyunlarımız</h2>
         </div>
-        <p class="lead">Duyuruları anlık takip etmek, topluluğumuza katılmak veya iş birliği görüşmeleri için bize
-          aşağıdaki kanallardan doğrudan ulaşabilirsin.</p>
-
-        <div class="contact-grid">
-          <a class="contact-card spotlight-card ch-whatsapp" href="/whatsapp" target="_blank" rel="noopener">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-whatsapp" />
-                </svg></span>
-              <svg class="icon contact-ext" aria-hidden="true">
-                <use href="#i-arrow-up-right" />
-              </svg>
-            </div>
-            <h3>WhatsApp Topluluğu</h3>
-            <span class="contact-handle">Anlık duyuru &amp; etkinlikler</span>
-          </a>
-
-          <a class="contact-card spotlight-card ch-instagram" href="https://www.instagram.com/esogu_espor/"
-            target="_blank" rel="noopener">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-instagram" />
-                </svg></span>
-              <svg class="icon contact-ext" aria-hidden="true">
-                <use href="#i-arrow-up-right" />
-              </svg>
-            </div>
-            <h3>Instagram</h3>
-            <span class="contact-handle">@esogu_espor</span>
-          </a>
-
-          <a class="contact-card spotlight-card ch-x" href="https://x.com/esoguespor"
-            target="_blank" rel="noopener">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-x" />
-                </svg></span>
-              <svg class="icon contact-ext" aria-hidden="true">
-                <use href="#i-arrow-up-right" />
-              </svg>
-            </div>
-            <h3>X</h3>
-            <span class="contact-handle">@esoguespor</span>
-          </a>
-
-          <a class="contact-card spotlight-card ch-voice" href="/sesli-kanal" target="_blank" rel="noopener">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-voice" />
-                </svg></span>
-              <svg class="icon contact-ext" aria-hidden="true">
-                <use href="#i-arrow-up-right" />
-              </svg>
-            </div>
-            <h3>Sesli İletişim Kanalımız</h3>
-            <span class="contact-handle">Online Toplanma Yerimiz</span>
-          </a>
-
-          <a class="contact-card spotlight-card ch-linkedin" href="https://www.linkedin.com/company/esoguespor/"
-            target="_blank" rel="noopener">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-linkedin" />
-                </svg></span>
-              <svg class="icon contact-ext" aria-hidden="true">
-                <use href="#i-arrow-up-right" />
-              </svg>
-            </div>
-            <h3>LinkedIn</h3>
-            <span class="contact-handle">ESOGÜ E-Spor Kulübü</span>
-          </a>
-
-          <div class="contact-card contact-card--mail spotlight-card ch-mail">
-            <div class="contact-card-top">
-              <span class="contact-tile"><svg class="icon" aria-hidden="true">
-                  <use href="#i-mail" />
-                </svg></span>
-              <div class="contact-mail-tools">
-                <button type="button" class="copy-email-btn copy-email-btn--compact" data-copy-email="iletisim@esoguespor.org" aria-label="iletisim@esoguespor.org adresini kopyala">
-                  <span class="copy-icon-stack" aria-hidden="true">
-                    <svg class="icon icon-copy" aria-hidden="true">
-                      <use href="#i-copy" />
-                    </svg>
-                    <svg class="icon icon-check" aria-hidden="true">
-                      <use href="#i-check" />
-                    </svg>
-                  </span>
-                  <span>Kopyala</span>
-                </button>
-                <svg class="icon contact-ext" aria-hidden="true">
-                  <use href="#i-arrow-up-right" />
-                </svg>
-              </div>
-            </div>
-            <a class="contact-mail-main" href="mailto:iletisim@esoguespor.org">
-              <h3>E-posta</h3>
-              <span class="contact-handle">iletisim@esoguespor.org</span>
-            </a>
+        <span class="games-band-hint">İncelemek için bir oyuna dokun</span>
+      </div>
+      <div class="games-showcase" id="games-showcase">
+        <article class="game-panel spotlight-card game-lol is-active" data-game-panel="lol" tabindex="0" aria-expanded="true">
+          <div class="gp-glow" aria-hidden="true"></div>
+          <span class="gp-index" aria-hidden="true">01</span>
+          <div class="gp-head">
+            <img class="game-logo" src="img/oyunlar/lol.webp" width="148" height="160" alt="League of Legends logosu" loading="lazy" decoding="async">
+            <h3>League of Legends</h3>
           </div>
-        </div>
+          <div class="gp-body">
+            <p>Kampüs içi 5v5 turnuvalar, üniversiteler arası 5v5, düzenli eğlence modu turnuvaları ve takım antrenmanlarıyla sihirdar vadisi ruhunu birlikte yaşıyoruz.</p>
+          </div>
+        </article>
+
+        <article class="game-panel spotlight-card game-val" data-game-panel="val" tabindex="0" aria-expanded="false">
+          <div class="gp-glow" aria-hidden="true"></div>
+          <span class="gp-index" aria-hidden="true">02</span>
+          <div class="gp-head">
+            <img class="game-logo" src="img/oyunlar/valorant.webp" width="195" height="160" alt="VALORANT logosu" loading="lazy" decoding="async">
+            <h3>VALORANT</h3>
+          </div>
+          <div class="gp-body">
+            <p>Düzenli scrim'ler, rekabetçi dereceli odaları ve kampüs içi/üniversiteler arası ödüllü turnuvalarla oyun keyfini üst seviyeye taşıyoruz.</p>
+          </div>
+        </article>
+
+        <article class="game-panel spotlight-card game-tft" data-game-panel="tft" tabindex="0" aria-expanded="false">
+          <div class="gp-glow" aria-hidden="true"></div>
+          <span class="gp-index" aria-hidden="true">03</span>
+          <div class="gp-head">
+            <img class="game-logo logo-tft" src="img/oyunlar/tft.webp" width="194" height="180" alt="Teamfight Tactics logosu" loading="lazy" decoding="async">
+            <h3>Teamfight Tactics</h3>
+          </div>
+          <div class="gp-body">
+            <p>Bireysel strateji geliştirme, meta ve yama analizleri ile haftalık topluluk lobi turnuvalarında hamle hamle zirveye oynuyoruz.</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -789,10 +669,10 @@
       </div>
     </section>
 
-    <!-- KATIL & SPONSOR -->
+    <!-- BÖLÜM 5: ASİMETRİK 60/40 KATIL & SPONSOR BANDI -->
     <section id="katil" class="section-band reveal reveal-stagger">
       <div class="section">
-        <div class="duo">
+        <div class="duo duo--asymmetric">
           <article class="duo-card duo-card--join spotlight-card">
             <span class="duo-tag">Topluluk Üyeliği</span>
             <h2>Aramıza Katıl</h2>
@@ -802,9 +682,6 @@
               <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener">
                 <span class="btn-top">Kayıt Formu</span>
               </a>
-              <a class="btn-3d secondary" href="/sesli-kanal" target="_blank" rel="noopener">
-                <span class="btn-top">Sesli İletişim Kanalımız</span>
-              </a>
             </div>
           </article>
           <article id="sponsor" class="duo-card duo-card--sponsor spotlight-card">
@@ -812,47 +689,161 @@
             <h2>Sponsorlar &amp; Partnerlik</h2>
             <p>Eskişehir Osmangazi Üniversitesi'nin dinamik ve tutkulu öğrenci kitlesiyle markanızı buluşturun. Turnuva,
               forma ve dijital etkinlik sponsorluklarına açığız.</p>
+            <div class="duo-util-row">
+              <button type="button" class="copy-email-btn copy-email-btn--duo" data-copy-email="sponsor@esoguespor.org" aria-label="sponsor@esoguespor.org adresini kopyala">
+                <span class="copy-icon-stack" aria-hidden="true">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+                </span>
+                <span>E-postayı Kopyala</span>
+              </button>
+            </div>
             <div class="actions">
+              <a class="btn-3d secondary" href="/sponsorlar">
+                <span class="btn-top">Sponsorlar &amp; Avantajlar</span>
+              </a>
               <a class="btn-3d secondary" href="mailto:sponsor@esoguespor.org">
                 <span class="btn-top">E-posta Gönder</span>
               </a>
-              <button type="button" class="copy-email-btn copy-email-btn--lg" data-copy-email="sponsor@esoguespor.org">
-                <span class="copy-icon-stack" aria-hidden="true">
-                  <svg class="icon icon-copy" aria-hidden="true">
-                    <use href="#i-copy" />
-                  </svg>
-                  <svg class="icon icon-check" aria-hidden="true">
-                    <use href="#i-check" />
-                  </svg>
-                </span>
-                <span>E-posta Adresini Kopyala</span>
-              </button>
             </div>
           </article>
+        </div>
+
+        <div class="discover-strip spotlight-card">
+          <div class="ds-copy">
+            <strong>Kulübü Daha Yakından Tanı</strong>
+          </div>
+          <a class="btn-3d secondary" href="/hakkimizda">
+            <span class="btn-top">Hakkımızda &amp; SSS <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- SIKÇA SORULAN SORULAR (SSS) -->
-    <section id="sss" class="section reveal reveal-stagger" hidden>
-      <div class="faq-grid">
-        <div class="faq-intro">
-          <div class="sec-head">
-            <h2>Sıkça Sorulan Sorular</h2>
-          </div>
-          <p class="faq-lead">Kulübümüze katılım süreci, etkinliklerimiz ve organizasyon ekibimiz hakkında merak edilen
-            en temel soruları derledik.</p>
-          <div class="faq-note">
-            <span>Aklında başka bir soru mu var?</span>
-            <a href="#iletisim">İletişim kanallarımızdan bize ulaş <svg class="icon" aria-hidden="true">
-                <use href="#i-arrow" />
-              </svg></a>
-          </div>
+    <!-- FOOTER ÜSTÜ TEK SATIRLIK BİZE ULAŞ ŞERİDİ -->
+    <section class="pre-footer-contact reveal" aria-label="Hızlı iletişim">
+      <div class="pfc-inner">
+        <div class="pfc-copy">
+          <strong>Aklında soru mu var veya topluluğa katılmak mı istiyorsun?</strong>
+          <span>Bize tüm kanallardan doğrudan ulaşabilirsin.</span>
         </div>
-        <div class="faq-list" id="faq-list"></div>
+        <div class="pfc-actions">
+          <a class="pfc-icon-link" href="/whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp Topluluğu" title="WhatsApp Topluluğu">
+            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg>
+          </a>
+          <a class="pfc-icon-link" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+            <svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg>
+          </a>
+          <a class="pfc-icon-link" href="/sesli-kanal" target="_blank" rel="noopener" aria-label="Sesli İletişim Kanalı" title="Sesli İletişim Kanalı">
+            <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
+          </a>
+          <button type="button" class="btn-3d secondary" data-assistant-open>
+            <span class="btn-top">Kulüp Asistanı</span>
+          </button>
+          <button type="button" class="btn-3d primary pfc-drawer-cta" data-drawer-open="contact">
+            <span class="btn-top">Tüm İletişim Kanalları</span>
+          </button>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- SAĞ KENAR YÜZEN İLETİŞİM KULAKÇIĞI -->
+  <button type="button" class="drawer-edge-tab" data-drawer-open="contact" aria-label="İletişim kanallarını aç" title="İletişim Kanalları">
+    <span class="det-dot" aria-hidden="true"></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
+    <span>İletişim</span>
+  </button>
+
+  <!-- SAĞDAN AÇILAN İLETİŞİM ÇEKMECESİ / MOBİLDE BOTTOM SHEET -->
+  <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
+    <div class="drawer-backdrop" data-drawer-close></div>
+    <div class="drawer-panel">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker">Doğrudan Ulaş</span>
+          <h2 id="drawer-title">İletişim Kanallarımız</h2>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="İletişim çekmecesini kapat" data-drawer-close>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+        </button>
+      </div>
+      <p class="drawer-lead">Duyuruları anlık takip etmek, topluluğumuza katılmak veya iş birliği görüşmeleri için bize aşağıdaki kanallardan ulaşabilirsin.</p>
+      <div class="contact-grid drawer-contact-grid">
+        <a class="contact-card spotlight-card ch-whatsapp" href="/whatsapp" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>WhatsApp Topluluğu</h3>
+          <span class="contact-handle">Anlık duyuru &amp; etkinlikler</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-instagram" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>Instagram</h3>
+          <span class="contact-handle">@esogu_espor</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-x" href="https://x.com/esoguespor" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>X</h3>
+          <span class="contact-handle">@esoguespor</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-voice" href="/sesli-kanal" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>Sesli İletişim Kanalımız</h3>
+          <span class="contact-handle">Online Toplanma Yerimiz</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-linkedin" href="https://www.linkedin.com/company/esoguespor/" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-linkedin" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>LinkedIn</h3>
+          <span class="contact-handle">ESOGÜ E-Spor Kulübü</span>
+        </a>
+
+        <div class="contact-card contact-card--mail spotlight-card ch-mail">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg></span>
+            <div class="contact-mail-tools">
+              <button type="button" class="copy-email-btn copy-email-btn--compact" data-copy-email="iletisim@esoguespor.org" aria-label="iletisim@esoguespor.org adresini kopyala">
+                <span class="copy-icon-stack" aria-hidden="true">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+                </span>
+                <span>Kopyala</span>
+              </button>
+              <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+            </div>
+          </div>
+          <a class="contact-mail-main" href="mailto:iletisim@esoguespor.org">
+            <h3>E-posta</h3>
+            <span class="contact-handle">iletisim@esoguespor.org</span>
+          </a>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <a class="drawer-all-links" href="/linkler">
+          <span>Tüm bağlantılar sayfasını aç</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <footer>
     <svg class="footer-snow" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
@@ -882,6 +873,7 @@
       </div>
       <div class="footer-right">
         <div class="footer-links-row">
+          <a class="footer-legal-link" href="/sponsorlar">Sponsorlar</a>
           <a class="footer-legal-link" href="/linkler">Bağlantılar</a>
           <a class="footer-legal-link" href="/kvkk">KVKK Aydınlatma Metni</a>
           <a class="footer-pass-link" href="/pass">Player Pass <svg class="icon" aria-hidden="true">
@@ -911,6 +903,7 @@
   <script src="data.js?v=17" defer></script>
   <script src="script.js?v=30" defer></script>
   <script src="themes.js?v=28" defer></script>
+  <script src="assistant.js?v=1" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

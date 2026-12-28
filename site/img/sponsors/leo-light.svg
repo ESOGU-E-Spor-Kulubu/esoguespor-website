@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 146" width="146" height="146">
+  <g transform="translate(73 73) rotate(-45) translate(-50 -50)" fill="#7c1fd1" fill-rule="evenodd">
+    <path d="M0 0 H95.2 L85 10.2 H10.2 V29.3 H28.5 V39.5 H0 Z"/>
+    <path d="M0 45 H55.2 V60.2 H45 V55.2 H10.2 V67.4 H55.2 V77.6 H10.2 V89.8 H45 V84.8 H55.2 V100 H0 Z"/>
+    <path d="M100 4.6 V100 H60.6 V44 Z M89.8 29.2 L70.8 48.2 V89.8 H89.8 Z"/>
+  </g>
+</svg>

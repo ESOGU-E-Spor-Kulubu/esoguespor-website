@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="1200" height="1200">
+  <title>Wraith Esports Logo</title>
+  <!-- Solid Black Background -->
+  <rect x="0" y="0" width="400" height="400" fill="#000000"/>
+
+  <!-- WRAITH Wordmark (Yellow) -->
+  <g id="wraith-wordmark" fill="none" stroke="#FACB0F" stroke-width="10.6" stroke-linecap="round" stroke-linejoin="round">
+    <path id="letter-w" d="M 70.3,175.2 L 83.5,211.8 L 97.8,175.0 L 112.1,211.8 L 125.3,175.2"/>
+    <path id="letter-r" d="M 140.5,211.5 V 175.5 H 156.2 A 11.2,11.2 0 0 1 156.2,197.9 H 140.5 M 156.5,198.2 L 166.2,211.5"/>
+    <path id="letter-a" d="M 180.0,211.5 L 196.5,174.8 L 213.0,211.5 M 183.5,204.5 H 209.5"/>
+    <path id="letter-i" d="M 227.5,175.5 V 211.5"/>
+    <path id="letter-t" d="M 242.5,175.5 H 270.5 M 256.5,175.5 V 211.5"/>
+    <path id="letter-h" d="M 285.5,175.5 V 211.5 M 314.5,175.5 V 211.5 M 285.5,193.5 H 314.5"/>
+  </g>
+
+  <!-- Purple Dot & Underline -->
+  <g id="wraith-accent" fill="#643893">
+    <circle cx="329.5" cy="211.5" r="5.5"/>
+    <rect x="66.0" y="225.0" width="270.0" height="12.0" rx="6.0" ry="6.0"/>
+  </g>
+</svg>

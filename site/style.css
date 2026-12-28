@@ -2259,3 +2259,1009 @@ footer {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   TASARIM DENEMESİ v2 — BROADCAST DOCK, YATAY OYUNLAR, HAKKIMIZDA & DRAWER
+   ========================================================================== */
+
+.drawer-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+
+/* Navbar: İkonlu & Çerçeveli İletişim Tetikleyicisi + Mobil Üst Çubuk İkonu */
+.nav nav .nav-contact-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(104, 182, 186, 0.34);
+  background: rgba(104, 182, 186, 0.08);
+  color: var(--teal);
+  font-weight: 600;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms var(--ease-out);
+}
+
+.nav nav .nav-contact-icon {
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav nav .nav-contact-trigger:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: rgba(244, 162, 97, 0.12);
+    transform: translateY(-1px);
+  }
+}
+
+.mobile-contact-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(104, 182, 186, 0.38);
+  background: rgba(104, 182, 186, 0.12);
+  color: var(--teal);
+  place-items: center;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms var(--ease-out);
+}
+
+.mobile-contact-btn .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.mobile-contact-btn:active {
+  transform: scale(0.95);
+}
+
+html.light-mode .mobile-contact-btn {
+  background: rgba(25, 37, 110, 0.08);
+  border-color: rgba(25, 37, 110, 0.25);
+  color: var(--navy);
+}
+
+/* 1. AÇILIŞ SAHNESİ (Hero + İlk Ekranda Görünür Anlaşmalı İşletmeler Şeridi) */
+.opening-stage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.opening-stage .hero {
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  padding: calc(92px + env(safe-area-inset-top, 0px)) 24px 28px;
+}
+@media (max-width: 900px) {
+  .opening-stage {
+    min-height: auto;
+  }
+}
+
+/* HERO ÖNE ÇIKAN DUYURU KUTUSU (.hero-spotlight) */
+.hero-spotlight {
+  border-color: rgba(244, 162, 97, 0.34);
+}
+.hero-spotlight .hne-kicker {
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+html.js .hero-copy .hero-spotlight {
+  animation: hero-enter-up 0.52s var(--ease-out) 0.27s backwards;
+}
+
+/* 3. FULL-BLEED YATAY GENİŞLEYEN OYUN VİTRİNİ (Gerçek Metinler) */
+.games-band {
+  position: relative;
+  z-index: 1;
+  padding: 48px 24px 68px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.games-band-head {
+  max-width: 1140px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.games-band-head .sec-head {
+  margin-bottom: 0;
+}
+
+.games-band-hint {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.games-showcase {
+  display: flex;
+  gap: 16px;
+  height: 268px;
+  align-items: stretch;
+}
+
+.game-panel {
+  --game-accent: var(--teal);
+  --game-glow: rgba(104, 182, 186, 0.24);
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 30px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  cursor: pointer;
+  will-change: flex-grow;
+  transition:
+    flex-grow 400ms var(--ease-out),
+    border-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-panel:hover {
+    transform: none;
+  }
+}
+
+.gp-index {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: 0.55;
+  letter-spacing: 0.06em;
+  transition: color 220ms ease, opacity 220ms ease;
+}
+
+.game-panel.is-active .gp-index {
+  color: var(--game-accent);
+  opacity: 0.9;
+}
+
+.game-panel.game-lol {
+  --game-accent: #68B6BA;
+  --game-glow: rgba(104, 182, 186, 0.25);
+}
+
+.game-panel.game-val {
+  --game-accent: #ff4655;
+  --game-glow: rgba(255, 70, 85, 0.25);
+}
+
+.game-panel.game-tft {
+  --game-accent: #F4A261;
+  --game-glow: rgba(244, 162, 97, 0.25);
+}
+
+.game-panel.is-active {
+  flex: 2.3 1 0;
+  border-color: var(--game-accent);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+.gp-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 15%, var(--game-glow), transparent 62%);
+  opacity: 0.28;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+  z-index: 1;
+}
+
+.game-panel.is-active .gp-glow {
+  opacity: 0.85;
+}
+
+.gp-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.game-panel h3 {
+  font-size: clamp(1.32rem, 2vw, 1.75rem);
+  transition: color 220ms ease;
+}
+
+.game-panel.is-active h3 {
+  color: var(--game-accent);
+}
+
+.gp-body {
+  margin-top: 14px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 110ms ease, transform 110ms ease;
+}
+
+.game-panel.is-active .gp-body {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 240ms ease 140ms, transform 240ms var(--ease-out) 140ms;
+}
+
+.gp-body p {
+  width: clamp(300px, 34vw, 520px);
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.62;
+}
+
+/* 5. DENGELİ KATIL & SPONSOR BANDI + KEŞFET ŞERİDİ */
+.duo--asymmetric {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.duo--asymmetric .duo-card {
+  padding: 36px 32px;
+}
+
+.duo--asymmetric .duo-card p {
+  margin-bottom: 18px;
+}
+
+.duo-util-row {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 14px;
+}
+
+.duo-util-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 162, 97, 0.3);
+  background: rgba(244, 162, 97, 0.08);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.duo-util-link .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--orange);
+}
+
+.duo-util-link .duo-util-ext {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .duo-util-link:hover {
+    border-color: var(--orange);
+    background: rgba(244, 162, 97, 0.14);
+    color: var(--orange);
+  }
+}
+
+.copy-email-btn--duo {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.duo--asymmetric .duo-card .actions {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .duo--asymmetric .duo-card .actions {
+    flex-wrap: wrap;
+  }
+}
+
+.discover-strip {
+  margin-top: 22px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-left: 3px solid var(--teal);
+}
+
+.ds-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ds-copy strong {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.discover-strip .btn-top {
+  gap: 8px;
+}
+
+.discover-strip .btn-top .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* 6. HAKKIMIZDA & SSS SAYFASI (hakkimizda.html) */
+.about-page-hero {
+  padding-top: calc(120px + env(safe-area-inset-top, 0px));
+}
+
+.about-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.about-sticky-col {
+  min-width: 0;
+}
+
+.about-sticky-col h1 {
+  font-family: var(--font-clash);
+  font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+  line-height: 1.15;
+  margin-bottom: 18px;
+}
+
+.about-sticky-col h1 span {
+  color: var(--teal);
+}
+
+.about-sticky-col .actions {
+  margin-top: 28px;
+}
+
+.about-pillars li h2 {
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.faq-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.faq-page-head .sec-head {
+  margin-bottom: 0;
+}
+
+.faq-page-head .faq-lead {
+  max-width: 480px;
+  margin: 0;
+}
+
+.faq-list--two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.faq-list--two-col .faq-trigger {
+  min-height: 88px;
+  align-items: center;
+}
+
+.faq-list--two-col .faq-icon {
+  margin-top: 0;
+}
+
+/* 7. FOOTER ÜSTÜ TEK SATIRLIK BİZE ULAŞ ŞERİDİ */
+.pre-footer-contact {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.pfc-inner {
+  padding: 20px 26px;
+  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.pfc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pfc-copy strong {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+}
+
+.pfc-copy span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pfc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pfc-icon-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: color 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out);
+}
+
+html.light-mode .pfc-icon-link {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pfc-icon-link:hover {
+    color: var(--teal);
+    border-color: var(--teal);
+    transform: translateY(-2px);
+  }
+}
+
+.faq-drawer-note {
+  margin: 24px auto 0;
+  max-width: 520px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+/* 8. SAĞ KENAR YÜZEN İLETİŞİM KULAKÇIĞI + ÇEKMECE / BOTTOM SHEET */
+.drawer-edge-tab {
+  position: fixed;
+  right: 0;
+  top: 52%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 15px;
+  border: 1px solid rgba(244, 162, 97, 0.62);
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(135deg, rgba(25, 37, 110, 0.94), rgba(13, 18, 38, 0.96));
+  backdrop-filter: blur(12px);
+  color: #f4f6fc;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: -8px 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(244, 162, 97, 0.16);
+  transition: padding-right 180ms var(--ease-out), border-color 180ms ease, color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.det-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.28);
+  flex: none;
+}
+
+@keyframes edge-tab-nudge {
+  0%, 100% { transform: translate(0, -50%); }
+  40% { transform: translate(-8px, -50%); }
+  65% { transform: translate(-3px, -50%); }
+}
+
+.drawer-edge-tab.is-nudged {
+  animation: edge-tab-nudge 900ms var(--ease-out) 1;
+}
+
+html.light-mode .drawer-edge-tab {
+  background: linear-gradient(135deg, #19256E, #0f1747);
+  color: #f4f6fc;
+  border-color: rgba(244, 162, 97, 0.78);
+  box-shadow: -6px 10px 26px rgba(15, 23, 42, 0.24), 0 0 14px rgba(244, 162, 97, 0.2);
+}
+
+.drawer-edge-tab .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--teal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer-edge-tab:hover {
+    padding-right: 20px;
+    border-color: var(--orange);
+    color: var(--orange);
+    box-shadow: -10px 12px 32px rgba(0, 0, 0, 0.52), 0 0 22px rgba(244, 162, 97, 0.3);
+  }
+}
+
+.drawer-handle {
+  display: none;
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  margin: -6px auto 4px;
+  flex: none;
+}
+
+html.light-mode .drawer-handle {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+html.drawer-open,
+body.drawer-open {
+  overflow: hidden;
+}
+
+.contact-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.contact-drawer[hidden] {
+  display: none !important;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.72);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.drawer-panel {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--card-border);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55);
+  padding: 28px 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transform: translateX(100%);
+  transition: transform 300ms var(--ease-out);
+}
+
+html.light-mode .drawer-panel {
+  background: #eef3fa;
+  box-shadow: -16px 0 48px rgba(15, 23, 42, 0.18);
+}
+
+.contact-drawer.is-open .drawer-backdrop {
+  opacity: 1;
+}
+
+.contact-drawer.is-open .drawer-panel {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.drawer-head h2 {
+  font-size: 1.55rem;
+}
+
+.drawer-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.drawer-close .icon {
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer-close:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+}
+
+.drawer-lead {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.drawer-contact-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.drawer-contact-grid .contact-card {
+  padding: 18px;
+}
+
+.drawer-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-hairline);
+}
+
+.drawer-all-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer-all-links:hover {
+    color: var(--orange);
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .mobile-contact-btn {
+    display: inline-grid;
+  }
+  .nav nav .nav-contact-trigger {
+    margin: 8px 24px 4px;
+    justify-content: center;
+    padding: 11px 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-stage {
+    min-height: auto;
+  }
+  .broadcast-dock {
+    width: calc(100% - 36px);
+    margin-bottom: 18px;
+  }
+  .games-band {
+    padding: 32px 18px 48px;
+  }
+  .games-showcase {
+    flex-direction: column;
+    height: auto;
+  }
+  .game-panel,
+  .game-panel.is-active {
+    flex: none;
+    padding: 24px 20px;
+  }
+  .game-panel:not(.is-active) .gp-body {
+    max-height: 0;
+    margin-top: 0;
+  }
+  .game-panel.is-active .gp-body {
+    max-height: 260px;
+  }
+  .gp-body p {
+    width: auto;
+  }
+  .faq-list--two-col .faq-trigger {
+    min-height: 0;
+  }
+  .duo--asymmetric,
+  .about-editorial,
+  .faq-list--two-col {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .about-sticky-col {
+    position: static;
+  }
+  .drawer-edge-tab {
+    top: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    transform: none;
+    border: 1px solid rgba(244, 162, 97, 0.72);
+    border-radius: 99px;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, var(--orange), #e0863d);
+    color: #090c19;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .drawer-edge-tab .icon {
+    color: #090c19;
+  }
+  .drawer-edge-tab .det-dot {
+    display: none;
+  }
+  .drawer-edge-tab.is-nudged {
+    animation: none;
+  }
+  html.light-mode .drawer-edge-tab {
+    background: linear-gradient(135deg, var(--orange), #e0863d);
+    color: #090c19;
+    border-color: rgba(25, 37, 110, 0.25);
+  }
+  .back-to-top {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+  .toast {
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-drawer {
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .drawer-panel {
+    width: 100%;
+    height: auto;
+    max-height: 86dvh;
+    border-left: 0;
+    border-top: 1px solid var(--card-border);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  }
+  .contact-drawer.is-open .drawer-panel {
+    transform: translateY(0);
+  }
+  .drawer-handle {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .broadcast-dock {
+    width: calc(100% - 28px);
+    padding: 10px 12px;
+  }
+  .pre-footer-contact {
+    padding: 20px 18px 36px;
+  }
+  .drawer-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-panel,
+  .gp-body,
+  .drawer-backdrop,
+  .drawer-panel,
+  .drawer-edge-tab,
+  .drawer-edge-tab.is-nudged {
+    transition: none;
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   Anlaşmalı İşletmeler Vitrin Şeridi (#partner-strip — data.js -> sponsors)
+   ========================================================================== */
+.partner-strip {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--bg-subtle) 58%, transparent);
+  border-top: 1px solid var(--line-hairline);
+  border-bottom: 1px solid var(--line-hairline);
+}
+.partner-strip-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  flex-wrap: wrap;
+}
+.partner-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.partner-strip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: none;
+}
+.partner-strip-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.partner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line-hairline);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 140ms var(--ease-out);
+}
+.partner-chip:active {
+  transform: scale(0.97);
+}
+.partner-chip-logo {
+  height: 24px;
+  width: auto;
+  max-width: 34px;
+  object-fit: contain;
+  flex: none;
+}
+.partner-chip-logo--light {
+  display: none;
+}
+html.light-mode .partner-chip-logo--dark {
+  display: none;
+}
+html.light-mode .partner-chip-logo--light {
+  display: block;
+}
+.partner-chip-mono {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-family: var(--font-clash);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--orange) 32%, transparent);
+  flex: none;
+}
+.partner-chip--more {
+  color: var(--orange);
+  border-color: color-mix(in srgb, var(--orange) 36%, transparent);
+  background: color-mix(in srgb, var(--orange) 10%, transparent);
+  font-weight: 700;
+}
+.partner-strip-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 4px;
+  font-family: var(--font-head);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--orange);
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+.partner-strip-cta .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 180ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .partner-chip:hover {
+    border-color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 10%, transparent);
+    transform: translateY(-1px);
+  }
+  .partner-strip-cta:hover {
+    color: var(--teal);
+  }
+  .partner-strip-cta:hover .icon {
+    transform: translateX(3px);
+  }
+}
+html.light-mode .partner-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+@media (max-width: 640px) {
+  .partner-strip-inner {
+    padding: 14px 18px;
+    gap: 10px 14px;
+  }
+  .partner-chip {
+    font-size: 0.8rem;
+    padding: 6px 11px;
+  }
+}
