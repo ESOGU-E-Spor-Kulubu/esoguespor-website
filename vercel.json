@@ -109,13 +109,7 @@
       ]
     },
     {
-      "source": "/:asset([^/]+\\.css)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/:asset([^/]+\\.js)",
+      "source": "/(.*)\\.(css|js)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
