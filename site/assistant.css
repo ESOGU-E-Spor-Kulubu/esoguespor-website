@@ -515,8 +515,13 @@ html.light-mode .asst-input {
   }
 }
 
-/* Mobil Uyumluluk (Sağ Alt Asistan + Üstünde İletişim + Yukarı Çık) */
+/* Mobil Uyumluluk:
+   - İletişim üst çubukta (.mobile-contact-btn) açıkça etiketli olduğu için yüzen kulakçık gizlenir
+   - Sağ alt köşede yalnızca Asistan, sol alt köşede yalnızca Yukarı Çık durur */
 @media (max-width: 900px) {
+  .drawer-edge-tab {
+    display: none;
+  }
   .asst-widget {
     right: calc(16px + env(safe-area-inset-right, 0px));
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -526,14 +531,13 @@ html.light-mode .asst-input {
     padding: 0 15px 0 12px;
     font-size: 0.82rem;
   }
-  .drawer-edge-tab {
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-  }
   .back-to-top {
-    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .toast {
-    bottom: calc(180px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 }
 
