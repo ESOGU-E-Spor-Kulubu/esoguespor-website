@@ -2,27 +2,27 @@
    ESOGÜ E-SPOR — Sağ Alt Yüzen Yerel Kulüp Asistanı (assistant.css)
    ========================================================================== */
 
-/* Sağ alt köşede Yukarı Çık, sol alt köşede Asistan (masaüstü + mobil sıfır çakışma) */
+/* Masaüstü (Web): Sağ alt köşede Asistan, hemen üstünde Yukarı Çık */
 .back-to-top {
   right: calc(20px + env(safe-area-inset-right, 0px));
   left: auto;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
 .toast {
-  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(138px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Sol Alt Yüzen Asistan Kapsayıcısı */
+/* Masaüstü (Web): Sağ Alt Yüzen Asistan Kapsayıcısı */
 .asst-widget {
   position: fixed;
-  left: calc(20px + env(safe-area-inset-left, 0px));
-  right: auto;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  left: auto;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 55;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 12px;
 }
 
@@ -529,6 +529,7 @@ html.light-mode .asst-input {
     left: calc(16px + env(safe-area-inset-left, 0px));
     right: auto;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    align-items: flex-start;
   }
   .asst-fab {
     height: 44px;
