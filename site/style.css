@@ -3238,9 +3238,9 @@ html.light-mode .drawer-panel {
   transform: scale(0.97);
 }
 .partner-chip-logo {
+  /* Sabit kutu: logo geç yüklense de çipin genişliği baştan bellidir (şerit sığma ölçümü buna güvenir) */
   height: 24px;
-  width: auto;
-  max-width: 34px;
+  width: 34px;
   object-fit: contain;
   flex: none;
 }
@@ -3266,6 +3266,12 @@ html.light-mode .partner-chip-logo--light {
   background: color-mix(in srgb, var(--orange) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--orange) 32%, transparent);
   flex: none;
+}
+@media (min-width: 641px) {
+  .partner-strip-inner { flex-wrap: nowrap; }
+  /* overflow: hidden sığma ölçümü için; dikey pay, hover'da 1 px kalkan çipin kenarı kesilmesin diye */
+  .partner-strip-list { flex-wrap: nowrap; overflow: hidden; padding-block: 3px; margin-block: -3px; }
+  .partner-chip { flex: none; white-space: nowrap; }
 }
 .partner-chip--more {
   color: var(--orange);

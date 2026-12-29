@@ -188,10 +188,7 @@
       return (parts[0][0] + parts[1][0]).toLocaleUpperCase('tr-TR');
     };
     const MAX_STRIP_CHIPS = 4;
-    const visibleSponsors = sponsorItems.slice(0, MAX_STRIP_CHIPS);
-    const remainingCount = Math.max(0, sponsorItems.length - visibleSponsors.length);
-    const frag = document.createDocumentFragment();
-    visibleSponsors.forEach(item => {
+    const makeChip = item => {
       const chipChildren = [];
       const lightLogo = item.logo && typeof item.logo === 'string' ? item.logo.trim() : '';
       const darkLogo = item.logoDark && typeof item.logoDark === 'string' ? item.logoDark.trim() : '';
@@ -207,21 +204,58 @@
       }
       chipChildren.push(el('span', { text: String(item.shortName || item.name) }));
       const targetHref = item.id ? `/sponsorlar#${encodeURIComponent(String(item.id))}` : '/sponsorlar';
-      frag.appendChild(el('a', { class: 'partner-chip', href: targetHref }, chipChildren));
-    });
-    if (remainingCount > 0) {
-      frag.appendChild(
-        el('a', {
-          class: 'partner-chip partner-chip--more',
-          href: '/sponsorlar',
-          'aria-label': `${remainingCount} anlaşmalı işletme daha`
-        }, [
-          el('span', { text: `+${remainingCount}` })
-        ])
-      );
-    }
-    partnerStripList.appendChild(frag);
+      return el('a', { class: 'partner-chip', href: targetHref }, chipChildren);
+    };
+    const makeMoreChip = count => el('a', {
+      class: 'partner-chip partner-chip--more',
+      href: '/sponsorlar',
+      'aria-label': `${count} anlaşmalı işletme daha`
+    }, [el('span', { text: `+${count}` })]);
+
+    const renderStrip = chipCount => {
+      const visible = sponsorItems.slice(0, chipCount);
+      const remaining = sponsorItems.length - visible.length;
+      const frag = document.createDocumentFragment();
+      visible.forEach(item => frag.appendChild(makeChip(item)));
+      if (remaining > 0) frag.appendChild(makeMoreChip(remaining));
+      partnerStripList.replaceChildren(frag);
+    };
+
+    // Masaüstünde liste tek satır kalır: sığmayan işletmeler +N sayısına katılır
+    // (iki satıra kırılan liste şeridi gereksiz yere uzatıyordu). Mobilde liste zaten yana kayar.
+    const fitStrip = () => {
+      let count = Math.min(MAX_STRIP_CHIPS, sponsorItems.length);
+      renderStrip(count);
+      if (window.matchMedia('(max-width: 640px)').matches) return;
+      while (count > 1 && partnerStripList.scrollWidth > partnerStripList.clientWidth + 1) {
+        count -= 1;
+        renderStrip(count);
+      }
+    };
     partnerStrip.hidden = false;
+    fitStrip();
+    // Font geç yüklenince yazılar genişler; yeniden ölç
+    if (document.fonts) {
+      if (document.fonts.ready) document.fonts.ready.then(fitStrip);
+      if (typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', fitStrip);
+    }
+    // Listenin genişliği yanındaki başlık ve bağlantıya bağlıdır (fontlar geç yüklenince, pencere değişince
+    // değişir); içerik genişliği etkilemediği için (flex: 1 1 0) ölçüm döngüye girmez.
+    if (typeof ResizeObserver === 'function') {
+      let fittedWidth = partnerStripList.clientWidth;
+      new ResizeObserver(() => {
+        const w = partnerStripList.clientWidth;
+        if (w === fittedWidth) return;
+        fittedWidth = w;
+        fitStrip();
+      }).observe(partnerStripList);
+    } else {
+      let stripTimer = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(stripTimer);
+        stripTimer = setTimeout(fitStrip, 120);
+      });
+    }
   }
 
   // Duyurular (Yayın Kalitesinde Sabit Yükseklikli 16:9 Vitrin)
