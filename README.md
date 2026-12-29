@@ -178,6 +178,9 @@ API, tabloda düz PIN, düz token veya tam öğrenci numarası beklemez: `TokenH
   - [Syne](https://fonts.google.com/specimen/Syne) (Lucas Descroix / Bonjour Monde)
   - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (Tokotype)
   - [Space Mono](https://fonts.google.com/specimen/Space+Mono) (Colophon Foundry)
+  - Lisans metinleri `site/fonts/` içinde: Syne, Plus Jakarta Sans ve Space Mono için SIL Open Font License 1.1
+    (`*-OFL.txt`), Clash Display için ITF Free Font License (`clash-display-FFL.txt`). Font dosyaları bu
+    lisanslara tabidir; depodaki MIT lisansı fontları kapsamaz.
 - **İkonlar:** [Lucide Icons](https://lucide.dev/) (ISC Lisansı)
 - **Oyun Markaları:** League of Legends, VALORANT ve Teamfight Tactics, Riot Games, Inc. şirketinin tescilli ticari markalarıdır.
 
