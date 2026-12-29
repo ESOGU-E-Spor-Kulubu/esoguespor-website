@@ -241,6 +241,39 @@
     return true;
   }
 
+  // HTML/CSS ile çizilen duyuru görselleri (data.js -> ANNOUNCEMENTS[].visual).
+  // Görsel dosyası yerine kullanılır: yazısı keskin kalır, tema ve dile göre kırpılmaz.
+  // Görsel yalnızca süs; anlamı slaytın başlık ve metninde olduğu için ekran okuyuculardan gizlenir.
+  const SLIDE_VISUALS = {
+    team() {
+      const roles = [
+        { icon: 'calendar', label: 'Organizasyon & Saha' },
+        { icon: 'star', label: 'Sosyal Medya & Tasarım' },
+        { icon: 'trending', label: 'Sponsorluk & İletişim' }
+      ];
+      return el('div', { class: 'slide-visual slide-visual--team', 'aria-hidden': 'true' }, [
+        el('div', { class: 'sv-grid' }),
+        el('div', { class: 'sv-head' }, [
+          el('span', { class: 'sv-kicker', text: '// Ekip Başvurusu · 2026–2027' }),
+          el('img', { class: 'sv-logo', src: 'img/marka/logo-96.webp', alt: '', width: '44', height: '42', decoding: 'async' })
+        ]),
+        el('div', { class: 'sv-title' }, [
+          document.createTextNode('Kurucu ekibe '),
+          el('span', { text: 'katıl' })
+        ]),
+        el('div', { class: 'sv-sub', text: 'Kulübü ilk günden birlikte kuralım. Üç alanda görev açık.' }),
+        el('ul', { class: 'sv-slots' }, roles.map((r, i) =>
+          el('li', { class: 'sv-slot' }, [
+            el('span', { class: 'sv-slot-no', text: String(i + 1).padStart(2, '0') }),
+            el('span', { class: 'sv-slot-icon' }, [icon(r.icon)]),
+            el('span', { class: 'sv-slot-label', text: r.label }),
+            el('span', { class: 'sv-slot-state', text: 'Açık' })
+          ])
+        ))
+      ]);
+    }
+  };
+
   const nowAnnMs = Date.now();
   const announcements = (typeof ANNOUNCEMENTS !== 'undefined' && Array.isArray(ANNOUNCEMENTS) ? ANNOUNCEMENTS : [])
     .filter(a => isAnnouncementActive(a, nowAnnMs));
@@ -256,10 +289,11 @@
 
   announcements.forEach((a, i) => {
     const hasLink = Boolean(a.link);
-    const hasImg = Boolean(a.image);
+    const visual = typeof a.visual === 'string' ? SLIDE_VISUALS[a.visual] : null;
+    const hasImg = Boolean(a.image) && !visual;
     const slideTitle = a.title || 'Duyuru';
     const slide = el('div', {
-      class: 'slide' + (hasLink ? ' clickable' : '') + (hasImg ? '' : ' slide--no-media'),
+      class: 'slide' + (hasLink ? ' clickable' : '') + (hasImg || visual ? '' : ' slide--no-media'),
       role: 'group',
       'aria-roledescription': 'slide',
       'aria-label': `${i + 1} / ${announcements.length}`
@@ -277,6 +311,8 @@
         img.src = 'img/duyurular/genelduyuru.webp';
       });
       slide.appendChild(el('div', { class: 'slide-media' }, [img]));
+    } else if (visual) {
+      slide.appendChild(el('div', { class: 'slide-media' }, [visual(a)]));
     }
     const ctaText = a.linkText || 'Detaylar';
     // Sayfa içi çapalar (#katil, /#katil) aynı sekmede açılır; diğerleri yeni sekmede
@@ -630,6 +666,10 @@
     });
     // Yaklaşan etkinlik yoksa takvim en son geçmiş etkinliğin ayında açılır
     const firstEvent = upcoming || events[events.length - 1] || null;
+    // Sakin görünüm: yaklaşan etkinlik yokken boş ay ızgarası yerine kısa bilgi paneli (#cal-quiet)
+    // gösterilir, geçmiş etkinlikler yanda kısa bir liste olarak kalır.
+    const isQuiet = !upcoming;
+    const QUIET_PAST_LIMIT = 3;
 
     function isEventPast(ev) {
       const parsed = parseEventDate(ev.date);
@@ -991,9 +1031,10 @@
       }
 
       const upcomingItems = items.filter(ev => !isEventPast(ev));
-      const pastItems = items.filter(ev => isEventPast(ev)).reverse();
+      const pastItemsAll = items.filter(ev => isEventPast(ev)).reverse();
+      const pastItems = isQuiet ? pastItemsAll.slice(0, QUIET_PAST_LIMIT) : pastItemsAll;
 
-      if (upcomingItems.length === 0 && !selectedDateKey) {
+      if (upcomingItems.length === 0 && !selectedDateKey && !isQuiet) {
         eventsList.appendChild(el('li', {
           class: 'no-events-box no-events-box--compact',
           text: 'Şu an planlanmış yaklaşan etkinlik yok. Yeni etkinlikleri WhatsApp topluluğumuzdan ve Instagram hesabımızdan duyuruyoruz.'
@@ -1078,11 +1119,23 @@
       renderCalendar(1);
     });
 
+    const calLayout = calEl.querySelector('.calendar-layout');
+    const calQuiet = document.getElementById('cal-quiet');
+    if (isQuiet && calLayout && calQuiet) {
+      calEl.classList.add('is-quiet');
+      calLayout.classList.add('is-quiet');
+      // Hiç etkinlik yoksa yalnızca bilgi paneli kalır
+      calLayout.classList.toggle('is-solo', events.length === 0);
+      calQuiet.hidden = false;
+      const calHeading = calEl.querySelector('.sec-head h2');
+      if (calHeading) calHeading.textContent = 'Etkinlikler';
+    }
+
     refreshView();
 
     calEl.hidden = false;
     navEvents.hidden = false;
-    navEvents.textContent = 'Takvim';
+    navEvents.textContent = 'Etkinlikler';
   }
 
   // ==========================================================================
@@ -1602,28 +1655,6 @@
       if (key) setActiveGamePanel(key);
     });
   });
-
-  // 9. Hero Öne Çıkan Duyuru Kutusu (#hero-spotlight — yaklaşan etkinlik yoksa en güncel duyuruyu gösterir)
-  const heroSpotlightEl = document.getElementById('hero-spotlight');
-  const heroNextEventEl = document.getElementById('hero-next-event');
-  const hasVisibleNextEvent = Boolean(heroNextEventEl && !heroNextEventEl.hidden);
-  if (heroSpotlightEl && !hasVisibleNextEvent && announcements.length) {
-    const topAnn = announcements[0];
-    heroSpotlightEl.textContent = '';
-    heroSpotlightEl.appendChild(
-      el('span', { class: 'hne-body' }, [
-        el('span', { class: 'hne-kicker' }, [
-          el('span', { class: 'hne-dot', 'aria-hidden': 'true' }),
-          document.createTextNode(topAnn.tag || 'Öne Çıkan Duyuru')
-        ]),
-        el('span', { class: 'hne-title', text: topAnn.title || 'Duyuru' })
-      ])
-    );
-    const arrowIcon = icon('arrow');
-    arrowIcon.classList.add('hne-arrow');
-    heroSpotlightEl.appendChild(arrowIcon);
-    heroSpotlightEl.hidden = false;
-  }
 
   // 10. Sağdan Açılan İletişim Çekmecesi (#contact-drawer)
   const contactDrawer = document.getElementById('contact-drawer');

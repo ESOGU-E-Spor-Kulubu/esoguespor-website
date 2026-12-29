@@ -29,7 +29,7 @@ Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML
 
 ### 🔤 Çok Katmanlı Tipografi
 Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` olarak sunulur:
-- **Marka & Hero Başlığı:** `Clash Display` (Cesur ve heykelsi stüdyo kimliği)
+- **Marka & Hero Başlığı:** `Archivo` 800 (Cesur ve heykelsi stüdyo kimliği)
 - **Bölüm Başlıkları & 3D Butonlar:** `Syne` (Geniş açılı, fütüristik espor karakteri)
 - **Teknik HUD, Sayılar & Etiketler:** `Space Mono` (`// 01`, `Kayıtlar Açık`, tarih kutuları)
 - **Gövde & Okuma Metinleri:** `Plus Jakarta Sans` (Yüksek okunabilirlik ve modern geometrik anatomi)
@@ -177,13 +177,13 @@ API, tabloda düz PIN, düz token veya tam öğrenci numarası beklemez: `TokenH
 ## 📚 Kullanılan Kaynaklar
 
 - **Yazı Tipleri:**
-  - [Clash Display](https://www.fontshare.com/fonts/clash-display) (Indian Type Foundry / Fontshare)
+  - [Archivo](https://fonts.google.com/specimen/Archivo) (Omnibus-Type)
   - [Syne](https://fonts.google.com/specimen/Syne) (Lucas Descroix / Bonjour Monde)
   - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (Tokotype)
   - [Space Mono](https://fonts.google.com/specimen/Space+Mono) (Colophon Foundry)
-  - Lisans metinleri `site/fonts/` içinde: Syne, Plus Jakarta Sans ve Space Mono için SIL Open Font License 1.1
-    (`*-OFL.txt`), Clash Display için ITF Free Font License (`clash-display-FFL.txt`). Font dosyaları bu
-    lisanslara tabidir; depodaki MIT lisansı fontları kapsamaz.
+  - Lisans metinleri `site/fonts/` içinde: dört font da SIL Open Font License 1.1 (`*-OFL.txt`). Font dosyaları bu
+    lisansa tabidir; depodaki MIT lisansı fontları kapsamaz. Depo herkese açık olduğu için yalnızca açık lisanslı
+    (OFL) font eklenmelidir: Fontshare/ITF gibi "yeniden dağıtılamaz" lisanslı fontlar repoya konmaz.
 - **İkonlar:** [Lucide Icons](https://lucide.dev/) (ISC Lisansı)
 - **Oyun Markaları:** League of Legends, VALORANT ve Teamfight Tactics, Riot Games, Inc. şirketinin tescilli ticari markalarıdır.
 

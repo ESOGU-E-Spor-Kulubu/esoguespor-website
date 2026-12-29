@@ -7,6 +7,8 @@
  *   text     : Açıklama metni
  *   image    : (opsiyonel) 16:9 (örn. 1920x1080) görsel yolu. Yatay vitrinde solda görsel, sağda metin yer alır.
  *   alt      : Görselin alternatif metni (ekran okuyucular ve görsel yüklenmezse için)
+ *   visual   : (opsiyonel) image yerine HTML/CSS ile çizilen hazır görsel. Şimdilik: "team" (ekip başvurusu).
+ *              Verilirse image yok sayılır. Yeni görsel eklemek için script.js > SLIDE_VISUALS.
  *   link     : (opsiyonel) Tıklanınca gidilecek adres
  *   linkText : (opsiyonel) Bağlantı rozetinin yazısı
  *   startDate: (opsiyonel) Yayına giriş tarihi ("YYYY-AA-GG" veya "YYYY-AA-GGTSS:DD", dahil)
@@ -82,13 +84,10 @@ const ANNOUNCEMENTS = [
   {
     tag: "Başvurular Açık",
     title: "Kurucu Ekibimizi Kuruyoruz",
-    text: "Kulübü birlikte büyütmek, organizasyon, sosyal medya veya sponsorluk alanlarında düzenli görev almak istiyorsan ekip başvurusu yap. Sadece oynamak ve etkinlikleri takip etmek için WhatsApp topluluğumuz yeterli.",
-    image: "img/duyurular/kayit.webp",
-    width: 1920,
-    height: 1080,
-    alt: "ESOGÜ E-Spor Kulübü ekip başvuruları açık",
-    link: "/#katil",
-    linkText: "Nasıl Katılırım?"
+    text: "Kulübü birlikte büyütmek, organizasyon, sosyal medya veya sponsorluk alanlarında düzenli görev almak istiyorsan ekip başvurusu yap.",
+    visual: "team",
+    link: "/#ekip",
+    linkText: "Nasıl Başvururum?"
   },
   {
     tag: "Final Haftası",
