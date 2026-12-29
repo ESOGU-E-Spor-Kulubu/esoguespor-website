@@ -12,6 +12,11 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
+/* Plus Jakarta Sans ve Clash Display'in boşluğu dar (~0,15 em); kelimeler bitişik okunmasın.
+   Her öğede yeniden hesaplanır (em kalıtımla piksele dönüşmesin); :where ile özgüllüğü sıfırdır. */
+:where(body, body *) {
+  word-spacing: 0.06em;
+}
 
 /* Gerçek Parallax Grid Katmanı (Kenarlara Doğru Yumuşatılmış + Sonsuz Tekrarlı, GPU translate3d) */
 .bg-grid-parallax {
@@ -279,7 +284,7 @@ html.js .hero-visual {
 .hero-sub:has(+ .hero-perk:not([hidden])) { margin-bottom: 14px; }
 .hero-perk {
   margin: 0 0 28px;
-  max-width: 520px;
+  max-width: 560px;
   color: var(--text);
   font-size: 1.02rem;
   line-height: 1.55;
@@ -1925,7 +1930,7 @@ footer {
   padding: 36px 24px calc(36px + env(safe-area-inset-bottom, 0px)); background: #060812;
 }
 .footer-grid {
-  max-width: 1140px; margin: 0 auto; display: flex;
+  max-width: 1092px; margin: 0 auto; display: flex;
   justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
 }
 .footer-brand { display: flex; align-items: center; gap: 14px; }
@@ -2437,8 +2442,9 @@ html.js .hero-copy .hero-spotlight {
   margin: 0 auto;
 }
 
+/* Oyun başlığı, kartlar ve alt bilgi, .section içeriğiyle aynı hizada başlar (1140 - 2 × 24 px) */
 .games-band-head {
-  max-width: 1140px;
+  max-width: 1092px;
   margin: 0 auto 24px;
   display: flex;
   align-items: flex-end;
@@ -2458,6 +2464,8 @@ html.js .hero-copy .hero-spotlight {
 }
 
 .games-showcase {
+  max-width: 1092px;
+  margin: 0 auto;
   display: flex;
   gap: 16px;
   height: 268px;

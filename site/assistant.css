@@ -516,13 +516,14 @@ html.light-mode .asst-input {
 }
 
 /* Mobil Uyumluluk:
-   - Sol alt köşede Asistan, sağ alt köşede Yukarı Çık durur */
+   - Asistan sağ alt köşede, Yukarı Çık hemen üstünde durur. Sol kenar boş kalır; sola yaslı
+     butonlar ve metinler kaydırırken düğmenin altında kalmaz. */
 @media (max-width: 900px) {
   .asst-widget {
-    left: calc(16px + env(safe-area-inset-left, 0px));
-    right: auto;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    left: auto;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    align-items: flex-start;
+    align-items: flex-end;
   }
   .asst-fab {
     height: 44px;
@@ -532,13 +533,14 @@ html.light-mode .asst-input {
   .back-to-top {
     right: calc(16px + env(safe-area-inset-right, 0px));
     left: auto;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
   .toast {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(128px + env(safe-area-inset-bottom, 0px));
   }
+  /* Üst üste duran iki düğme (Asistan + Yukarı Çık) alt bilginin son satırını örtmesin */
   footer {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -63,6 +63,24 @@
   font-display: swap;
   src: url("fonts/space-mono-700.woff2") format("woff2");
 }
+/* Space Mono'nun ana dosyasında olmayan Türkçe harfler (Ğ ğ İ Ş ş) — Google Fonts latin-ext alt kümesi.
+   Yalnızca bu harfler sayfada geçince indirilir. */
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/space-mono-ext.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/space-mono-700-ext.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
 
 :root {
   /* Resmi Kulüp Paleti */
