@@ -18,7 +18,10 @@
  *   - VerifyToken  (QR'da kullanılan ayrı doğrulama kimliği)
  *
  * Ortam değişkenleri:
- *   - PASS_SHEET_CSV_URL        (zorunlu) "API" sayfasının CSV adresi
+ *   - PASS_SHEET_CSV_URL        (zorunlu) "API" sayfasının adresi: Apps Script web uygulaması (/exec)
+ *                               ya da eski kurulumda "Web'de yayınla" CSV adresi
+ *   - PASS_SHEET_KEY            Tanımlıysa adres Apps Script web uygulaması sayılır ve bu anahtar istek
+ *                               gövdesinde gönderilir. Böylece API sekmesi herkese açık yayınlanmaz.
  *   - PASS_PIN_PEPPER           (önerilir) PIN hash'i ve oturum anahtarları için gizli değer; Apps Script'teki ile aynı olmalı
  *   - PASS_ALLOW_PLAIN_PIN      "0" yapılırsa düz PIN sütunu artık kabul edilmez (geçiş bitince)
  *   - UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (veya KV_REST_API_URL / KV_REST_API_TOKEN)
@@ -481,15 +484,27 @@ async function getSheetRows(sheetUrl) {
     return inFlightPromise;
   }
 
+  const sheetKey = String(process.env.PASS_SHEET_KEY || "").trim();
   const promise = (async () => {
-    const response = await fetch(appendCacheBuster(sheetUrl), {
-      headers: {
-        "User-Agent": "ESOGU-Espor-PlayerPass/1.2",
-        Accept: "text/csv,text/plain,*/*",
-      },
-      redirect: "follow",
-      signal: AbortSignal.timeout(7000),
-    });
+    const headers = {
+      "User-Agent": "ESOGU-Espor-PlayerPass/1.3",
+      Accept: "text/csv,text/plain,*/*",
+    };
+    // Anahtarlı kurulum: Apps Script doPost anahtarı gövdeden okur, ardından içeriği
+    // script.googleusercontent.com adresine yönlendirir (fetch bunu GET ile izler).
+    const response = sheetKey
+      ? await fetch(sheetUrl, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ key: sheetKey }).toString(),
+          redirect: "follow",
+          signal: AbortSignal.timeout(10000),
+        })
+      : await fetch(appendCacheBuster(sheetUrl), {
+          headers,
+          redirect: "follow",
+          signal: AbortSignal.timeout(7000),
+        });
 
     if (!response.ok) {
       throw new Error(`Sheet HTTP ${response.status}`);
@@ -499,6 +514,9 @@ async function getSheetRows(sheetUrl) {
     const csvText = await response.text();
     if (contentType.includes("text/html") || isHtmlDocument(csvText)) {
       throw new Error("Upstream returned HTML instead of CSV");
+    }
+    if (csvText.trim() === "DENIED") {
+      throw new Error("Sheet web app rejected PASS_SHEET_KEY");
     }
 
     const rows = parseCsv(csvText);
