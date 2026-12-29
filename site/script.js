@@ -1475,11 +1475,20 @@
     navPill.setAttribute('aria-hidden', 'true');
     navEl.insertBefore(navPill, navEl.firstChild);
 
-    const sectionNavLinks = Array.from(navEl.querySelectorAll('a:not(.nav-cta):not(.nav-pass)'));
+    // Kendi çerçevesi ve hover rengi olan düğmeler (İletişim, Player Pass, Katıl) kapsülü almaz;
+    // üzerlerine gelince kapsül gizlenir, iki çerçeve üst üste binmez.
+    const OWN_FRAME_LINKS = '.nav-cta, .nav-pass, .nav-contact-trigger';
+    const sectionNavLinks = Array.from(navEl.querySelectorAll('a')).filter(a => !a.matches(OWN_FRAME_LINKS));
     sectionNavLinks.forEach(a => {
       a.addEventListener('mouseenter', () => {
         hoveredNavLink = a;
         positionNavPill(a);
+      });
+    });
+    navEl.querySelectorAll(OWN_FRAME_LINKS).forEach(a => {
+      a.addEventListener('mouseenter', () => {
+        hoveredNavLink = null;
+        navPill.classList.remove('is-visible');
       });
     });
     navEl.addEventListener('mouseleave', () => {
