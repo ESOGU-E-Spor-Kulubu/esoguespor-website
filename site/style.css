@@ -1178,10 +1178,11 @@ html.light-mode .hero-alt-link a:hover { color: var(--navy); }
   border-radius: 50%;
   display: inline-block;
 }
-.dot.dot-lol { background: #68B6BA; box-shadow: 0 0 6px rgba(104, 182, 186, 0.8); }
+/* Oyun renkleri Odak Oyunlarımız kartlarıyla aynı: LoL altın, VALORANT kırmızı, TFT mor; Genel kulübün turkuazı */
+.dot.dot-lol { background: #E3B14F; box-shadow: 0 0 6px rgba(227, 177, 79, 0.8); }
 .dot.dot-val { background: #ff4655; box-shadow: 0 0 6px rgba(255, 70, 85, 0.8); }
-.dot.dot-tft { background: #F4A261; box-shadow: 0 0 6px rgba(244, 162, 97, 0.8); }
-.dot.dot-gen { background: #a78bfa; box-shadow: 0 0 6px rgba(167, 139, 250, 0.8); }
+.dot.dot-tft { background: #A98BFF; box-shadow: 0 0 6px rgba(169, 139, 255, 0.8); }
+.dot.dot-gen { background: #68B6BA; box-shadow: 0 0 6px rgba(104, 182, 186, 0.8); }
 .cal-day.is-selected .dot { background: #090c19 !important; box-shadow: none; }
 
 /* Boş Ay Kestirmesi */
@@ -1372,10 +1373,10 @@ html.light-mode .hero-alt-link a:hover { color: var(--navy); }
   text-overflow: ellipsis;
   flex-shrink: 0;
 }
-.event-game-badge.badge-lol { background: rgba(104, 182, 186, 0.16); color: var(--teal); border: 1px solid rgba(104, 182, 186, 0.35); }
+.event-game-badge.badge-lol { background: rgba(227, 177, 79, 0.14); color: #EBC06A; border: 1px solid rgba(227, 177, 79, 0.38); }
 .event-game-badge.badge-val { background: rgba(255, 70, 85, 0.14); color: #ff4655; border: 1px solid rgba(255, 70, 85, 0.35); }
-.event-game-badge.badge-tft { background: rgba(244, 162, 97, 0.14); color: var(--orange); border: 1px solid rgba(244, 162, 97, 0.35); }
-.event-game-badge.badge-gen { background: rgba(167, 139, 250, 0.14); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+.event-game-badge.badge-tft { background: rgba(169, 139, 255, 0.14); color: #C4B5FD; border: 1px solid rgba(169, 139, 255, 0.38); }
+.event-game-badge.badge-gen { background: rgba(104, 182, 186, 0.16); color: var(--teal); border: 1px solid rgba(104, 182, 186, 0.35); }
 
 .event-status {
   font-family: var(--font-mono);
@@ -2458,13 +2459,20 @@ html.light-mode .mobile-join-btn {
   min-height: 268px;
   align-items: stretch;
 }
-/* Kapalı kartların gizli metni satır yüksekliğini büyütmesin: yerinde solar ama akıştan çıkar */
+/* Masaüstü: kart değişirken vitrin zıplamasın.
+   - Kapalı kartların gizli metni akıştan çıkar (yüksekliği büyütmez).
+   - Metin son genişliğinde dizilir; kart genişlerken satır kırılımı değişmez, yalnızca açığa çıkar.
+   - --games-h: üç oyunun her biri açıkken gereken en büyük yükseklik (script.js ölçer); vitrin bu yükseklikte sabit kalır. */
 @media (min-width: 901px) {
+  .games-showcase { height: var(--games-h, auto); }
   .game-panel:not(.is-active) .gp-body {
     position: absolute;
     left: 28px;
     right: 28px;
   }
+  .gp-body p { max-width: none; }
+  .games-showcase.is-measuring .game-panel,
+  .games-showcase.is-measuring .gp-body { transition: none !important; }
 }
 
 .game-panel {
@@ -2490,32 +2498,45 @@ html.light-mode .mobile-join-btn {
   }
 }
 
+/* Oyun renkleri sitenin turkuaz/turuncu marka renklerinden ayrışır: LoL altın, VALORANT kırmızı, TFT mor */
 .game-panel.game-lol {
-  --game-accent: #68B6BA;
-  --game-glow: rgba(104, 182, 186, 0.25);
+  --game-accent: #E3B14F;
+  --game-glow: rgba(227, 177, 79, 0.32);
 }
 
 .game-panel.game-val {
-  --game-accent: #ff4655;
-  --game-glow: rgba(255, 70, 85, 0.25);
+  --game-accent: #FF4655;
+  --game-glow: rgba(255, 70, 85, 0.32);
 }
 
 .game-panel.game-tft {
-  --game-accent: #F4A261;
-  --game-glow: rgba(244, 162, 97, 0.25);
+  --game-accent: #A98BFF;
+  --game-glow: rgba(169, 139, 255, 0.32);
+}
+
+/* Kapalı kart da rengini belli eder: renkli üst çizgi, renkli kenar ve hafif renkli zemin */
+.game-panel {
+  border-color: color-mix(in srgb, var(--game-accent) 34%, transparent);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--game-accent) 13%, transparent) 0%, transparent 60%),
+    var(--card-bg);
+  box-shadow: inset 0 3px 0 0 color-mix(in srgb, var(--game-accent) 70%, transparent);
 }
 
 .game-panel.is-active {
   flex: 2.3 1 0;
   border-color: var(--game-accent);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--game-accent) 20%, transparent) 0%, transparent 65%),
+    var(--card-bg);
+  box-shadow: inset 0 3px 0 0 var(--game-accent), 0 18px 44px rgba(0, 0, 0, 0.42);
 }
 
 .gp-glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 85% 15%, var(--game-glow), transparent 62%);
-  opacity: 0.28;
+  opacity: 0.5;
   pointer-events: none;
   transition: opacity 320ms ease;
   z-index: 1;
@@ -3625,42 +3646,45 @@ html.light-mode .join-steps li::before {
 
 /* ==========================================================================
    Etkinlikler: sakin görünüm (yaklaşan etkinlik yokken; script.js > isQuiet)
-   Boş ay ızgarası yerine kısa bilgi paneli; geçmiş etkinlikler yanda kısa liste.
+   Takvim görünür kalır; sağ sütunun başında kısa bilgi kartı, altında son 3 geçmiş etkinlik.
    ========================================================================== */
 .cal-quiet {
   min-width: 0;
-  padding: 28px 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 6px;
+  align-items: start;
 }
 .cal-quiet[hidden] { display: none; }
 .cal-quiet-icon {
+  grid-row: 1 / span 2;
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   color: var(--orange);
   background: color-mix(in srgb, var(--orange) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--orange) 34%, transparent);
 }
-.cal-quiet-icon .icon { width: 24px; height: 24px; }
+.cal-quiet-icon .icon { width: 22px; height: 22px; }
 .cal-quiet h3 {
   font-family: var(--font-head);
   font-size: var(--fs-lg);
   line-height: 1.25;
-  margin-top: 4px;
 }
 .cal-quiet p {
   margin: 0;
   color: var(--muted);
-  font-size: var(--fs-base);
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 .cal-quiet-actions {
-  margin-top: 8px;
+  grid-column: 2;
+  margin-top: 10px;
   display: flex;
   align-items: center;
   gap: 10px 18px;
@@ -3679,15 +3703,15 @@ html.light-mode .join-steps li::before {
 @media (hover: hover) and (pointer: fine) {
   .cal-quiet-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
-#etkinlikler.is-quiet > .lead { display: none; }
-.calendar-layout.is-quiet .calendar-widget,
-.calendar-layout.is-quiet .cal-filter-bar { display: none; }
-.calendar-layout.is-quiet .events { gap: 12px; }
+@media (max-width: 520px) {
+  .cal-quiet { grid-template-columns: minmax(0, 1fr); }
+  .cal-quiet-icon { grid-row: auto; }
+  .cal-quiet-actions { grid-column: 1; }
+}
+/* Filtre seçili değilken "Tüm Yaklaşan Turnuvalar (0)" çubuğu yerine bilgi kartı; filtre seçilince tersi */
+.calendar-layout.is-quiet:not(.is-filtered) .cal-filter-bar { display: none; }
+.calendar-layout.is-quiet.is-filtered .cal-quiet { display: none; }
 .calendar-layout.is-quiet .events li.events-divider:first-child { padding-top: 0; }
-.calendar-layout.is-quiet .events li:not(.events-divider) { padding: 16px 20px; gap: 18px; }
-.calendar-layout.is-quiet .event-date { min-width: 60px; padding: 8px 6px; }
-.calendar-layout.is-solo { grid-template-columns: minmax(0, 560px); }
-.calendar-layout.is-solo .calendar-events-wrap { display: none; }
 
 /* ==========================================================================
    Duyuru görseli: HTML/CSS ile çizilen "Kurucu ekibe katıl" kartı (data.js > visual: "team")
@@ -3723,27 +3747,22 @@ html.light-mode .join-steps li::before {
   pointer-events: none;
 }
 .slide-visual--team > :not(.sv-grid) { position: relative; }
-.sv-head {
+.sv-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 2cqw;
+  gap: 3cqw;
 }
-.sv-kicker {
-  font-family: var(--font-mono);
-  font-size: 2.2cqw;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #68B6BA;
-}
+.sv-copy { min-width: 0; }
 .sv-logo {
-  width: 6.4cqw;
+  flex: none;
+  width: 23cqw;
   height: auto;
-  opacity: 0.95;
+  margin: -1.5cqw -1.5cqw 0 0;
+  filter: drop-shadow(0 1.2cqw 2.4cqw rgba(0, 0, 0, 0.45));
 }
 .sv-title {
-  margin: 2.4cqw 0 0;
+  margin: 0;
   font-family: var(--font-display);
   font-size: 7.6cqw;
   font-weight: 800;
@@ -3826,13 +3845,217 @@ html.light-mode .join-steps li::before {
 @media (hover: hover) and (pointer: fine) {
   .slide.clickable:hover .slide-visual--team .sv-slot { border-color: rgba(244, 162, 97, 0.4); }
 }
-/* Dar kutu (telefon): alt satır gizlenir, rol yazıları okunur boyuta büyür */
-@container (max-width: 480px) {
-  .sv-kicker { font-size: 2.8cqw; }
+/* Dar kutu (telefon; ölçü kabın iç genişliğidir): alt satır gizlenir, rol yazıları okunur boyuta büyür */
+@container (max-width: 400px) {
+  .sv-logo { width: 18cqw; }
   .sv-sub { display: none; }
   .sv-slot { height: 7.8cqw; }
   .sv-slot-label { font-size: 3.4cqw; }
   .sv-slot-state { font-size: 2.4cqw; }
   .sv-slot-icon { width: 4.8cqw; height: 4.8cqw; }
   .sv-slot-icon .icon { width: 2.9cqw; height: 2.9cqw; }
+}
+
+/* ==========================================================================
+   Duyuru görseli: "Üye ol, kartın gelsin" (data.js > visual: "member")
+   Baskı afişi gibi düz turuncu zemin ve lacivert mürekkep; sağda gerçek Player Pass kartının sade çizimi.
+   ========================================================================== */
+.slide-visual--member {
+  --mv-ink: #111a4d;
+  --mv-paper: #F4A261;
+  color: var(--mv-ink);
+  background: var(--mv-paper);
+  display: grid;
+  /* Kabın kendi ölçüleri yüzdeyle verilir (cqw yalnızca içindeki öğelerde kabı ölçer) */
+  grid-template-columns: minmax(0, 1fr) 44%;
+  column-gap: 4%;
+  padding: 6% 6% 12.5%;
+}
+/* İnce kâğıt dokusu: çizgili tarama, parıltı yok */
+.slide-visual--member::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(-45deg, rgba(17, 26, 77, 0.05) 0 1px, transparent 1px 0.9cqw);
+  pointer-events: none;
+}
+.slide-visual--member > :not(.mv-strip) { position: relative; }
+.mv-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding-bottom: 3cqw;
+}
+.mv-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 8.4cqw;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.mv-title span {
+  display: block;
+  font-size: 5.6cqw;
+  margin-top: 0.8cqw;
+  color: #fff8ef;
+  -webkit-text-stroke: 0.2cqw var(--mv-ink);
+  paint-order: stroke fill;
+}
+.mv-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1cqw;
+  border-top: 0.25cqw solid var(--mv-ink);
+  padding-top: 2cqw;
+}
+.mv-steps li {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 2.7cqw;
+  line-height: 1.2;
+}
+.mv-step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  flex: none;
+  border-radius: 50%;
+  border: 0.25cqw solid var(--mv-ink);
+  font-family: var(--font-mono);
+  font-size: 2.1cqw;
+}
+.mv-card {
+  align-self: center;
+  justify-self: end;
+  width: 100%;
+  aspect-ratio: 1.586;
+  margin-bottom: 4cqw;
+  padding: 2.6cqw 2.8cqw 2.4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 2cqw;
+  color: #f4f6fc;
+  background:
+    radial-gradient(rgba(104, 182, 186, 0.16) 0.12cqw, transparent 0.14cqw) 0 0 / 1.8cqw 1.8cqw,
+    linear-gradient(155deg, #13254b 0%, #0b132b 55%, #070c1a 100%);
+  border: 0.18cqw solid rgba(104, 182, 186, 0.5);
+  box-shadow: 1.2cqw 1.4cqw 0 var(--mv-ink);
+  transform: rotate(-4deg);
+  overflow: hidden;
+}
+.mv-card-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.6cqw;
+  background: linear-gradient(90deg, #68B6BA, #388890);
+}
+.mv-card > :not(.mv-card-bar) { position: relative; }
+.mv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+.mv-card-head img { width: 4.6cqw; height: auto; }
+.mv-card-brand {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.mv-card-brand span:first-child { font-size: 1.7cqw; letter-spacing: 0.04em; }
+.mv-card-brand span:last-child { font-size: 1.3cqw; letter-spacing: 0.12em; color: #9ee5e8; }
+.mv-card-badge {
+  padding: 0.5cqw 1.3cqw;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 1.4cqw;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #a8edf0;
+  background: rgba(104, 182, 186, 0.18);
+  border: 0.12cqw solid rgba(104, 182, 186, 0.5);
+}
+.mv-meta-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.15cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 252, 0.55);
+}
+.mv-card-name-value {
+  display: block;
+  margin-top: 0.3cqw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 3.4cqw;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.mv-card-meta {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  gap: 1cqw;
+  padding-top: 1.4cqw;
+  border-top: 0.12cqw solid rgba(104, 182, 186, 0.25);
+}
+.mv-meta-value {
+  display: block;
+  margin-top: 0.3cqw;
+  font-family: var(--font-mono);
+  font-size: 1.6cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mv-meta-value.is-active { color: #68B6BA; text-transform: uppercase; }
+.mv-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9cqw;
+  padding: 0 6cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  background: var(--mv-ink);
+  color: #fff8ef;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 2.5cqw;
+}
+.mv-strip strong {
+  padding: 0.4cqw 1.4cqw;
+  border-radius: 999px;
+  background: var(--mv-paper);
+  color: var(--mv-ink);
+  font-family: var(--font-mono);
+  font-size: 2cqw;
+  text-transform: uppercase;
+}
+@container (max-width: 400px) {
+  .mv-title { font-size: 9.4cqw; }
+  .mv-title span { font-size: 6.2cqw; }
+  .mv-steps li { font-size: 3.2cqw; }
+  .mv-step-no { width: 4.4cqw; height: 4.4cqw; font-size: 2.6cqw; }
+  .mv-strip { font-size: 3.1cqw; }
+  .mv-strip strong { font-size: 2.5cqw; }
+  .mv-meta-label { font-size: 1.5cqw; }
+  .mv-meta-value { font-size: 2cqw; }
+  .mv-card-brand span:first-child { font-size: 2.1cqw; }
+  .mv-card-brand span:last-child { display: none; }
+  .mv-card-badge { font-size: 1.8cqw; }
 }

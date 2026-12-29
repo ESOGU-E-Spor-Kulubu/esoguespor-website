@@ -130,25 +130,31 @@
     boardSection.hidden = false;
   }
 
-  // Açılıştaki fayda satırı: Player Pass ile indirim veren işletme sayısı ve oran aralığı data.js'ten hesaplanır
+  // Player Pass ile indirim veren işletme sayısı ve oran aralığı data.js'ten hesaplanır
   // (promoCode'lu çevrimiçi markalar Player Pass değil indirim koduyla çalıştığı için sayılmaz)
-  const heroPerk = document.getElementById('hero-perk');
-  if (heroPerk && memberSignupUrl && typeof sponsors !== 'undefined' && Array.isArray(sponsors)) {
+  function passPerkSummary() {
+    if (typeof sponsors === 'undefined' || !Array.isArray(sponsors)) return null;
     const passPartners = sponsors.filter(s => s && typeof s === 'object' && String(s.name || '').trim() && !s.promoCode);
     const rates = passPartners
       .flatMap(s => (Array.isArray(s.perk) ? s.perk : [s.perk]).join(' ').match(/%\s?\d{1,2}/g) || [])
       .map(m => Number(m.replace(/\D/g, '')))
       .filter(n => n > 0);
-    if (passPartners.length && rates.length) {
-      const lo = Math.min(...rates);
-      const hi = Math.max(...rates);
-      heroPerk.textContent = '';
-      heroPerk.append(
-        el('strong', { text: 'Üyelik ücretsiz.' }),
-        document.createTextNode(` Player Pass ile ${passPartners.length} anlaşmalı işletmede ${lo === hi ? '%' + lo : '%' + lo + '–' + hi} indirim.`)
-      );
-      heroPerk.hidden = false;
-    }
+    if (!passPartners.length || !rates.length) return null;
+    const lo = Math.min(...rates);
+    const hi = Math.max(...rates);
+    return { count: passPartners.length, range: lo === hi ? '%' + lo : '%' + lo + '–' + hi };
+  }
+
+  // Açılıştaki fayda satırı
+  const heroPerk = document.getElementById('hero-perk');
+  const perkSummary = passPerkSummary();
+  if (heroPerk && memberSignupUrl && perkSummary) {
+    heroPerk.textContent = '';
+    heroPerk.append(
+      el('strong', { text: 'Üyelik ücretsiz.' }),
+      document.createTextNode(` Player Pass ile ${perkSummary.count} anlaşmalı işletmede ${perkSummary.range} indirim.`)
+    );
+    heroPerk.hidden = false;
   }
 
   // Anlaşmalı İşletmeler Vitrin Şeridi (data.js -> sponsors)
@@ -253,15 +259,16 @@
       ];
       return el('div', { class: 'slide-visual slide-visual--team', 'aria-hidden': 'true' }, [
         el('div', { class: 'sv-grid' }),
-        el('div', { class: 'sv-head' }, [
-          el('span', { class: 'sv-kicker', text: '// Ekip Başvurusu · 2026–2027' }),
-          el('img', { class: 'sv-logo', src: 'img/marka/logo-96.webp', alt: '', width: '44', height: '42', decoding: 'async' })
+        el('div', { class: 'sv-top' }, [
+          el('div', { class: 'sv-copy' }, [
+            el('div', { class: 'sv-title' }, [
+              document.createTextNode('Kurucu ekibe '),
+              el('span', { text: 'katıl' })
+            ]),
+            el('div', { class: 'sv-sub', text: 'Kulübü ilk günden birlikte kuralım. Üç alanda görev açık.' })
+          ]),
+          el('img', { class: 'sv-logo', src: 'img/marka/logo-400.webp', alt: '', width: '400', height: '400', decoding: 'async' })
         ]),
-        el('div', { class: 'sv-title' }, [
-          document.createTextNode('Kurucu ekibe '),
-          el('span', { text: 'katıl' })
-        ]),
-        el('div', { class: 'sv-sub', text: 'Kulübü ilk günden birlikte kuralım. Üç alanda görev açık.' }),
         el('ul', { class: 'sv-slots' }, roles.map((r, i) =>
           el('li', { class: 'sv-slot' }, [
             el('span', { class: 'sv-slot-no', text: String(i + 1).padStart(2, '0') }),
@@ -272,6 +279,55 @@
         ))
       ]);
     }
+  };
+
+  // Üye Ol duyurusu: solda başlık ve 3 adım, sağda gerçek Player Pass kartının sade bir çizimi.
+  // Karttaki isim/kod yer tutucudur (gerçek üye bilgisi değildir); indirim satırı data.js'ten hesaplanır.
+  SLIDE_VISUALS.member = function () {
+    const perk = passPerkSummary();
+    const steps = ['Formu doldur', 'Kaydın onaylanır', 'Kartın e-postana gelir'];
+    const metaCell = (label, value, cls) => el('div', { class: 'mv-meta' }, [
+      el('span', { class: 'mv-meta-label', text: label }),
+      el('span', { class: 'mv-meta-value' + (cls ? ' ' + cls : ''), text: value })
+    ]);
+    return el('div', { class: 'slide-visual slide-visual--member', 'aria-hidden': 'true' }, [
+      el('div', { class: 'mv-copy' }, [
+        el('div', { class: 'mv-title' }, [
+          document.createTextNode('Üye ol,'),
+          el('span', { text: 'kartın gelsin' })
+        ]),
+        el('ol', { class: 'mv-steps' }, steps.map((t, i) =>
+          el('li', {}, [
+            el('span', { class: 'mv-step-no', text: String(i + 1) }),
+            el('span', { text: t })
+          ])
+        ))
+      ]),
+      el('div', { class: 'mv-card' }, [
+        el('div', { class: 'mv-card-bar' }),
+        el('div', { class: 'mv-card-head' }, [
+          el('img', { src: 'img/marka/logo-96.webp', alt: '', width: '96', height: '96', decoding: 'async' }),
+          el('div', { class: 'mv-card-brand' }, [
+            el('span', { text: 'ESOGÜ E-SPOR' }),
+            el('span', { text: 'PLAYER PASS' })
+          ]),
+          el('span', { class: 'mv-card-badge', text: 'Üye' })
+        ]),
+        el('div', { class: 'mv-card-name' }, [
+          el('span', { class: 'mv-meta-label', text: 'Ad Soyad' }),
+          el('span', { class: 'mv-card-name-value', text: 'Senin adın' })
+        ]),
+        el('div', { class: 'mv-card-meta' }, [
+          metaCell('Üye kodu', 'ESOGU-•••'),
+          metaCell('Dönem', '2026–2027'),
+          metaCell('Durum', 'Aktif', 'is-active')
+        ])
+      ]),
+      el('div', { class: 'mv-strip' }, [
+        el('strong', { text: 'Ücretsiz' }),
+        el('span', { text: perk ? `${perk.count} anlaşmalı işletmede ${perk.range} indirim` : 'Anlaşmalı işletmelerde indirim' })
+      ])
+    ]);
   };
 
   const nowAnnMs = Date.now();
@@ -666,10 +722,11 @@
     });
     // Yaklaşan etkinlik yoksa takvim en son geçmiş etkinliğin ayında açılır
     const firstEvent = upcoming || events[events.length - 1] || null;
-    // Sakin görünüm: yaklaşan etkinlik yokken boş ay ızgarası yerine kısa bilgi paneli (#cal-quiet)
-    // gösterilir, geçmiş etkinlikler yanda kısa bir liste olarak kalır.
+    // Sakin görünüm: yaklaşan etkinlik yokken takvim yine görünür; listenin başında kısa bilgi kartı (#cal-quiet)
+    // çıkar, geçmiş etkinlikler altında kısa bir liste olarak kalır.
     const isQuiet = !upcoming;
     const QUIET_PAST_LIMIT = 3;
+    const calLayoutEl = calEl.querySelector('.calendar-layout');
 
     function isEventPast(ev) {
       const parsed = parseEventDate(ev.date);
@@ -1019,6 +1076,8 @@
       eventsList.innerHTML = '';
       filterLabel.textContent = `${label} (${items.length})`;
       resetFilterBtn.hidden = !(selectedDateKey || selectedGameCode);
+      // Sakin görünümde filtre çubuğu ve bilgi kartı yer değiştirir: filtre seçilince kart gizlenir
+      if (calLayoutEl) calLayoutEl.classList.toggle('is-filtered', Boolean(selectedDateKey || selectedGameCode));
 
       if (!items || items.length === 0) {
         eventsList.appendChild(el('li', {
@@ -1119,13 +1178,9 @@
       renderCalendar(1);
     });
 
-    const calLayout = calEl.querySelector('.calendar-layout');
     const calQuiet = document.getElementById('cal-quiet');
-    if (isQuiet && calLayout && calQuiet) {
-      calEl.classList.add('is-quiet');
-      calLayout.classList.add('is-quiet');
-      // Hiç etkinlik yoksa yalnızca bilgi paneli kalır
-      calLayout.classList.toggle('is-solo', events.length === 0);
+    if (isQuiet && calLayoutEl && calQuiet) {
+      calLayoutEl.classList.add('is-quiet');
       calQuiet.hidden = false;
       const calHeading = calEl.querySelector('.sec-head h2');
       if (calHeading) calHeading.textContent = 'Etkinlikler';
@@ -1649,6 +1704,38 @@
       clearTimeout(gameHoverTimer);
     });
   });
+  // Vitrin yüksekliği: her oyun açıkken gereken en büyük yükseklik; kart değişirken bölüm zıplamaz.
+  // Ölçüm tek karede, geçişler kapalıyken yapılır (ekrana yansımaz); genişlik değişince yenilenir.
+  const gamesShowcase = document.getElementById('games-showcase');
+  function measureGamesShowcase() {
+    if (!gamesShowcase || !gamePanels.length) return;
+    gamesShowcase.style.removeProperty('--games-h');
+    if (!window.matchMedia('(min-width: 901px)').matches) return;
+    const activePanel = gamePanels.find(p => p.classList.contains('is-active')) || gamePanels[0];
+    gamesShowcase.classList.add('is-measuring');
+    let tallest = 0;
+    gamePanels.forEach(panel => {
+      gamePanels.forEach(p => p.classList.toggle('is-active', p === panel));
+      tallest = Math.max(tallest, gamesShowcase.offsetHeight);
+    });
+    gamePanels.forEach(p => p.classList.toggle('is-active', p === activePanel));
+    gamesShowcase.style.setProperty('--games-h', Math.ceil(tallest) + 'px');
+    void gamesShowcase.offsetHeight;
+    gamesShowcase.classList.remove('is-measuring');
+  }
+  if (gamesShowcase) {
+    measureGamesShowcase();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureGamesShowcase);
+    let gamesMeasureFrame = 0;
+    let lastGamesWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastGamesWidth) return;
+      lastGamesWidth = window.innerWidth;
+      cancelAnimationFrame(gamesMeasureFrame);
+      gamesMeasureFrame = requestAnimationFrame(measureGamesShowcase);
+    });
+  }
+
   document.querySelectorAll('[data-game-jump]').forEach(link => {
     link.addEventListener('click', () => {
       const key = link.getAttribute('data-game-jump');

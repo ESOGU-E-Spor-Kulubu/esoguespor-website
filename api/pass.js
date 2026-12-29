@@ -26,6 +26,15 @@
  *   - PASS_ALLOW_PLAIN_PIN      "0" yapılırsa düz PIN sütunu artık kabul edilmez (geçiş bitince)
  *   - UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (veya KV_REST_API_URL / KV_REST_API_TOKEN)
  *                               Tanımlıysa deneme sınırları kalıcı tutulur; yoksa sunucu belleğine düşer.
+ *                               PASS_PIN_PEPPER da tanımlıysa tablo kopyası burada şifreli olarak paylaşılır (aşağıda).
+ *
+ * Tablo önbelleği (hız):
+ *   Apps Script'ten okumak 2–4 sn sürer. Okunan tablo, sunucu belleğinde ve Upstash'te (AES-256-GCM ile şifreli,
+ *   anahtar PASS_PIN_PEPPER'dan türetilir; Upstash düz veri görmez) en fazla SHEET_MAX_AGE_MS boyunca tutulur.
+ *   Böylece kartı açan çoğu kişi Apps Script'i beklemez.
+ *   - Yeni onaylanan üye: kopyada bulunamazsa ve kopya SHEET_RECHECK_AFTER_MS'den eskiyse tablo hemen yeniden
+ *     okunur, yani yeni kart beklemeden açılır.
+ *   - PASİF yapılan kart: en geç SHEET_MAX_AGE_MS (5 dk) içinde geçersiz görünür.
  */
 
 const crypto = require("crypto");
@@ -47,7 +56,9 @@ const RATE_LIMIT_CODE_IP = { max: 10, windowS: 24 * 60 * 60 };
 const RATE_LIMIT_CODE = { max: 100, windowS: 24 * 60 * 60 };
 const RATE_LIMIT_MAX_ENTRIES = 2000;
 const MAX_BODY_BYTES = 8192;
-const SHEET_CACHE_TTL_MS = 45_000;
+const SHEET_MAX_AGE_MS = 5 * 60_000;
+const SHEET_RECHECK_AFTER_MS = 20_000;
+const SHEET_SHARED_KEY = "pp:sheet:v1";
 const PIN_PATTERN = /^\d{4,6}$/;
 
 const failedAttempts = new Map();
@@ -475,54 +486,116 @@ function isHtmlDocument(text) {
   );
 }
 
-async function getSheetRows(sheetUrl) {
-  const now = Date.now();
-  if (cachedRows && now - fetchedAt < SHEET_CACHE_TTL_MS) {
-    return cachedRows;
+/* ----------------------------------------------------------------------------
+ * Paylaşılan tablo kopyası (Upstash): şifreli saklanır, anahtar PASS_PIN_PEPPER'dan türetilir
+ * -------------------------------------------------------------------------- */
+
+function sheetCacheKeyBytes(pepper) {
+  return crypto.createHmac("sha256", pepper).update("pp-sheet-cache:v1", "utf8").digest();
+}
+
+function encryptSheet(text, fetchedTime, pepper) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", sheetCacheKeyBytes(pepper), iv);
+  const plain = Buffer.from(JSON.stringify({ t: fetchedTime, csv: text }), "utf8");
+  const ct = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return "v1." + Buffer.concat([iv, cipher.getAuthTag(), ct]).toString("base64url");
+}
+
+function decryptSheet(value, pepper) {
+  try {
+    const m = /^v1\.([A-Za-z0-9_-]+)$/.exec(String(value || ""));
+    if (!m) return null;
+    const buf = Buffer.from(m[1], "base64url");
+    if (buf.length < 29) return null;
+    const decipher = crypto.createDecipheriv("aes-256-gcm", sheetCacheKeyBytes(pepper), buf.subarray(0, 12));
+    decipher.setAuthTag(buf.subarray(12, 28));
+    const plain = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString("utf8");
+    const data = JSON.parse(plain);
+    if (!data || typeof data.csv !== "string" || !Number.isFinite(data.t)) return null;
+    return { csv: data.csv, fetchedAt: data.t };
+  } catch {
+    return null;
+  }
+}
+
+async function readSharedSheet() {
+  const pepper = getPepper();
+  if (!pepper) return null;
+  const result = await upstashPipeline([["GET", SHEET_SHARED_KEY]]);
+  if (!result || typeof result[0] !== "string") return null;
+  return decryptSheet(result[0], pepper);
+}
+
+async function writeSharedSheet(text, fetchedTime) {
+  const pepper = getPepper();
+  if (!pepper) return;
+  const ttlS = Math.max(1, Math.ceil((fetchedTime + SHEET_MAX_AGE_MS - Date.now()) / 1000));
+  await upstashPipeline([["SET", SHEET_SHARED_KEY, encryptSheet(text, fetchedTime, pepper), "EX", ttlS]]);
+}
+
+async function fetchSheetText(sheetUrl) {
+  const sheetKey = String(process.env.PASS_SHEET_KEY || "").trim();
+  const headers = {
+    "User-Agent": "ESOGU-Espor-PlayerPass/1.4",
+    Accept: "text/csv,text/plain,*/*",
+  };
+  // Anahtarlı kurulum: Apps Script doPost anahtarı gövdeden okur, ardından içeriği
+  // script.googleusercontent.com adresine yönlendirir (fetch bunu GET ile izler).
+  const response = sheetKey
+    ? await fetch(sheetUrl, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ key: sheetKey }).toString(),
+        redirect: "follow",
+        signal: AbortSignal.timeout(10000),
+      })
+    : await fetch(appendCacheBuster(sheetUrl), {
+        headers,
+        redirect: "follow",
+        signal: AbortSignal.timeout(7000),
+      });
+
+  if (!response.ok) {
+    throw new Error(`Sheet HTTP ${response.status}`);
+  }
+
+  const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+  const csvText = await response.text();
+  if (contentType.includes("text/html") || isHtmlDocument(csvText)) {
+    throw new Error("Upstream returned HTML instead of CSV");
+  }
+  if (csvText.trim() === "DENIED") {
+    throw new Error("Sheet web app rejected PASS_SHEET_KEY");
+  }
+  return csvText;
+}
+
+// Dönüş: { rows, fetchedAt } — fetchedAt, tablonun kaynaktan okunduğu an (kopyanın yaşı buna göre ölçülür)
+async function getSheetRows(sheetUrl, { fresh = false } = {}) {
+  if (!fresh) {
+    if (cachedRows && Date.now() - fetchedAt < SHEET_MAX_AGE_MS) {
+      return { rows: cachedRows, fetchedAt };
+    }
+    const shared = await readSharedSheet();
+    if (shared && Date.now() - shared.fetchedAt < SHEET_MAX_AGE_MS) {
+      cachedRows = parseCsv(shared.csv);
+      fetchedAt = shared.fetchedAt;
+      return { rows: cachedRows, fetchedAt };
+    }
   }
   if (inFlightPromise) {
     return inFlightPromise;
   }
 
-  const sheetKey = String(process.env.PASS_SHEET_KEY || "").trim();
   const promise = (async () => {
-    const headers = {
-      "User-Agent": "ESOGU-Espor-PlayerPass/1.3",
-      Accept: "text/csv,text/plain,*/*",
-    };
-    // Anahtarlı kurulum: Apps Script doPost anahtarı gövdeden okur, ardından içeriği
-    // script.googleusercontent.com adresine yönlendirir (fetch bunu GET ile izler).
-    const response = sheetKey
-      ? await fetch(sheetUrl, {
-          method: "POST",
-          headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ key: sheetKey }).toString(),
-          redirect: "follow",
-          signal: AbortSignal.timeout(10000),
-        })
-      : await fetch(appendCacheBuster(sheetUrl), {
-          headers,
-          redirect: "follow",
-          signal: AbortSignal.timeout(7000),
-        });
-
-    if (!response.ok) {
-      throw new Error(`Sheet HTTP ${response.status}`);
-    }
-
-    const contentType = String(response.headers.get("content-type") || "").toLowerCase();
-    const csvText = await response.text();
-    if (contentType.includes("text/html") || isHtmlDocument(csvText)) {
-      throw new Error("Upstream returned HTML instead of CSV");
-    }
-    if (csvText.trim() === "DENIED") {
-      throw new Error("Sheet web app rejected PASS_SHEET_KEY");
-    }
-
+    const csvText = await fetchSheetText(sheetUrl);
+    const readAt = Date.now();
     const rows = parseCsv(csvText);
     cachedRows = rows;
-    fetchedAt = Date.now();
-    return rows;
+    fetchedAt = readAt;
+    await writeSharedSheet(csvText, readAt);
+    return { rows, fetchedAt: readAt };
   })();
 
   inFlightPromise = promise;
@@ -533,6 +606,138 @@ async function getSheetRows(sheetUrl) {
       inFlightPromise = null;
     }
   }
+}
+
+/* ----------------------------------------------------------------------------
+ * Tabloda eşleşme arama
+ * Dönüş: { fatal } (kesin hata yanıtı) ya da { match, matchInfo, pinMisconfigured, cols }
+ * -------------------------------------------------------------------------- */
+
+function findMemberInRows(rows, input) {
+  const { isVerifyLogin, isPinLogin, isTokenLogin, rawVerify, rawTokenOrId, rawCode, rawPin } = input;
+
+  if (rows.length < 2) {
+    return {
+      match: null,
+      empty: true,
+    };
+  }
+
+  const headers = rows[0].map(normalizeKey);
+  const cols = {
+    code: findColumnIndex(headers, ["uyekodu", "uyeno", "uyenumarasi", "kod", "code", "id", "passid"]),
+    tokenHash: findColumnIndex(headers, ["tokenhash", "tokenozeti"]),
+    token: findColumnIndex(headers, ["token", "gizlikod", "dogrulamakodu", "secret"]),
+    pinHash: findColumnIndex(headers, ["pinhash", "pinozeti"]),
+    pin: findColumnIndex(headers, ["pin", "pinkodu", "pincode", "sifre", "parola", "passcode"]),
+    verify: findColumnIndex(headers, ["verifytoken", "verifyid", "dogrulamakimligi", "qrkimligi"]),
+    name: findColumnIndex(headers, ["adsoyad", "adisoyadi", "isim", "ad", "name", "fullname"]),
+    studentNo: findColumnIndex(headers, [
+      "ogrencino", "ogrencinumarasi", "ogrencinumaraniz", "ogrno", "okulno", "okulnumarasi",
+      "studentno", "studentid", "studentnumber", "numara", "no",
+    ]),
+    statusRole: findColumnIndex(headers, ["statu", "rol", "kademe", "role", "tier", "unvan"]),
+    term: findColumnIndex(headers, ["donem", "gecerlilik", "gecerlilikdonemi", "term", "sezon", "yil"]),
+    active: findColumnIndex(headers, ["durum", "anlikdurum", "status", "aktif", "active"]),
+  };
+
+  if (cols.code === -1 || cols.name === -1) {
+    return {
+      fatal: {
+        status: 500,
+        body: {
+          ok: false,
+          error: "INVALID_SHEET_SCHEMA",
+          message: "Üye doğrulama servisinde geçici bir yapılandırma sorunu oluştu. Lütfen daha sonra tekrar deneyin.",
+        },
+      },
+    };
+  }
+
+  const pepper = getPepper();
+  const allowPlainPin = String(process.env.PASS_ALLOW_PLAIN_PIN || "").trim() !== "0";
+  const cell = (r, col) => {
+    if (col === -1) return "";
+    const v = (r[col] || "").trim();
+    return isPlaceholderValue(v) ? "" : v;
+  };
+  const readRow = (r) => {
+    const plainToken = cell(r, cols.token);
+    const storedHash = cell(r, cols.tokenHash).toLowerCase();
+    return {
+      code: (r[cols.code] || "").trim(),
+      plainToken,
+      tokenHash: storedHash || (plainToken ? sha256Hex(plainToken) : ""),
+      pin: cell(r, cols.pinHash) || cell(r, cols.pin),
+      verifyToken: cell(r, cols.verify),
+    };
+  };
+
+  const sessionInfo = isTokenLogin ? parseSessionToken(rawTokenOrId) : null;
+  const queryCodeKey = isPinLogin
+    ? normalizeKey(rawCode)
+    : sessionInfo
+      ? normalizeKey(sessionInfo.code)
+      : "";
+  const tokenInputHash = isTokenLogin && !sessionInfo ? sha256Hex(rawTokenOrId) : "";
+  const verifyInputHash = isVerifyLogin && cols.verify === -1 ? sha256Hex(rawVerify) : "";
+
+  let match = null;
+  let matchInfo = null;
+  let pinMisconfigured = false;
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const info = readRow(r);
+    if (!info.code) continue;
+    // Fail-closed: kimlik bilgisi olmayan satır hiçbir modda eşleşmez
+    if (!info.tokenHash && !info.pin && !info.verifyToken) continue;
+
+    if (isVerifyLogin) {
+      const ok =
+        cols.verify !== -1
+          ? Boolean(info.verifyToken) && timingSafeStringEqual(info.verifyToken, rawVerify)
+          : Boolean(info.tokenHash) && timingSafeStringEqual(info.tokenHash, verifyInputHash);
+      if (ok) {
+        match = r;
+        matchInfo = info;
+        break;
+      }
+      continue;
+    }
+
+    if (isPinLogin || sessionInfo) {
+      if (normalizeKey(info.code) !== queryCodeKey) continue;
+      if (isPinLogin) {
+        if (info.pin.startsWith("h1:")) {
+          if (!pepper) {
+            pinMisconfigured = true;
+          } else if (timingSafeStringEqual(info.pin.toLowerCase(), computePinHash(info.code, rawPin, pepper))) {
+            match = r;
+            matchInfo = info;
+          }
+        } else if (info.pin && allowPlainPin && timingSafeStringEqual(info.pin, rawPin)) {
+          match = r;
+          matchInfo = info;
+        }
+      } else if (pepper && info.tokenHash) {
+        const expected = makeSessionToken(info.code, info.tokenHash, pepper);
+        if (timingSafeStringEqual(expected, rawTokenOrId)) {
+          match = r;
+          matchInfo = info;
+        }
+      }
+      break;
+    }
+
+    if (info.tokenHash && timingSafeStringEqual(info.tokenHash, tokenInputHash)) {
+      match = r;
+      matchInfo = info;
+      break;
+    }
+  }
+
+  return { match, matchInfo, pinMisconfigured, cols };
 }
 
 module.exports = async function handler(req, res) {
@@ -617,9 +822,17 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  let rows;
+  const lookupInput = { isVerifyLogin, isPinLogin, isTokenLogin, rawVerify, rawTokenOrId, rawCode, rawPin };
+  let result;
   try {
-    rows = await getSheetRows(sheetUrl);
+    let sheet = await getSheetRows(sheetUrl);
+    result = findMemberInRows(sheet.rows, lookupInput);
+    // Kopyada yoksa ve kopya birkaç saniyeden eskiyse tabloyu tazeleyip bir kez daha bak
+    // (yeni onaylanan üye, kartını e-postadaki linkten hemen açabilsin)
+    if (!result.fatal && !result.match && Date.now() - sheet.fetchedAt > SHEET_RECHECK_AFTER_MS) {
+      sheet = await getSheetRows(sheetUrl, { fresh: true });
+      result = findMemberInRows(sheet.rows, lookupInput);
+    }
   } catch {
     await releaseAttempt(activeLimits);
     sendJson(res, 502, {
@@ -630,7 +843,13 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  if (rows.length < 2) {
+  if (result.fatal) {
+    await releaseAttempt(activeLimits);
+    sendJson(res, result.fatal.status, result.fatal.body);
+    return;
+  }
+
+  if (result.empty) {
     await releaseAttempt(activeLimits);
     sendJson(res, 404, {
       ok: false,
@@ -640,114 +859,7 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const headers = rows[0].map(normalizeKey);
-  const colCode = findColumnIndex(headers, ["uyekodu", "uyeno", "uyenumarasi", "kod", "code", "id", "passid"]);
-  const colTokenHash = findColumnIndex(headers, ["tokenhash", "tokenozeti"]);
-  const colToken = findColumnIndex(headers, ["token", "gizlikod", "dogrulamakodu", "secret"]);
-  const colPinHash = findColumnIndex(headers, ["pinhash", "pinozeti"]);
-  const colPin = findColumnIndex(headers, ["pin", "pinkodu", "pincode", "sifre", "parola", "passcode"]);
-  const colVerify = findColumnIndex(headers, ["verifytoken", "verifyid", "dogrulamakimligi", "qrkimligi"]);
-  const colName = findColumnIndex(headers, ["adsoyad", "adisoyadi", "isim", "ad", "name", "fullname"]);
-  const colStudentNo = findColumnIndex(headers, [
-    "ogrencino", "ogrencinumarasi", "ogrencinumaraniz", "ogrno", "okulno", "okulnumarasi",
-    "studentno", "studentid", "studentnumber", "numara", "no",
-  ]);
-  const colStatusRole = findColumnIndex(headers, ["statu", "rol", "kademe", "role", "tier", "unvan"]);
-  const colTerm = findColumnIndex(headers, ["donem", "gecerlilik", "gecerlilikdonemi", "term", "sezon", "yil"]);
-  const colActive = findColumnIndex(headers, ["durum", "anlikdurum", "status", "aktif", "active"]);
-
-  if (colCode === -1 || colName === -1) {
-    await releaseAttempt(activeLimits);
-    sendJson(res, 500, {
-      ok: false,
-      error: "INVALID_SHEET_SCHEMA",
-      message: "Üye doğrulama servisinde geçici bir yapılandırma sorunu oluştu. Lütfen daha sonra tekrar deneyin.",
-    });
-    return;
-  }
-
-  const pepper = getPepper();
-  const allowPlainPin = String(process.env.PASS_ALLOW_PLAIN_PIN || "").trim() !== "0";
-  const cell = (r, col) => {
-    if (col === -1) return "";
-    const v = (r[col] || "").trim();
-    return isPlaceholderValue(v) ? "" : v;
-  };
-  const readRow = (r) => {
-    const plainToken = cell(r, colToken);
-    const storedHash = cell(r, colTokenHash).toLowerCase();
-    return {
-      code: (r[colCode] || "").trim(),
-      plainToken,
-      tokenHash: storedHash || (plainToken ? sha256Hex(plainToken) : ""),
-      pin: cell(r, colPinHash) || cell(r, colPin),
-      verifyToken: cell(r, colVerify),
-    };
-  };
-
-  const sessionInfo = isTokenLogin ? parseSessionToken(rawTokenOrId) : null;
-  const queryCodeKey = isPinLogin
-    ? normalizeKey(rawCode)
-    : sessionInfo
-      ? normalizeKey(sessionInfo.code)
-      : "";
-  const tokenInputHash = isTokenLogin && !sessionInfo ? sha256Hex(rawTokenOrId) : "";
-  const verifyInputHash = isVerifyLogin && colVerify === -1 ? sha256Hex(rawVerify) : "";
-
-  let match = null;
-  let matchInfo = null;
-  let pinMisconfigured = false;
-
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    const info = readRow(r);
-    if (!info.code) continue;
-    // Fail-closed: kimlik bilgisi olmayan satır hiçbir modda eşleşmez
-    if (!info.tokenHash && !info.pin && !info.verifyToken) continue;
-
-    if (isVerifyLogin) {
-      const ok =
-        colVerify !== -1
-          ? Boolean(info.verifyToken) && timingSafeStringEqual(info.verifyToken, rawVerify)
-          : Boolean(info.tokenHash) && timingSafeStringEqual(info.tokenHash, verifyInputHash);
-      if (ok) {
-        match = r;
-        matchInfo = info;
-        break;
-      }
-      continue;
-    }
-
-    if (isPinLogin || sessionInfo) {
-      if (normalizeKey(info.code) !== queryCodeKey) continue;
-      if (isPinLogin) {
-        if (info.pin.startsWith("h1:")) {
-          if (!pepper) {
-            pinMisconfigured = true;
-          } else if (timingSafeStringEqual(info.pin.toLowerCase(), computePinHash(info.code, rawPin, pepper))) {
-            match = r;
-            matchInfo = info;
-          }
-        } else if (info.pin && allowPlainPin && timingSafeStringEqual(info.pin, rawPin)) {
-          match = r;
-          matchInfo = info;
-        }
-      } else if (pepper && info.tokenHash) {
-        const expected = makeSessionToken(info.code, info.tokenHash, pepper);
-        if (timingSafeStringEqual(expected, rawTokenOrId)) {
-          match = r;
-          matchInfo = info;
-        }
-      }
-      break;
-    }
-
-    if (info.tokenHash && timingSafeStringEqual(info.tokenHash, tokenInputHash)) {
-      match = r;
-      matchInfo = info;
-      break;
-    }
-  }
+  const { match, matchInfo, pinMisconfigured, cols } = result;
 
   if (pinMisconfigured && !match) {
     await releaseAttempt(activeLimits);
@@ -784,14 +896,14 @@ module.exports = async function handler(req, res) {
 
   await releaseAttempt(activeLimits, codeIpKey);
 
-  const statuText = colStatusRole !== -1 ? (match[colStatusRole] || "").trim() : "";
+  const statuText = cols.statusRole !== -1 ? (match[cols.statusRole] || "").trim() : "";
   const { tier, label } = resolveTier(statuText);
-  const active = colActive !== -1 ? isStatusActive(match[colActive]) : false;
-  const rawStudentNo = colStudentNo !== -1 ? (match[colStudentNo] || "").trim() : "";
+  const active = cols.active !== -1 ? isStatusActive(match[cols.active]) : false;
+  const rawStudentNo = cols.studentNo !== -1 ? (match[cols.studentNo] || "").trim() : "";
   const studentNo = isPlaceholderValue(rawStudentNo) ? "" : maskStudentNo(rawStudentNo);
-  const term = colTerm !== -1 && match[colTerm] ? match[colTerm].trim() : "2026–2027";
+  const term = cols.term !== -1 && match[cols.term] ? match[cols.term].trim() : "2026–2027";
   const publicMember = {
-    name: (match[colName] || "").trim(),
+    name: (match[cols.name] || "").trim(),
     studentNo,
     role: label,
     tier,
@@ -811,6 +923,7 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  const pepper = getPepper();
   let passToken = "";
   if (isTokenLogin) {
     passToken = rawTokenOrId;
@@ -820,7 +933,7 @@ module.exports = async function handler(req, res) {
     passToken = makeSessionToken(matchInfo.code, matchInfo.tokenHash, pepper);
   }
   // QR kimliği: ayrı VerifyToken; eski kurulumda (sütun yoksa) geriye dönük olarak düz token
-  const verifyToken = matchInfo.verifyToken || (colVerify === -1 ? matchInfo.plainToken : "");
+  const verifyToken = matchInfo.verifyToken || (cols.verify === -1 ? matchInfo.plainToken : "");
 
   sendJson(res, 200, {
     ok: true,

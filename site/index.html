@@ -40,8 +40,8 @@
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=7200a3fc">
-  <link rel="stylesheet" href="style.css?v=eeaa74da">
-  <link rel="stylesheet" href="theme-core.css?v=495367f2">
+  <link rel="stylesheet" href="style.css?v=6be5b441">
+  <link rel="stylesheet" href="theme-core.css?v=a2633af5">
   <link rel="stylesheet" href="assistant.css?v=4155ad73">
   <script src="theme-boot.js?v=de3f569e"></script>
 
@@ -749,21 +749,6 @@
         edebilirsin. Yeni etkinlikleri açıkladıkça kayıt bağlantılarıyla birlikte buraya ekliyoruz.</p>
 
       <div class="calendar-layout">
-        <!-- Sol (yaklaşan etkinlik yokken): Ay ızgarası yerine kısa bilgi paneli -->
-        <div class="cal-quiet spotlight-card" id="cal-quiet" hidden>
-          <span class="cal-quiet-icon" aria-hidden="true"><svg class="icon"><use href="#i-calendar" /></svg></span>
-          <h3>Yaklaşan etkinlik yok</h3>
-          <p>Yeni turnuva ve buluşmaları açıkladığımızda burada ve WhatsApp topluluğunda duyuruyoruz.</p>
-          <div class="cal-quiet-actions">
-            <a class="btn-3d primary" href="/whatsapp" target="_blank" rel="noopener">
-              <span class="btn-top">Duyurulardan Haberdar Ol</span>
-            </a>
-            <a class="cal-quiet-link" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener">
-              <svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg>
-              <span>Instagram'da takip et</span>
-            </a>
-          </div>
-        </div>
         <!-- Sol: İnteraktif Aylık Takvim -->
         <div class="calendar-widget spotlight-card">
           <div class="cal-header">
@@ -800,6 +785,21 @@
 
         <!-- Sağ: Turnuva Kartları -->
         <div class="calendar-events-wrap">
+          <!-- Yaklaşan etkinlik yokken: listenin başında kısa bilgi kartı (takvim yine görünür) -->
+          <div class="cal-quiet spotlight-card" id="cal-quiet" hidden>
+            <span class="cal-quiet-icon" aria-hidden="true"><svg class="icon"><use href="#i-calendar" /></svg></span>
+            <h3>Yaklaşan etkinlik yok</h3>
+            <p>Yeni turnuva ve buluşmaları açıkladığımızda burada ve WhatsApp topluluğunda duyuruyoruz.</p>
+            <div class="cal-quiet-actions">
+              <a class="btn-3d primary" href="/whatsapp" target="_blank" rel="noopener">
+                <span class="btn-top">Duyurulardan Haberdar Ol</span>
+              </a>
+              <a class="cal-quiet-link" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg>
+                <span>Instagram'da takip et</span>
+              </a>
+            </div>
+          </div>
           <div class="cal-filter-bar">
             <span class="cal-filter-label" id="cal-filter-label" aria-live="polite">Tüm Yaklaşan Turnuvalar</span>
             <button type="button" class="cal-reset-btn" id="cal-reset-filter" hidden>Filtreyi Temizle</button>
@@ -985,8 +985,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=108cc681" defer></script>
-  <script src="script.js?v=4c0b68e5" defer></script>
+  <script src="data.js?v=3112aa71" defer></script>
+  <script src="script.js?v=9af9fdc1" defer></script>
   <script src="themes.js?v=bd6c9b8e" defer></script>
   <script src="assistant.js?v=0335ad4a" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>

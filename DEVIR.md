@@ -103,8 +103,9 @@ Uzantılar → Apps Script'te tüm kodu yenisiyle değiştirip kaydedin (Komut D
 
 ### Kart iptali (ayrılma, mezuniyet, kötüye kullanım)
 
-`Durum` → **PASİF**. API sekmesi hemen güncellenir. Google'ın yayınladığı CSV birkaç dakika gecikmeyle yenilenir,
-site de 45 saniye önbellekte tutar. Yani iptal birkaç dakika içinde işletme doğrulamasına yansır.
+`Durum` → **PASİF**. API sekmesi hemen güncellenir. Site, kartların hızlı açılması için tablonun kopyasını
+en fazla **5 dakika** tutar (sunucu belleğinde ve Upstash'te şifreli). Yani iptal en geç 5 dakika içinde
+işletme doğrulamasına yansır. Yeni onaylanan üye ise beklemez: kopyada bulunamayan kart için tablo hemen yeniden okunur.
 
 ### Telefonunu kaybeden ya da linki sızan üye
 

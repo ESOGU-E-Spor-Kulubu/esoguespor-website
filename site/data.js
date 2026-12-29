@@ -7,7 +7,7 @@
  *   text     : Açıklama metni
  *   image    : (opsiyonel) 16:9 (örn. 1920x1080) görsel yolu. Yatay vitrinde solda görsel, sağda metin yer alır.
  *   alt      : Görselin alternatif metni (ekran okuyucular ve görsel yüklenmezse için)
- *   visual   : (opsiyonel) image yerine HTML/CSS ile çizilen hazır görsel. Şimdilik: "team" (ekip başvurusu).
+ *   visual   : (opsiyonel) image yerine HTML/CSS ile çizilen hazır görsel: "member" (üye kaydı), "team" (ekip başvurusu).
  *              Verilirse image yok sayılır. Yeni görsel eklemek için script.js > SLIDE_VISUALS.
  *   link     : (opsiyonel) Tıklanınca gidilecek adres
  *   linkText : (opsiyonel) Bağlantı rozetinin yazısı
@@ -74,10 +74,7 @@ const ANNOUNCEMENTS = [
     tag: "Üye Kaydı Açık",
     title: "Üye Ol, İndirim Kartın E-postana Gelsin",
     text: "Kısa üye kaydı açıldı. ESOGÜ öğrencisiysen kaydını yap; onaylanınca anlaşmalı işletmelerde indirim kazandıran Player Pass Üye Kartın e-postana gelsin.",
-    image: "img/duyurular/genelduyuru.webp",
-    width: 1920,
-    height: 1080,
-    alt: "ESOGÜ E-Spor Kulübü üye kaydı açık",
+    visual: "member",
     link: MEMBER_SIGNUP_URL,
     linkText: "Üye Ol"
   },
