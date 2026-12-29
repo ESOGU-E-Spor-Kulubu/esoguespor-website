@@ -40,7 +40,7 @@
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=fca64bca">
-  <link rel="stylesheet" href="style.css?v=10bb669e">
+  <link rel="stylesheet" href="style.css?v=e5e24969">
   <link rel="stylesheet" href="theme-core.css?v=483714a0">
   <link rel="stylesheet" href="assistant.css?v=5ac376c4">
   <script src="theme-boot.js?v=23a24413"></script>
@@ -295,10 +295,7 @@
       </button>
     </nav>
     <div class="nav-right-controls">
-      <button type="button" class="mobile-contact-btn" data-drawer-open="contact" aria-label="İletişim kanallarını aç" title="İletişim Kanalları">
-        <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>
-        <span>İletişim</span>
-      </button>
+      <a class="mobile-contact-btn mobile-join-btn" href="#katil">Katıl</a>
       <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Açık / koyu tema değiştir" title="Açık / Koyu Tema">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -325,14 +322,16 @@
         <h1>ESOGÜ <span>E-Spor</span> Kulübü</h1>
         <p class="hero-sub">LoL, VALORANT ve TFT oynayan ESOGÜ öğrencilerinin buluşma noktası. Yeni kurulduk;
           ilk dönemimizi birlikte şekillendirelim.</p>
+        <p class="hero-perk" id="hero-perk" hidden></p>
         <div class="actions">
-          <a class="btn-3d primary magnetic-btn" href="#katil">
-            <span class="btn-top">Topluluğa Katıl</span>
+          <a class="btn-3d primary magnetic-btn" href="#katil" data-member-signup-cta>
+            <span class="btn-top">Üye Ol</span>
           </a>
-          <a class="btn-3d secondary" href="#ekip">
-            <span class="btn-top">Ekibe Başvur</span>
+          <a class="btn-3d secondary" href="/whatsapp" target="_blank" rel="noopener">
+            <span class="btn-top">WhatsApp'a Katıl</span>
           </a>
         </div>
+        <p class="hero-alt-link">Kulüpte görev almak mı istiyorsun? <a href="#ekip">Ekibe başvur</a></p>
         <p class="hero-trust">
           <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
           <span>Eskişehir Osmangazi Üniversitesi SKS'ye bağlı öğrenci topluluğu</span>
@@ -645,6 +644,87 @@
       </div>
     </section>
 
+    <!-- BÖLÜM 4: KATILIM YOLLARI (Topluluk / Üyelik / Ekip) + SPONSOR ŞERİDİ -->
+    <section id="katil" class="section-band reveal reveal-stagger">
+      <div class="section">
+        <div class="sec-head">
+          <h2>Aramıza Katıl</h2>
+        </div>
+        <p class="lead">Üç yol var, üçü de ücretsiz: WhatsApp topluluğuna katıl, üye olup Player Pass kartını al
+          ya da ekipte görev al.</p>
+        <div class="duo duo--asymmetric join-paths">
+          <article id="topluluk" class="duo-card duo-card--join spotlight-card">
+            <span class="duo-tag">ESOGÜ öğrencilerine · Ücretsiz</span>
+            <h3>Üye Ol</h3>
+            <p>Kısa üye kaydını doldur; onaylanınca anlaşmalı işletmelerde indirim kazandıran
+              <strong>Player Pass Üye Kartın</strong> e-postana gelsin.</p>
+            <ol class="join-steps">
+              <li><strong>Formu doldur.</strong> Ad soyad, öğrenci numarası ve e-posta adresin istenir.</li>
+              <li><strong>Kaydın onaylanır.</strong> Kulüp ekibi kaydını kontrol edip onaylar.</li>
+              <li><strong>Kartın e-postana gelir.</strong> Kart bağlantın, üye kodun ve PIN'in tek e-postada.</li>
+            </ol>
+            <p class="join-note" data-member-signup-pending>Üye kaydı yakında açılıyor; WhatsApp topluluğundan duyuracağız.</p>
+            <div class="actions">
+              <a class="btn-3d primary" href="#" target="_blank" rel="noopener" data-member-signup hidden>
+                <span class="btn-top">Üye Ol</span>
+              </a>
+              <a class="btn-3d secondary" href="/whatsapp" target="_blank" rel="noopener">
+                <span class="btn-top">WhatsApp Topluluğu</span>
+              </a>
+            </div>
+            <p class="join-note join-note--after">Sadece oynamak ve duyuruları takip etmek mi istiyorsun? Üye olman gerekmez;
+              WhatsApp topluluğu yeterli.</p>
+          </article>
+          <article id="ekip" class="duo-card duo-card--team spotlight-card">
+            <span class="duo-tag">Görev almak isteyenler · 2026–2027</span>
+            <h3>Ekibe Başvur</h3>
+            <p>Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Düzenli görev alıp kulübü birlikte büyütmek istiyorsan
+              başvur.</p>
+            <ul class="join-list join-list--team">
+              <li>Organizasyon ve saha görevleri</li>
+              <li>Sosyal medya ve tasarım</li>
+              <li>Sponsorluk ve kurumsal iletişim</li>
+            </ul>
+            <p class="join-note">Ekip üyeleri <strong>Player Pass Ekip Kartı</strong> alır. Başvuru Google Forms
+              üzerinden yapılır ve yaklaşık 3 dakika sürer.</p>
+            <div class="actions">
+              <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
+                <span class="btn-top">Ekibe Başvur</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div id="sponsor" class="discover-strip sponsor-strip spotlight-card">
+          <div class="ds-copy">
+            <strong>İşletme veya marka mısınız?</strong>
+            <span>Turnuva, forma, etkinlik sponsorluğu ve öğrencilere özel indirim iş birliklerine açığız.</span>
+          </div>
+          <div class="sponsor-strip-actions">
+            <button type="button" class="copy-email-btn copy-email-btn--duo" data-copy-email="sponsor@esoguespor.org" aria-label="sponsor@esoguespor.org adresini kopyala">
+              <span class="copy-icon-stack" aria-hidden="true">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+              </span>
+              <span>E-postayı Kopyala</span>
+            </button>
+            <a class="btn-3d secondary" href="/sponsorlar">
+              <span class="btn-top">Sponsorlar &amp; İş Birliği</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="discover-strip spotlight-card">
+          <div class="ds-copy">
+            <strong>Kulübü Daha Yakından Tanı</strong>
+          </div>
+          <a class="btn-3d secondary" href="/hakkimizda">
+            <span class="btn-top">Hakkımızda &amp; SSS <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- TURNUVA & ETKİNLİK TAKVİMİ -->
     <section id="etkinlikler" class="section reveal">
       <div class="sec-head">
@@ -695,87 +775,6 @@
             <button type="button" class="cal-reset-btn" id="cal-reset-filter" hidden>Filtreyi Temizle</button>
           </div>
           <ul class="events" id="calendar-events-list"></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- BÖLÜM 5: KATILIM YOLLARI (Topluluk / Ekip) + SPONSOR ŞERİDİ -->
-    <section id="katil" class="section-band reveal reveal-stagger">
-      <div class="section">
-        <div class="sec-head">
-          <h2>Aramıza Katıl</h2>
-        </div>
-        <p class="lead">İki yol var: oynamak ve topluluğun parçası olmak için topluluğa katıl, kulübü birlikte
-          kurmak için ekibe başvur.</p>
-        <div class="duo duo--asymmetric join-paths">
-          <article id="topluluk" class="duo-card duo-card--join spotlight-card">
-            <span class="duo-tag">Herkese açık · Ücretsiz</span>
-            <h3>Topluluğa Katıl</h3>
-            <p>Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğuna katılman yeterli. Anlaşmalı işletmelerde indirim istersen kısa üye kaydını da doldur.</p>
-            <ul class="join-list">
-              <li>WhatsApp topluluğundan duyuruları ilk sen öğren</li>
-              <li>Sesli kanalda takım arkadaşı bul</li>
-              <li>Üye kaydıyla <strong>Player Pass Üye Kartı</strong> al, anlaşmalı işletmelerde indirim kazan</li>
-            </ul>
-            <p class="join-note" data-member-signup-pending>Üye kaydı yakında açılıyor; WhatsApp topluluğundan duyuracağız.</p>
-            <div class="actions">
-              <a class="btn-3d primary" href="/whatsapp" target="_blank" rel="noopener">
-                <span class="btn-top">WhatsApp Topluluğu</span>
-              </a>
-              <a class="btn-3d secondary" href="#" target="_blank" rel="noopener" data-member-signup hidden>
-                <span class="btn-top">Üye Kaydı</span>
-              </a>
-              <a class="btn-3d secondary" href="/sesli-kanal" target="_blank" rel="noopener" data-member-signup-alt>
-                <span class="btn-top">Sesli Kanal</span>
-              </a>
-            </div>
-          </article>
-          <article id="ekip" class="duo-card duo-card--team spotlight-card">
-            <span class="duo-tag">Kurucu ekip · 2026–2027</span>
-            <h3>Ekibe Başvur</h3>
-            <p>Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Düzenli görev alıp kulübü birlikte büyütmek istiyorsan
-              başvur.</p>
-            <ul class="join-list join-list--team">
-              <li>Organizasyon ve saha görevleri</li>
-              <li>Sosyal medya ve tasarım</li>
-              <li>Sponsorluk ve kurumsal iletişim</li>
-            </ul>
-            <p class="join-note">Ekip üyeleri <strong>Player Pass Ekip Kartı</strong> alır. Başvuru Google Forms
-              üzerinden yapılır ve yaklaşık 3 dakika sürer.</p>
-            <div class="actions">
-              <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
-                <span class="btn-top">Ekibe Başvur</span>
-              </a>
-            </div>
-          </article>
-        </div>
-
-        <div id="sponsor" class="discover-strip sponsor-strip spotlight-card">
-          <div class="ds-copy">
-            <strong>İşletme veya marka mısınız?</strong>
-            <span>Turnuva, forma, etkinlik sponsorluğu ve öğrencilere özel indirim iş birliklerine açığız.</span>
-          </div>
-          <div class="sponsor-strip-actions">
-            <button type="button" class="copy-email-btn copy-email-btn--duo" data-copy-email="sponsor@esoguespor.org" aria-label="sponsor@esoguespor.org adresini kopyala">
-              <span class="copy-icon-stack" aria-hidden="true">
-                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
-                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
-              </span>
-              <span>E-postayı Kopyala</span>
-            </button>
-            <a class="btn-3d secondary" href="/sponsorlar">
-              <span class="btn-top">Sponsorlar &amp; İş Birliği</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="discover-strip spotlight-card">
-          <div class="ds-copy">
-            <strong>Kulübü Daha Yakından Tanı</strong>
-          </div>
-          <a class="btn-3d secondary" href="/hakkimizda">
-            <span class="btn-top">Hakkımızda &amp; SSS <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
-          </a>
         </div>
       </div>
     </section>
@@ -955,10 +954,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=68c60894" defer></script>
-  <script src="script.js?v=5f213dab" defer></script>
-  <script src="themes.js?v=8d0a31ed" defer></script>
-  <script src="assistant.js?v=4b61e893" defer></script>
+  <script src="data.js?v=281a9122" defer></script>
+  <script src="script.js?v=f389dc95" defer></script>
+  <script src="themes.js?v=adf53d4f" defer></script>
+  <script src="assistant.js?v=b9727393" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

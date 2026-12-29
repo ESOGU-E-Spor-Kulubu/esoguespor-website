@@ -246,8 +246,14 @@ html.js .hero-copy h1 {
 html.js .hero-copy .hero-sub {
   animation: hero-enter-up 0.52s var(--ease-out) 0.12s backwards;
 }
+html.js .hero-copy .hero-perk {
+  animation: hero-enter-up 0.52s var(--ease-out) 0.16s backwards;
+}
 html.js .hero-copy .actions {
   animation: hero-enter-up 0.52s var(--ease-out) 0.2s backwards;
+}
+html.js .hero-copy .hero-alt-link {
+  animation: hero-enter-up 0.52s var(--ease-out) 0.22s backwards;
 }
 html.js .hero-copy .hero-next-event {
   animation: hero-enter-up 0.52s var(--ease-out) 0.27s backwards;
@@ -270,6 +276,32 @@ html.js .hero-visual {
 .hero h1 span { color: var(--teal); }
 .hero-sub { color: var(--muted); font-size: 1.18rem; margin: 20px 0 32px; max-width: 520px; line-height: 1.6; }
 .hero .actions { justify-content: flex-start; }
+.hero-sub:has(+ .hero-perk:not([hidden])) { margin-bottom: 14px; }
+.hero-perk {
+  margin: 0 0 28px;
+  max-width: 520px;
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+.hero-perk strong { color: var(--orange); font-weight: 700; }
+html.light-mode .hero-perk strong { color: var(--navy); }
+.hero-alt-link {
+  margin: 14px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.hero-alt-link a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--teal) 70%, transparent);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-alt-link a:hover { color: var(--teal); }
+}
+html.light-mode .hero-alt-link a:hover { color: var(--navy); }
 
 /* Hero İçinde Tema Uyumlu Yumuşak "Sıradaki Etkinlik" Kartı */
 .hero-next-event {
@@ -2174,7 +2206,9 @@ footer {
   html.js .hero-copy .season-badge,
   html.js .hero-copy h1,
   html.js .hero-copy .hero-sub,
+  html.js .hero-copy .hero-perk,
   html.js .hero-copy .actions,
+  html.js .hero-copy .hero-alt-link,
   html.js .hero-copy .hero-next-event,
   html.js .hero-copy .countdown-card,
   html.js .hero-copy .season-widget,
@@ -2343,6 +2377,23 @@ html.light-mode .mobile-contact-btn {
   background: rgba(25, 37, 110, 0.08);
   border-color: rgba(25, 37, 110, 0.25);
   color: var(--navy);
+}
+
+/* Mobil üst çubuktaki "Katıl" (ana eylem): turuncu, menüdeki .nav-cta ile aynı dil */
+.mobile-join-btn {
+  min-width: 64px;
+  padding: 0 16px;
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #090c19;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+/* Açık temada turuncu butonlarla aynı: koyu turuncu zemin, beyaz yazı */
+html.light-mode .mobile-join-btn {
+  border-color: #c2410c;
+  background: #c2410c;
+  color: #fff;
 }
 
 /* 1. AÇILIŞ SAHNESİ (Hero + İlk Ekranda Görünür Anlaşmalı İşletmeler Şeridi) */
@@ -3301,6 +3352,52 @@ html.light-mode .partner-chip {
   margin: 0 0 20px;
   font-size: 0.88rem;
   color: var(--muted);
+}
+.join-paths .duo-card .join-note--after {
+  margin: 16px 0 0;
+}
+
+/* Üyelik adımları (numaralı) */
+.join-steps {
+  list-style: none;
+  counter-reset: join-step;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.join-steps li {
+  counter-increment: join-step;
+  position: relative;
+  min-height: 28px;
+  padding-left: 40px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.join-steps li strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.join-steps li::before {
+  content: counter(join-step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #090c19;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+html.light-mode .join-steps li::before {
+  background: #c2410c;
+  color: #fff;
 }
 
 /* Sponsor şeridi (Katıl bölümünün altında) */

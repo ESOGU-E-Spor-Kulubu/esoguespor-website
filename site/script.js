@@ -86,6 +86,13 @@
       link.hidden = true;
     }
   });
+  // Açılıştaki "Üye Ol": form açıksa doğrudan forma, değilse katılım bölümüne gider
+  document.querySelectorAll('[data-member-signup-cta]').forEach(link => {
+    if (!memberSignupUrl) return;
+    link.href = memberSignupUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
   document.querySelectorAll('[data-member-signup-pending]').forEach(node => {
     node.hidden = Boolean(memberSignupUrl);
   });
@@ -121,6 +128,27 @@
       ]));
     });
     boardSection.hidden = false;
+  }
+
+  // Açılıştaki fayda satırı: Player Pass ile indirim veren işletme sayısı ve oran aralığı data.js'ten hesaplanır
+  // (promoCode'lu çevrimiçi markalar Player Pass değil indirim koduyla çalıştığı için sayılmaz)
+  const heroPerk = document.getElementById('hero-perk');
+  if (heroPerk && memberSignupUrl && typeof sponsors !== 'undefined' && Array.isArray(sponsors)) {
+    const passPartners = sponsors.filter(s => s && typeof s === 'object' && String(s.name || '').trim() && !s.promoCode);
+    const rates = passPartners
+      .flatMap(s => (Array.isArray(s.perk) ? s.perk : [s.perk]).join(' ').match(/%\s?\d{1,2}/g) || [])
+      .map(m => Number(m.replace(/\D/g, '')))
+      .filter(n => n > 0);
+    if (passPartners.length && rates.length) {
+      const lo = Math.min(...rates);
+      const hi = Math.max(...rates);
+      heroPerk.textContent = '';
+      heroPerk.append(
+        el('strong', { text: 'Üyelik ücretsiz.' }),
+        document.createTextNode(` Player Pass ile ${passPartners.length} anlaşmalı işletmede ${lo === hi ? '%' + lo : '%' + lo + '–' + hi} indirim.`)
+      );
+      heroPerk.hidden = false;
+    }
   }
 
   // Anlaşmalı İşletmeler Vitrin Şeridi (data.js -> sponsors)

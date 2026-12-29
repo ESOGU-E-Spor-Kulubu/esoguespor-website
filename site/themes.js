@@ -1137,11 +1137,12 @@
     if (carryTheme) passParams.set('theme', urlThemeParam);
     if (carryMode) passParams.set('mode', urlModeParam);
     const passHref = '/pass' + (passParams.toString() ? `?${passParams.toString()}` : '');
+    const signupUrl = typeof MEMBER_SIGNUP_URL === 'string' ? MEMBER_SIGNUP_URL.trim() : '';
     const stepsData = [
-      { num: '01', name: 'Üye Kaydı', desc: 'Kulübe resmi olarak katıl', href: '/kayit', external: true },
+      { num: '01', name: 'Üye Ol', desc: 'Ücretsiz üye kaydını doldur', href: signupUrl || '/#katil', external: Boolean(signupUrl) },
       { num: '02', name: 'WhatsApp Topluluğu', desc: 'Anlık duyuruları kaçırma', href: '/whatsapp', external: true },
       { num: '03', name: 'Sesli İletişim Kanalı', desc: 'Takım arkadaşı ve lobiler', href: '/sesli-kanal', external: true },
-      { num: '04', name: 'Dijital Player Pass', desc: 'Üye kartını hemen oluştur', href: passHref, external: false }
+      { num: '04', name: 'Dijital Player Pass', desc: 'Onaydan sonra kartını aç', href: passHref, external: false }
     ];
 
     widgetEl.classList.add('sw-campus');

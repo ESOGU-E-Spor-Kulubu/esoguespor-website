@@ -273,7 +273,7 @@
             (memberSignupUrl() ? '' : ' Üye kaydı açıldığında WhatsApp topluluğumuzdan duyuracağız.'),
           actions: [
             ...(memberSignupUrl()
-              ? [{ label: 'Üye Kaydı', href: memberSignupUrl(), external: true, primary: true }]
+              ? [{ label: 'Üye Ol', href: memberSignupUrl(), external: true, primary: true }]
               : [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }]),
             { label: "Player Pass'i Aç", href: '/pass' },
             { label: 'Anlaşmalı İşletmeler', href: '/sponsorlar' }
@@ -339,10 +339,10 @@
         ],
         reply: () => ({
           title: 'Kulübe Katılım',
-          text: 'İki yol var ve ikisi de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli. Anlaşmalı işletmelerde indirim için Player Pass Üye Kartı istersen kısa üye kaydını doldur. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekibe başvur.',
+          text: 'Üç yol var ve üçü de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli. Anlaşmalı işletmelerde indirim istersen üye ol: kısa kaydı doldur, onaylanınca Player Pass Üye Kartın e-postana gelsin. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekibe başvur.',
           actions: [
-            { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true },
-            ...(memberSignupUrl() ? [{ label: 'Üye Kaydı', href: memberSignupUrl(), external: true }] : []),
+            ...(memberSignupUrl() ? [{ label: 'Üye Ol', href: memberSignupUrl(), external: true, primary: true }] : []),
+            { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: !memberSignupUrl() },
             { label: 'Ekibe Başvur', href: teamApplyUrl(), external: true },
             { label: 'Katılım Yolları', href: '/#katil' }
           ],

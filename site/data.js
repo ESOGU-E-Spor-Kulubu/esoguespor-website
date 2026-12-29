@@ -70,14 +70,14 @@ const TEAM_APPLY_URL = "/kayit";
 const ANNOUNCEMENTS = [
   {
     tag: "Üye Kaydı Açık",
-    title: "Player Pass Üye Kartın Hazır",
+    title: "Üye Ol, İndirim Kartın E-postana Gelsin",
     text: "Kısa üye kaydı açıldı. ESOGÜ öğrencisiysen kaydını yap; onaylanınca anlaşmalı işletmelerde indirim kazandıran Player Pass Üye Kartın e-postana gelsin.",
     image: "img/duyurular/genelduyuru.webp",
     width: 1920,
     height: 1080,
     alt: "ESOGÜ E-Spor Kulübü üye kaydı açık",
     link: MEMBER_SIGNUP_URL,
-    linkText: "Üye Kaydı"
+    linkText: "Üye Ol"
   },
   {
     tag: "Başvurular Açık",
