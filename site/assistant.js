@@ -113,7 +113,7 @@
     if (sp.id) {
       actions.push({ label: 'Detayları Gör', href: `/sponsorlar#${encodeURIComponent(String(sp.id))}`, primary: true });
     } else {
-      actions.push({ label: 'Sponsorlar Sayfası', href: '/sponsorlar', primary: true });
+      actions.push({ label: 'Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true });
     }
     if (sp.mapUrl) {
       actions.push({ label: 'Haritada Aç', href: sp.mapUrl, external: true });
@@ -193,7 +193,7 @@
           const p = Array.isArray(sp.perk) ? sp.perk[0] : (sp.perk || '');
           return `${sp.shortName || sp.name}${p ? ' — ' + p : ''}`;
         }),
-        actions: [{ label: 'Tümünü Sponsorlar Sayfasında Gör', href: '/sponsorlar', primary: true }],
+        actions: [{ label: 'Tüm Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true }],
         followUps: ['Player Pass nedir?', 'Ekipman indirimi var mı?']
       };
     }
@@ -216,7 +216,7 @@
               const p = Array.isArray(sp.perk) ? sp.perk[0] : (sp.perk || '');
               return `${sp.shortName || sp.name} (${sp.area || 'Eskişehir'})${p ? ' — ' + p : ''}`;
             }),
-            actions: [{ label: 'Sponsorlar Sayfası', href: '/sponsorlar', primary: true }],
+            actions: [{ label: 'Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true }],
             followUps: ['Tüm anlaşmalı işletmeler', 'Player Pass nedir?']
           };
         }
@@ -402,7 +402,7 @@
         id: 'contact',
         score: [
           ['iletisim', 5], ['ulasmak', 4], ['ulasirim', 4], ['whatsapp', 5], ['instagram', 5],
-          ['insta', 4], ['discord', 5], ['sesli', 4], ['twitter', 4], ['linkedin', 4], ['mail', 4], ['eposta', 4], ['e-posta', 4]
+          ['insta', 4], ['sesli', 4], ['twitter', 4], ['linkedin', 4], ['mail', 4], ['eposta', 4], ['e-posta', 4]
         ],
         reply: () => ({
           title: 'İletişim Kanallarımız',

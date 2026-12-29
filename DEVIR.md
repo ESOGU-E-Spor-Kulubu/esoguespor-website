@@ -109,6 +109,9 @@ Talebe yanıt süresi en fazla 30 gündür (`/kvkk`, 6. bölüm).
 Duyuru yalnızca AKTİF ekip üyelerine ve `Duyuru İzni` sütunu **EVET** olan AKTİF üyelere gider.
 Bu sütunu elle doldurmayın; izin yalnızca formdan gelmelidir.
 
+Her duyurunun altında "listeden çık" bağlantısı vardır. `iletisim@` adresine **"Listeden çık"** konulu bir
+e-posta gelirse o kişinin `Duyuru İzni` hücresini boşaltın (izni geri almak elle yapılır).
+
 ### Etkinlik fotoğrafı paylaşmadan önce
 
 Fotoğraftaki kişilerin `Fotoğraf İzni` sütununun **EVET** olduğunu kontrol edin.

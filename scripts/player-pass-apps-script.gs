@@ -105,6 +105,7 @@ const CONFIG = {
   SENDER_EMAIL: "pass@esoguespor.org",        // Player Pass gönderici adresi
   ANNOUNCEMENT_EMAIL: "duyuru@esoguespor.org", // Toplu duyuru gönderici adresi
   REPLY_TO: "iletisim@esoguespor.org",        // Üye maili yanıtlarsa cevap buraya düşer
+  UNSUBSCRIBE_SUBJECT: "Listeden çık",        // Duyurulardan çıkma talebi bu konuyla REPLY_TO adresine gelir
   RESEND_API_KEY_PROP: "RESEND_API_KEY",      // Değer Apps Script > Proje Ayarları > Komut Dosyası Özellikleri'nden okunur
 
   // Sayfa1 sütun numaraları (1 = A, 2 = B, ...)
@@ -693,20 +694,22 @@ function sendViaResend_(payload) {
     throw new Error("RESEND_API_KEY tanımlı değil (Apps Script > Proje Ayarları > Komut Dosyası Özellikleri).");
   }
   const fromEmail = payload.fromEmail || CONFIG.SENDER_EMAIL;
+  const body = {
+    from: CONFIG.SENDER_NAME + " <" + fromEmail + ">",
+    to: [payload.to],
+    reply_to: CONFIG.REPLY_TO,
+    subject: payload.subject,
+    html: payload.html,
+    text: payload.text,
+  };
+  if (payload.headers) body.headers = payload.headers;
   const res = UrlFetchApp.fetch("https://api.resend.com/emails", {
     method: "post",
     contentType: "application/json",
     headers: {
       Authorization: "Bearer " + apiKey,
     },
-    payload: JSON.stringify({
-      from: CONFIG.SENDER_NAME + " <" + fromEmail + ">",
-      to: [payload.to],
-      reply_to: CONFIG.REPLY_TO,
-      subject: payload.subject,
-      html: payload.html,
-      text: payload.text,
-    }),
+    payload: JSON.stringify(body),
     muteHttpExceptions: true,
   });
 
@@ -1267,7 +1270,9 @@ function deliverAnnouncement_(toEmail, memberName, data, subjectLine) {
     "",
     "---",
     "ESOGÜ E-Spor Kulübü | https://esoguespor.org",
-    "Tüm bağlantılar: https://esoguespor.org/linkler"
+    "Tüm bağlantılar: https://esoguespor.org/linkler",
+    "",
+    "Kulüp duyurularını artık almak istemiyorsan bu e-postayı \"" + CONFIG.UNSUBSCRIBE_SUBJECT + "\" yazarak yanıtlaman yeterli."
   );
 
   const html = buildAnnouncementHtml_(firstName, data);
@@ -1278,6 +1283,10 @@ function deliverAnnouncement_(toEmail, memberName, data, subjectLine) {
     subject: subjectLine,
     text: plainLines.join("\n"),
     html: html,
+    // E-posta uygulamalarının "Aboneliği iptal et" düğmesi için (yanıt iletisim@ adresine düşer)
+    headers: {
+      "List-Unsubscribe": "<mailto:" + CONFIG.REPLY_TO + "?subject=" + encodeURIComponent(CONFIG.UNSUBSCRIBE_SUBJECT) + ">",
+    },
   });
 }
 
@@ -1324,6 +1333,9 @@ function buildAnnouncementHtml_(firstName, data) {
           '<a href="https://esoguespor.org" style="color:#19256E;text-decoration:none;">esoguespor.org</a> · ' +
           '<a href="https://esoguespor.org/pass" style="color:#19256E;text-decoration:none;">Player Pass</a> · ' +
           '<a href="https://esoguespor.org/linkler" style="color:#19256E;text-decoration:none;">Tüm Bağlantılar</a>' +
+          '<br><br>Kulüp duyurularını artık almak istemiyorsan ' +
+          '<a href="mailto:' + CONFIG.REPLY_TO + '?subject=' + encodeURIComponent(CONFIG.UNSUBSCRIBE_SUBJECT) + '" style="color:#19256E;">listeden çık</a>' +
+          ' bağlantısına tıklaman ya da bu e-postayı yanıtlaman yeterli.' +
         '</div>' +
       '</div>' +
     '</div>'
