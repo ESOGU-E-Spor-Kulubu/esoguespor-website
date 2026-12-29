@@ -402,17 +402,19 @@
     });
   }
 
-  function showInlineLookupError(title, desc) {
+  // field: hatanın ait olduğu alan ("code" | "pin"); verilmezse iki alan birlikte işaretlenir
+  function showInlineLookupError(title, desc, field) {
     if (els.lookupError && els.lookupErrorTitle && els.lookupErrorDesc) {
       const wasVisible = !els.viewLookup.hidden && !els.lookupError.hidden;
       els.lookupErrorTitle.textContent = title;
       els.lookupErrorDesc.textContent = desc;
+      clearLookupError();
       els.lookupError.hidden = false;
-      if (els.lookupInput) {
+      if (els.lookupInput && field !== "pin") {
         els.lookupInput.setAttribute("aria-invalid", "true");
         els.lookupInput.setAttribute("aria-describedby", "lookupError");
       }
-      if (els.lookupPin && els.lookupPin.value.trim()) {
+      if (els.lookupPin && field !== "code" && (field === "pin" || els.lookupPin.value.trim())) {
         els.lookupPin.setAttribute("aria-invalid", "true");
         els.lookupPin.setAttribute("aria-describedby", "lookupError");
       }
@@ -449,7 +451,7 @@
           );
         }
       }
-      els.lookupInput.focus();
+      (field === "pin" && els.lookupPin ? els.lookupPin : els.lookupInput).focus();
       return;
     }
     showError(title, desc);
@@ -745,7 +747,17 @@
     const pinVal = els.lookupPin.value.trim();
 
     if (!codeVal) {
-      showInlineLookupError("Üye Kodu Gerekli", "Lütfen üye kodunu gir.");
+      showInlineLookupError("Üye Kodu Gerekli", "Lütfen üye kodunu gir.", "code");
+      return;
+    }
+
+    // Kart anahtarları 21+ karakterdir; daha kısa değer üye kodudur ve PIN ister
+    if (!pinVal && codeVal.length < 20) {
+      showInlineLookupError("PIN Gerekli", "Player Pass e-postandaki 6 haneli PIN'i gir.", "pin");
+      return;
+    }
+    if (pinVal && !/^\d{4,6}$/.test(pinVal)) {
+      showInlineLookupError("PIN Eksik veya Hatalı", "PIN 6 rakamdan oluşur. Kontrol edip tekrar dene.", "pin");
       return;
     }
 

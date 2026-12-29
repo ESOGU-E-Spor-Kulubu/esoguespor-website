@@ -34,9 +34,14 @@ const CACHE_HEADERS = {
   Expires: "0",
 };
 
-// Deneme sınırları: IP başına 10 dakikada 20 hata; üye kodu başına 24 saatte 10 hatalı PIN
+// Deneme sınırları (yalnızca hatalı denemeler sayılır):
+//   - IP başına 10 dakikada 20
+//   - Aynı IP'den aynı üye koduna 24 saatte 10
+//   - Tüm IP'lerden aynı üye koduna 24 saatte 100 (dağıtık denemeye karşı; yüksek tutulur ki
+//     üye kodunu bilen biri birkaç yanlış PIN ile üyenin girişini kilitleyemesin)
 const RATE_LIMIT_IP = { max: 20, windowS: 10 * 60 };
-const RATE_LIMIT_CODE = { max: 10, windowS: 24 * 60 * 60 };
+const RATE_LIMIT_CODE_IP = { max: 10, windowS: 24 * 60 * 60 };
+const RATE_LIMIT_CODE = { max: 100, windowS: 24 * 60 * 60 };
 const RATE_LIMIT_MAX_ENTRIES = 2000;
 const MAX_BODY_BYTES = 8192;
 const SHEET_CACHE_TTL_MS = 45_000;
@@ -200,47 +205,53 @@ function memoryGet(key, now) {
   return entry;
 }
 
-// limits: [{ key, max, windowS }] → bekleme süresi (sn), sınır aşılmadıysa 0
-async function getRetryAfter(limits) {
+// limits: [{ key, max, windowS }]
+// Denemeyi kontrolden ÖNCE sayar; böylece aynı anda gelen istekler sınırı aşamaz.
+// Dönüş: sınır aşıldıysa bekleme süresi (sn), aşılmadıysa 0. Başarılı veya sonuçsuz
+// denemeler releaseAttempt ile geri alınır, yani sayaçta yalnızca hatalı denemeler kalır.
+async function reserveAttempt(limits) {
+  const remote = await upstashPipeline(
+    limits.flatMap((l) => [
+      ["INCR", l.key],
+      ["EXPIRE", l.key, l.windowS, "NX"],
+      ["TTL", l.key],
+    ])
+  );
   const now = Date.now();
-  const remote = await upstashPipeline(limits.flatMap((l) => [["GET", l.key], ["TTL", l.key]]));
+  if (!remote) pruneMemoryLimits(now);
   let retryAfter = 0;
   limits.forEach((l, i) => {
-    let count = 0;
-    let ttl = 0;
+    let count;
+    let ttl;
     if (remote) {
-      count = Number(remote[2 * i]) || 0;
-      ttl = Number(remote[2 * i + 1]) || 0;
+      count = Number(remote[3 * i]) || 0;
+      ttl = Number(remote[3 * i + 2]) || 0;
     } else {
-      const entry = memoryGet(l.key, now);
-      if (entry) {
-        count = entry.count;
-        ttl = Math.ceil((entry.resetAt - now) / 1000);
+      let entry = memoryGet(l.key, now);
+      if (!entry) {
+        entry = { count: 0, resetAt: now + l.windowS * 1000 };
+        failedAttempts.set(l.key, entry);
       }
+      count = ++entry.count;
+      ttl = Math.ceil((entry.resetAt - now) / 1000);
     }
-    if (count >= l.max) retryAfter = Math.max(retryAfter, ttl > 0 ? ttl : l.windowS);
+    if (count > l.max) retryAfter = Math.max(retryAfter, ttl > 0 ? ttl : l.windowS);
   });
+  // Engellenen istek hiçbir sayacı artırmaz (tek IP, üye kodunun genel sınırını dolduramasın)
+  if (retryAfter > 0) await releaseAttempt(limits);
   return retryAfter;
 }
 
-async function recordFailure(limits) {
-  const remote = await upstashPipeline(
-    limits.flatMap((l) => [["INCR", l.key], ["EXPIRE", l.key, l.windowS, "NX"]])
-  );
-  if (remote) return;
+async function releaseAttempt(limits, clearKey) {
+  const commands = limits.map((l) => (l.key === clearKey ? ["DEL", l.key] : ["DECR", l.key]));
+  if (await upstashPipeline(commands)) return;
   const now = Date.now();
-  pruneMemoryLimits(now);
   for (const l of limits) {
     const entry = memoryGet(l.key, now);
-    if (entry) entry.count += 1;
-    else failedAttempts.set(l.key, { count: 1, resetAt: now + l.windowS * 1000 });
+    if (!entry) continue;
+    if (l.key === clearKey || entry.count <= 1) failedAttempts.delete(l.key);
+    else entry.count -= 1;
   }
-}
-
-async function clearFailures(key) {
-  if (!key) return;
-  failedAttempts.delete(key);
-  await upstashPipeline([["DEL", key]]);
 }
 
 async function readJsonBody(req) {
@@ -564,13 +575,19 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const ipLimit = { key: rateLimitKey("ip", getClientIp(req)), ...RATE_LIMIT_IP };
-  const codeLimit = isPinLogin
-    ? { key: rateLimitKey("code", normalizeKey(rawCode)), ...RATE_LIMIT_CODE }
-    : null;
-  const activeLimits = codeLimit ? [ipLimit, codeLimit] : [ipLimit];
+  const clientIp = getClientIp(req);
+  const activeLimits = [{ key: rateLimitKey("ip", clientIp), ...RATE_LIMIT_IP }];
+  let codeIpKey = "";
+  if (isPinLogin) {
+    const codeKey = normalizeKey(rawCode);
+    codeIpKey = rateLimitKey("codeip", codeKey + "|" + clientIp);
+    activeLimits.push(
+      { key: codeIpKey, ...RATE_LIMIT_CODE_IP },
+      { key: rateLimitKey("code", codeKey), ...RATE_LIMIT_CODE }
+    );
+  }
 
-  const retryAfter = await getRetryAfter(activeLimits);
+  const retryAfter = await reserveAttempt(activeLimits);
   if (retryAfter > 0) {
     res.setHeader("Retry-After", String(retryAfter));
     sendJson(res, 429, {
@@ -586,6 +603,7 @@ module.exports = async function handler(req, res) {
   try {
     rows = await getSheetRows(sheetUrl);
   } catch {
+    await releaseAttempt(activeLimits);
     sendJson(res, 502, {
       ok: false,
       error: "UPSTREAM_ERROR",
@@ -595,6 +613,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (rows.length < 2) {
+    await releaseAttempt(activeLimits);
     sendJson(res, 404, {
       ok: false,
       error: "NOT_FOUND",
@@ -620,6 +639,7 @@ module.exports = async function handler(req, res) {
   const colActive = findColumnIndex(headers, ["durum", "anlikdurum", "status", "aktif", "active"]);
 
   if (colCode === -1 || colName === -1) {
+    await releaseAttempt(activeLimits);
     sendJson(res, 500, {
       ok: false,
       error: "INVALID_SHEET_SCHEMA",
@@ -712,6 +732,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (pinMisconfigured && !match) {
+    await releaseAttempt(activeLimits);
     sendJson(res, 503, {
       ok: false,
       error: "NOT_CONFIGURED",
@@ -721,8 +742,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (!match) {
-    await recordFailure(activeLimits);
-
+    // Hatalı deneme: reserveAttempt'in saydığı deneme sayaçta kalır
     if (isPinLogin) {
       // PIN denemelerinde hafif yavaşlatma (kaba kuvvet koruması)
       await sleep(350);
@@ -744,7 +764,7 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  if (codeLimit) await clearFailures(codeLimit.key);
+  await releaseAttempt(activeLimits, codeIpKey);
 
   const statuText = colStatusRole !== -1 ? (match[colStatusRole] || "").trim() : "";
   const { tier, label } = resolveTier(statuText);

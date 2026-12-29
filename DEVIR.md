@@ -67,6 +67,11 @@ bu dosya da güncellenmeli (ya da tersi); ikisi farklılaşırsa bir sonraki ki�
 
 `API` sekmesine elle dokunmayın; her düzenlemede Sayfa1'den yeniden üretilir.
 
+Tablodaki script, `scripts/player-pass-apps-script.gs` dosyasının kopyasıdır ve **kendiliğinden güncellenmez**. Dosya değişince
+Uzantılar → Apps Script'te tüm kodu yenisiyle değiştirip kaydedin (Komut Dosyası Özellikleri ve tetikleyiciler korunur).
+
+`site/pass.html` sayfasına analitik ya da başka bir izleme kodu eklemeyin: kart linki (`/pass/<TOKEN>`) giriş anahtarını içerir.
+
 ---
 
 ## 3. Rutin İşler
@@ -166,6 +171,7 @@ Giden ve gelen sorumlu **birlikte** yapar.
 | Player Pass "Doğrulama servisi hatası" | Vercel'de `PASS_SHEET_CSV_URL` doğru mu? Tabloda `API` sekmesi hâlâ yayında mı? |
 | Kod + PIN ile giriş "yapılandırılıyor" hatası veriyor | Vercel'de `PASS_PIN_PEPPER` eksik; ekleyip Redeploy |
 | Kod + PIN hep "hatalı" | Vercel ile Apps Script'teki `PASS_PIN_PEPPER` farklı. Aynı yapın, ardından menüden **🔐 API Sayfasını Güncelle** |
+| Üye "Çok Fazla Deneme" görüyor | Aynı bağlantıdan aynı koda 24 saatte 10 hatalı PIN girilmiş. Üye e-postasındaki kart linkiyle (IP sınırı dolduysa 10 dakika sonra) ya da mobil veri gibi başka bir ağdan girebilir |
 | Player Pass e-postası gitmiyor | Satırda e-posta var mı (`Mail Durumu` = "E-POSTA YOK")? Resend panelinde hata var mı? `RESEND_API_KEY` geçerli mi? |
 | `@esoguespor.org` adresine gelen e-posta düşmüyor | ImprovMX panelindeki kayıtlar; Squarespace DNS'te MX kayıtları silinmiş mi? |
 | E-postalarımız spam'e düşüyor | Squarespace DNS'te SPF, Resend DKIM ve DMARC kayıtları yerinde mi? |

@@ -480,8 +480,12 @@ function isTeamRole_(role) {
  */
 function appendMemberIfNotExists_(passSheet, entry) {
   const lastRow = passSheet.getLastRow();
-  const targetEmail = (entry.email || "").toLowerCase();
-  const targetNameNorm = normalizeTr_(entry.name);
+  // Formdan gelen her değer tabloya yazılmadan önce formüle karşı temizlenir
+  const safeName = safeCellText_(entry.name);
+  const safeStudentNo = safeCellText_(entry.studentNo);
+  const targetEmail = safeCellText_(entry.email).toLowerCase();
+  if (!safeName) return "";
+  const targetNameNorm = normalizeTr_(safeName);
   const role = entry.role || CONFIG.DEFAULT_ROLE;
 
   if (lastRow >= 2) {
@@ -499,10 +503,10 @@ function appendMemberIfNotExists_(passSheet, entry) {
       if (entry.photoOk) passSheet.getRange(sheetRow, CONFIG.COLS.PHOTO_OK).setValue("EVET");
       // Öğrenci No boşsa yeni formdan gelenle tamamla
       const rowStudentNo = cleanText_(existing[i][CONFIG.COLS.STUDENT_NO - 1]);
-      if (!rowStudentNo && cleanText_(entry.studentNo || "")) {
+      if (!rowStudentNo && safeStudentNo) {
         const cell = passSheet.getRange(sheetRow, CONFIG.COLS.STUDENT_NO);
         cell.setNumberFormat("@");
-        cell.setValue(cleanText_(entry.studentNo));
+        cell.setValue(safeStudentNo);
       }
       // Üye Kartı sahibi ekibe başvurduysa: statüyü değiştirme, yönetime işaretle
       const rowRole = cleanText_(existing[i][CONFIG.COLS.ROLE - 1]);
@@ -530,8 +534,8 @@ function appendMemberIfNotExists_(passSheet, entry) {
   passSheet.getRange(newRow, CONFIG.COLS.PIN).setNumberFormat("@");
   passSheet.getRange(newRow, 1, 1, CONFIG.COLS.MAIL_STATE).setValues([[
     nextCode,
-    entry.name,
-    cleanText_(entry.studentNo || ""),
+    safeName,
+    safeStudentNo,
     role,
     CONFIG.DEFAULT_TERM,
     CONFIG.DEFAULT_STATUS,
@@ -587,6 +591,10 @@ function ensureRowFields_(sheet, row) {
   }
 
   if (changed) {
+    // Satır tablodan okunup geri yazıldığı için metinler burada da formüle karşı temizlenir
+    [CONFIG.COLS.NAME, CONFIG.COLS.STUDENT_NO, CONFIG.COLS.EMAIL].forEach(function (col) {
+      if (typeof vals[col - 1] === "string") vals[col - 1] = safeCellText_(vals[col - 1]);
+    });
     sheet.getRange(row, CONFIG.COLS.PIN).setNumberFormat("@");
     range.setValues([vals]);
   }
@@ -886,14 +894,14 @@ function syncApiSheet_(ss) {
     for (let i = 0; i < data.length; i++) {
       const r = data[i];
       const code = cleanText_(r[CONFIG.COLS.CODE - 1]);
-      const name = cleanText_(r[CONFIG.COLS.NAME - 1]);
+      const name = safeCellText_(r[CONFIG.COLS.NAME - 1]);
       if (!code || !name) continue;
       const token = cleanText_(r[CONFIG.COLS.TOKEN - 1]);
       const pin = cleanText_(r[CONFIG.COLS.PIN - 1]);
       out.push([
         code,
         name,
-        maskStudentNo_(r[CONFIG.COLS.STUDENT_NO - 1]),
+        maskStudentNo_(safeCellText_(r[CONFIG.COLS.STUDENT_NO - 1])),
         cleanText_(r[CONFIG.COLS.ROLE - 1]) || CONFIG.DEFAULT_ROLE,
         cleanText_(r[CONFIG.COLS.TERM - 1]) || CONFIG.DEFAULT_TERM,
         cleanText_(r[CONFIG.COLS.STATUS - 1]) || CONFIG.DEFAULT_STATUS,
@@ -1019,6 +1027,19 @@ function pickNamedValue_(namedValues, candidates) {
 
 function cleanText_(v) {
   return String(v == null ? "" : v).trim();
+}
+
+/**
+ * E-Tablolar "=", "+", "-" veya "@" ile başlayan metni formül sayabilir. Formu dolduran biri adına
+ * =IMPORTXML(...) yazıp Sayfa1'deki PIN ve linkleri dışarı sızdıramasın diye baştaki bu
+ * karakterler atılır. (Kesme işareti yeterli değildir: hücre okunup geri yazılınca kaybolur.)
+ */
+function safeCellText_(v) {
+  return cleanText_(v)
+    .replace(/[\u0000-\u001F\u007F]+/g, " ")
+    .replace(/^[\s'=+\-@\uFF1D\uFF0B\uFF0D\uFF20]+/, "")
+    .slice(0, 200)
+    .trim();
 }
 
 function normalizeTr_(v) {

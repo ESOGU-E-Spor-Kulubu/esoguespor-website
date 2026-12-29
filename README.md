@@ -164,7 +164,7 @@ git push origin main
 |---|---|---|
 | `PASS_SHEET_CSV_URL` | Evet | Google E-Tablo'daki **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi. Sayfa1 asla yayınlanmaz. |
 | `PASS_PIN_PEPPER` | Evet | PIN hash'i ve oturum anahtarları için uzun rastgele gizli değer. Apps Script'teki `PASS_PIN_PEPPER` ile birebir aynı olmalı. Değiştirilirse tüm PIN'ler ve kayıtlı cihaz oturumları geçersiz olur. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Önerilir | Hatalı deneme sınırlarını kalıcı tutar (kod başına 24 saatte 10 hatalı PIN, IP başına 10 dakikada 20 hata). Tanımlı değilse sunucu belleğine düşer. Vercel KV adları (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) da kabul edilir. Paket gerekmez, REST ile çağrılır. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Önerilir | Hatalı deneme sınırlarını kalıcı tutar (aynı IP'den aynı koda 24 saatte 10, tüm IP'lerden aynı koda 24 saatte 100 hatalı PIN; IP başına 10 dakikada 20 hata). Tanımlı değilse sunucu belleğine düşer. Vercel KV adları (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) da kabul edilir. Paket gerekmez, REST ile çağrılır. |
 | `PASS_ALLOW_PLAIN_PIN` | Hayır | Tüm kartlar yeni sisteme geçince `0` yapın; düz PIN sütunu artık kabul edilmez. |
 
 API, tabloda düz PIN, düz token veya tam öğrenci numarası beklemez: `TokenHash`, `PinHash` (`h1:` + HMAC-SHA256), `VerifyToken` ve maskeli öğrenci numarası okur. Eski formatlı tablolar (düz `Token` / `PIN` sütunları) geçiş süresince çalışmaya devam eder. İşletme QR'ı yalnızca `VerifyToken` taşır ve doğrulama yanıtında giriş anahtarı, üye kodu veya tam öğrenci numarası yer almaz.
