@@ -39,11 +39,11 @@
   <link rel="preload" href="fonts/clash-display-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="tokens.css?v=1f05653f">
-  <link rel="stylesheet" href="style.css?v=0c956221">
-  <link rel="stylesheet" href="theme-core.css?v=483714a0">
-  <link rel="stylesheet" href="assistant.css?v=37867b7c">
-  <script src="theme-boot.js?v=23a24413"></script>
+  <link rel="stylesheet" href="tokens.css?v=3861a741">
+  <link rel="stylesheet" href="style.css?v=6ac081ae">
+  <link rel="stylesheet" href="theme-core.css?v=495367f2">
+  <link rel="stylesheet" href="assistant.css?v=4155ad73">
+  <script src="theme-boot.js?v=de3f569e"></script>
 
   <script type="application/ld+json">
   {
@@ -159,6 +159,7 @@
   <!-- Final Haftası: Defter Kenar Çizgisi -->
   <div class="finals-margin-line" aria-hidden="true"></div>
 
+  <!-- @partial:sprite -->
   <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-mail" viewBox="0 0 24 24">
@@ -267,11 +268,31 @@
         <rect x="9" y="9" width="13" height="13" rx="2" />
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
       </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5" />
+        <path d="m12 19-7-7 7-7" />
+      </symbol>
+      <symbol id="i-card" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <line x1="3" x2="21" y1="10" y2="10" />
+        <line x1="7" x2="11" y1="15" y2="15" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" x2="22" y1="12" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </symbol>
     </defs>
   </svg>
+  <!-- @end:sprite -->
 
   <a class="skip" href="#icerik">Ana içeriğe geç</a>
 
+  <!-- @partial:header -->
   <header class="nav">
     <a href="#top" class="brand">
       <img src="img/marka/logo-96.webp" width="44" height="42" alt="">
@@ -312,6 +333,7 @@
     <div class="season-lights" id="season-lights" aria-hidden="true" hidden></div>
     <div class="tournament-ticker" id="tournament-ticker" aria-hidden="true" hidden></div>
   </header>
+  <!-- @end:header -->
 
   <main id="icerik" tabindex="-1">
     <!-- BÖLÜM 1: AÇILIŞ SAHNESİ (Hero + İlk Ekranda Görünür Anlaşmalı İşletmeler Şeridi) -->
@@ -338,7 +360,6 @@
         </p>
         <a class="hero-next-event spotlight-card" id="hero-next-event" href="#etkinlikler" hidden></a>
         <a class="hero-next-event hero-spotlight spotlight-card" id="hero-spotlight" href="#duyurular" hidden></a>
-        <div class="countdown-card" id="winter-countdown" hidden></div>
         <div class="season-widget" id="season-widget" hidden></div>
       </div>
       <div class="hero-visual">
@@ -688,7 +709,7 @@
             <p class="join-note">Ekip üyeleri <strong>Player Pass Ekip Kartı</strong> alır. Başvuru Google Forms
               üzerinden yapılır ve yaklaşık 3 dakika sürer.</p>
             <div class="actions">
-              <a class="btn-3d primary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
+              <a class="btn-3d secondary" href="/kayit" target="_blank" rel="noopener" data-team-apply>
                 <span class="btn-top">Ekibe Başvur</span>
               </a>
             </div>
@@ -712,15 +733,6 @@
               <span class="btn-top">İş Birliği Bilgileri</span>
             </a>
           </div>
-        </div>
-
-        <div class="discover-strip spotlight-card">
-          <div class="ds-copy">
-            <strong>Kulübü Daha Yakından Tanı</strong>
-          </div>
-          <a class="btn-3d secondary" href="/hakkimizda">
-            <span class="btn-top">Hakkımızda &amp; SSS <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></span>
-          </a>
         </div>
       </div>
     </section>
@@ -783,8 +795,8 @@
     <section class="pre-footer-contact reveal" aria-label="Hızlı iletişim">
       <div class="pfc-inner">
         <div class="pfc-copy">
-          <strong>Aklında soru mu var veya topluluğa katılmak mı istiyorsun?</strong>
-          <span>Bize tüm kanallardan doğrudan ulaşabilirsin.</span>
+          <strong>Aklında bir soru mu var?</strong>
+          <span>Bize tüm kanallardan doğrudan ulaşabilirsin. <a href="/hakkimizda#sss">Sık sorulan sorular</a></span>
         </div>
         <div class="pfc-actions">
           <a class="pfc-icon-link" href="/whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp Topluluğu" title="WhatsApp Topluluğu">
@@ -796,10 +808,7 @@
           <a class="pfc-icon-link" href="/sesli-kanal" target="_blank" rel="noopener" aria-label="Sesli İletişim Kanalı" title="Sesli İletişim Kanalı">
             <svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg>
           </a>
-          <button type="button" class="btn-3d secondary" data-assistant-open>
-            <span class="btn-top">Kulüp Asistanı</span>
-          </button>
-          <button type="button" class="btn-3d primary pfc-drawer-cta" data-drawer-open="contact">
+          <button type="button" class="btn-3d secondary pfc-drawer-cta" data-drawer-open="contact">
             <span class="btn-top">Tüm İletişim Kanalları</span>
           </button>
         </div>
@@ -808,6 +817,7 @@
   </main>
 
   <!-- SAĞDAN AÇILAN İLETİŞİM ÇEKMECESİ / MOBİLDE BOTTOM SHEET -->
+  <!-- @partial:drawer -->
   <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
     <div class="drawer-backdrop" data-drawer-close></div>
     <div class="drawer-panel">
@@ -896,7 +906,9 @@
       </div>
     </div>
   </aside>
+  <!-- @end:drawer -->
 
+  <!-- @partial:footer -->
   <footer>
     <svg class="footer-snow" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -941,6 +953,7 @@
       ESOGÜ E-Spor Kulübü, Riot Games tarafından desteklenmemektedir ve Riot Games'in veya resmi olarak Riot Games mülklerinin üretiminde ya da yönetiminde yer alan herhangi birinin görüşlerini yansıtmamaktadır. League of Legends, VALORANT ve Teamfight Tactics, Riot Games, Inc.'in ticari markaları veya tescilli ticari markalarıdır.
     </p>
   </footer>
+  <!-- @end:footer -->
 
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Yukarı çık">
     <svg class="btt-ring" viewBox="0 0 48 48" aria-hidden="true">
@@ -956,7 +969,7 @@
 
   <script src="data.js?v=281a9122" defer></script>
   <script src="script.js?v=f389dc95" defer></script>
-  <script src="themes.js?v=adf53d4f" defer></script>
+  <script src="themes.js?v=bd6c9b8e" defer></script>
   <script src="assistant.js?v=0335ad4a" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>

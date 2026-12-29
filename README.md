@@ -48,19 +48,21 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 ```
 .
 ├── vercel.json         # Vercel dağıtım, güvenlik başlıkları ve yönlendirme ayarları
-├── .gitignore          # Beyaz liste: yalnızca site/, api/, scripts/ ve ana belgeler repoya girer
+├── .gitignore          # Beyaz liste: yalnızca site/, api/, scripts/, partials/ ve ana belgeler repoya girer
 ├── README.md           # Proje dokümantasyonu
 ├── DEVIR.md            # Servisler, gizli değerlerin yeri, dönem takvimi ve yönetim devri
 ├── LICENSE             # Telif ve lisans bilgileri
 ├── .githooks/
-│   └── pre-commit      # Commit öncesi ?v= sürümlerini günceller (bump-versions.js)
+│   └── pre-commit      # Commit öncesi ortak blokları yazar (sync-partials.js) ve ?v= sürümlerini günceller (bump-versions.js)
 ├── api/
 │   ├── pass.js         # Player Pass doğrulama API'si (hash'li PIN, QR doğrulama, deneme sınırı)
 │   ├── whatsapp.js     # /whatsapp → WHATSAPP_URL yönlendirmesi
 │   └── sesli-kanal.js  # /sesli-kanal → VOICE_CHANNEL_URL yönlendirmesi
+├── partials/           # Ortak bloklar: ikon seti, üst menü, iletişim çekmecesi, alt bilgi (yayınlanmaz)
 ├── scripts/
 │   ├── player-pass-apps-script.gs  # Google E-Tablo'daki Apps Script'in kaynağı (gizli değer içermez)
 │   ├── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
+│   ├── sync-partials.js            # partials/ bloklarını index, hakkimizda ve sponsorlar sayfalarına yazar
 │   └── bump-versions.js            # CSS/JS ?v= değerlerini dosya içeriğinden üretir
 └── site/               # Canlıya çıkan üretim dizini
     ├── index.html      # Ana sayfa (Semantik HTML5 & SEO)
@@ -162,7 +164,8 @@ git push origin main
 
 | Değişken | Gerekli mi | Açıklama |
 |---|---|---|
-| `PASS_SHEET_CSV_URL` | Evet | Google E-Tablo'daki **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi. Sayfa1 asla yayınlanmaz. |
+| `PASS_SHEET_CSV_URL` | Evet | Apps Script web uygulamasının `/exec` adresi (önerilen) ya da eski kurulumda **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi. Sayfa1 asla yayınlanmaz. |
+| `PASS_SHEET_KEY` | Önerilir | Tanımlıysa API sekmesi Apps Script web uygulamasından bu anahtarla (istek gövdesinde) okunur ve tablo herkese açık yayınlanmaz. Kurulum: `DEVIR.md` §2. |
 | `PASS_PIN_PEPPER` | Evet | PIN hash'i ve oturum anahtarları için uzun rastgele gizli değer. Apps Script'teki `PASS_PIN_PEPPER` ile birebir aynı olmalı. Değiştirilirse tüm PIN'ler ve kayıtlı cihaz oturumları geçersiz olur. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Önerilir | Hatalı deneme sınırlarını kalıcı tutar (aynı IP'den aynı koda 24 saatte 10, tüm IP'lerden aynı koda 24 saatte 100 hatalı PIN; IP başına 10 dakikada 20 hata). Tanımlı değilse sunucu belleğine düşer. Vercel KV adları (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) da kabul edilir. Paket gerekmez, REST ile çağrılır. |
 | `PASS_ALLOW_PLAIN_PIN` | Hayır | Tüm kartlar yeni sisteme geçince `0` yapın; düz PIN sütunu artık kabul edilmez. |

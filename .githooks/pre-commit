@@ -1,5 +1,6 @@
 #!/bin/sh
-# ESOGÜ E-Spor — commit öncesi CSS/JS sürüm numaralarını (?v=) dosya içeriğine göre günceller.
+# ESOGÜ E-Spor — commit öncesi ortak blokları (partials/) sayfalara yazar, ardından
+# CSS/JS sürüm numaralarını (?v=) dosya içeriğine göre günceller.
 # Kurulum (her bilgisayarda bir kez): git config core.hooksPath .githooks
 
 if ! command -v node >/dev/null 2>&1; then
@@ -8,4 +9,5 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
+node scripts/sync-partials.js --stage || exit 1
 node scripts/bump-versions.js --stage || exit 1

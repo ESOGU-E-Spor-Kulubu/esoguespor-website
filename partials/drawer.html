@@ -1,0 +1,89 @@
+<!-- Bu dosya drawer bloğunun tek kaynağıdır. Düzenledikten sonra: node scripts/sync-partials.js -->
+  <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
+    <div class="drawer-backdrop" data-drawer-close></div>
+    <div class="drawer-panel">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker">Doğrudan Ulaş</span>
+          <h2 id="drawer-title">İletişim Kanallarımız</h2>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="İletişim çekmecesini kapat" data-drawer-close>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+        </button>
+      </div>
+      <p class="drawer-lead">Duyuruları anlık takip etmek, topluluğumuza katılmak veya iş birliği görüşmeleri için bize aşağıdaki kanallardan ulaşabilirsin.</p>
+      <div class="contact-grid drawer-contact-grid">
+        <a class="contact-card spotlight-card ch-whatsapp" href="/whatsapp" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>WhatsApp Topluluğu</h3>
+          <span class="contact-handle">Anlık duyuru &amp; etkinlikler</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-instagram" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>Instagram</h3>
+          <span class="contact-handle">@esogu_espor</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-x" href="https://x.com/esoguespor" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>X</h3>
+          <span class="contact-handle">@esoguespor</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-voice" href="/sesli-kanal" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-voice" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>Sesli İletişim Kanalımız</h3>
+          <span class="contact-handle">Online Toplanma Yerimiz</span>
+        </a>
+
+        <a class="contact-card spotlight-card ch-linkedin" href="https://www.linkedin.com/company/esoguespor/" target="_blank" rel="noopener">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-linkedin" /></svg></span>
+            <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          </div>
+          <h3>LinkedIn</h3>
+          <span class="contact-handle">ESOGÜ E-Spor Kulübü</span>
+        </a>
+
+        <div class="contact-card contact-card--mail spotlight-card ch-mail">
+          <div class="contact-card-top">
+            <span class="contact-tile"><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg></span>
+            <div class="contact-mail-tools">
+              <button type="button" class="copy-email-btn copy-email-btn--compact" data-copy-email="iletisim@esoguespor.org" aria-label="iletisim@esoguespor.org adresini kopyala">
+                <span class="copy-icon-stack" aria-hidden="true">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+                </span>
+                <span>Kopyala</span>
+              </button>
+              <svg class="icon contact-ext" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+            </div>
+          </div>
+          <a class="contact-mail-main" href="mailto:iletisim@esoguespor.org">
+            <h3>E-posta</h3>
+            <span class="contact-handle">iletisim@esoguespor.org</span>
+          </a>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <a class="drawer-all-links" href="/linkler">
+          <span>Tüm bağlantılar sayfasını aç</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+        </a>
+      </div>
+    </div>
+  </aside>

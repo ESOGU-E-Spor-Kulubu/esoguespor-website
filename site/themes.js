@@ -249,7 +249,7 @@
     const seasonalLink = document.createElement('link');
     seasonalLink.id = 'seasonal-theme-css';
     seasonalLink.rel = 'stylesheet';
-    seasonalLink.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=a2bc99ba';
+    seasonalLink.href = (window.location.protocol === 'file:' ? '' : '/') + 'themes.css?v=99ca6018';
     document.head.appendChild(seasonalLink);
   }
 
@@ -284,43 +284,6 @@
     else if (activeTheme === 'campus') badgeEl.title = 'Kampüs sürprizi için tıkla 🎓';
     else if (isNational) badgeEl.title = 'Bayram kutlaması için tıkla 🇹🇷';
     badgeEl.hidden = false;
-  }
-
-  // B) Okunaklı 4 Kutulu Canlı Yılbaşı Geri Sayım Kartı (Sadece Ana Sayfa & Kış)
-  const countdownEl = document.getElementById('winter-countdown');
-  if (activeTheme === 'winter' && countdownEl) {
-    countdownEl.title = 'Sürpriz için tıkla ❄';
-    const targetDate = new Date(targetYear, 0, 1, 0, 0, 0);
-    const pad2 = n => String(n).padStart(2, '0');
-    const renderCountdown = () => {
-      const diff = targetDate.getTime() - Date.now();
-      if (diff <= 0) {
-        countdownEl.innerHTML = `<span class="countdown-done">❄ Mutlu Yıllar ${targetYear}! — ESOGÜ E-Spor</span>`;
-        return false;
-      }
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const secs = Math.floor((diff % 60000) / 1000);
-      countdownEl.innerHTML = `
-        <span class="countdown-title">❄ ${targetYear}'ye Kalan Süre</span>
-        <div class="countdown-units">
-          <div class="cd-box"><span class="cd-val">${days}</span><span class="cd-lbl">Gün</span></div>
-          <span class="cd-sep">:</span>
-          <div class="cd-box"><span class="cd-val">${pad2(hours)}</span><span class="cd-lbl">Saat</span></div>
-          <span class="cd-sep">:</span>
-          <div class="cd-box"><span class="cd-val">${pad2(mins)}</span><span class="cd-lbl">Dakika</span></div>
-          <span class="cd-sep">:</span>
-          <div class="cd-box"><span class="cd-val">${pad2(secs)}</span><span class="cd-lbl">Saniye</span></div>
-        </div>`;
-      return true;
-    };
-    countdownEl.hidden = false;
-    if (renderCountdown()) {
-      const cdTimer = setInterval(() => {
-        if (!renderCountdown()) clearInterval(cdTimer);
-      }, 1000);
-    }
   }
 
   // C) Üst Menü Altı Kavisli Süsleme Şeridi (Ana Sayfa & Player Pass)
@@ -1084,7 +1047,6 @@
 
     if (heroWrap) heroWrap.addEventListener('click', triggerSurprise);
     if (badgeEl && !badgeEl.hidden) bindSurpriseAction(badgeEl, badgeEl.title || 'Tema sürprizini başlat');
-    if (countdownEl && activeTheme === 'winter') bindSurpriseAction(countdownEl, countdownEl.title || 'Yılbaşı sürprizini başlat');
 
   }
 

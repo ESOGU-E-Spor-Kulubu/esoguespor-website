@@ -1,0 +1,41 @@
+<!-- Bu dosya header bloğunun tek kaynağıdır. Düzenledikten sonra: node scripts/sync-partials.js -->
+  <header class="nav">
+    <a href="{{TOP}}" class="brand">
+      <img src="img/marka/logo-96.webp" width="44" height="42" alt="">
+      <span>ESOGÜ E-Spor</span>
+    </a>
+    <nav id="menu" aria-label="Ana gezinme">
+      <a href="{{TOP}}">Ana Sayfa</a>
+      <a {{NAV_HAKKIMIZDA}}>Hakkımızda</a>
+      <a {{NAV_ISLETMELER}}>İşletmeler</a>
+      <a href="{{HOME}}#etkinlikler" id="nav-events">Takvim</a>
+      <a href="#iletisim" class="nav-contact-trigger" data-drawer-open="contact">
+        <svg class="icon nav-contact-icon" aria-hidden="true"><use href="#i-voice" /></svg>
+        <span>İletişim</span>
+      </a>
+      <a href="/pass" class="nav-pass">Player Pass</a>
+      <a href="{{HOME}}#katil" class="nav-cta">Katıl</a>
+      <button type="button" class="nav-mobile-theme" data-mode-toggle aria-label="Açık / koyu tema değiştir">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>Açık / Koyu Tema</span>
+      </button>
+    </nav>
+    <div class="nav-right-controls">
+      <a class="mobile-contact-btn mobile-join-btn" href="{{HOME}}#katil">Katıl</a>
+      <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Açık / koyu tema değiştir" title="Açık / Koyu Tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="menu-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line class="menu-line menu-line--top" x1="4" y1="6" x2="20" y2="6" />
+          <line class="menu-line menu-line--mid" x1="4" y1="12" x2="20" y2="12" />
+          <line class="menu-line menu-line--bot" x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="scroll-progress-bar" aria-hidden="true"></div>
+    <div class="season-lights" id="season-lights" aria-hidden="true" hidden></div>
+    <div class="tournament-ticker" id="tournament-ticker" aria-hidden="true" hidden></div>
+  </header>

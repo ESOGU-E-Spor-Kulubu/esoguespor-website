@@ -93,7 +93,7 @@ body.pass-page .toast {
   border: 1px solid rgba(104, 182, 186, 0.45);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   transform: translate(-50%, 10px) scale(0.97);
   opacity: 0;
@@ -538,17 +538,6 @@ html.light-mode body.pass-page .toast {
   border-color: var(--card-border);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
 }
-html.light-mode .countdown-card {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(2, 132, 199, 0.28);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-}
-html.light-mode .countdown-title { color: #0c4a6e; }
-html.light-mode .cd-box {
-  background: #eff6ff;
-  border-color: rgba(2, 132, 199, 0.22);
-}
-html.light-mode .cd-val { color: #0f172a; }
 html.light-mode .season-lights-wire path { stroke: rgba(15, 23, 42, 0.24) !important; }
 html.light-mode .season-bulb::before { background: rgba(15, 23, 42, 0.35); }
 html.light-mode .footer-snow {
@@ -679,7 +668,7 @@ html.light-mode .hub-tags li {
   padding: 8px 6px;
   margin-block: -6px;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   text-decoration: none;
   letter-spacing: 0.02em;
@@ -702,7 +691,7 @@ html.light-mode .hub-tags li {
   margin: 22px auto 0;
   padding-top: 16px;
   border-top: 1px solid var(--line-hairline, rgba(255, 255, 255, 0.08));
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   line-height: 1.55;
   color: var(--muted);
   opacity: 0.78;
@@ -738,7 +727,7 @@ footer.pass-footer,
   background: transparent;
   border-top: none;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   color: var(--muted);
 }
 .pass-footer a {
@@ -769,7 +758,7 @@ footer.pass-footer,
   padding: 8px 6px;
   margin: 0 -6px 18px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -791,7 +780,7 @@ footer.pass-footer,
 .kvkk-kicker {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -807,7 +796,7 @@ footer.pass-footer,
 }
 .kvkk-updated {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-bottom: 28px;
   padding-bottom: 18px;
@@ -815,13 +804,13 @@ footer.pass-footer,
 }
 .kvkk-card h2 {
   font-family: var(--font-head);
-  font-size: 1.18rem;
+  font-size: var(--fs-md);
   color: var(--text);
   margin: 28px 0 10px;
 }
 .kvkk-card p,
 .kvkk-card li {
-  font-size: 0.96rem;
+  font-size: var(--fs-base);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -847,7 +836,7 @@ footer.pass-footer,
   border-radius: 10px;
   border-left: 3px solid var(--teal);
   background: rgba(104, 182, 186, 0.08);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   line-height: 1.6;
 }

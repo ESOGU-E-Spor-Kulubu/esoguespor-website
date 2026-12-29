@@ -12,5 +12,7 @@
 !site/**
 !scripts/
 !scripts/**
+!partials/
+!partials/**
 !.githooks/
 !.githooks/**

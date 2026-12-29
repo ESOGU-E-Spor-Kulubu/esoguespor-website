@@ -36,7 +36,8 @@ Gizli değerler **asla koda veya bu belgeye** yazılmaz. Yalnızca aşağıdaki 
 
 | Değişken | Ne işe yarar |
 | --- | --- |
-| `PASS_SHEET_CSV_URL` | Player Pass tablosunun **yalnızca "API" sekmesinin** "Web'de yayınla" CSV adresi |
+| `PASS_SHEET_CSV_URL` | Apps Script web uygulamasının `/exec` adresi (önerilen) ya da eski kurulumda "API" sekmesinin "Web'de yayınla" CSV adresi |
+| `PASS_SHEET_KEY` | Apps Script'teki `PASS_SHEET_KEY` ile aynı değer. Tanımlıysa tablo anahtarla okunur, "Web'de yayınla" gerekmez |
 | `PASS_PIN_PEPPER` | PIN hash'i ve kayıtlı cihaz oturumları için gizli değer. Apps Script'tekiyle **birebir aynı** olmalı |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (ya da `KV_REST_API_URL`, `KV_REST_API_TOKEN`) | Kalıcı deneme sınırı |
 | `PASS_ALLOW_PLAIN_PIN` | `0` ise tablodaki düz PIN'ler kabul edilmez (geçiş bittikten sonra) |
@@ -51,6 +52,19 @@ Ortam değişkeni değiştirildikten sonra **Deployments → ⋯ → Redeploy** 
 | --- | --- |
 | `RESEND_API_KEY` | Resend üzerinden e-posta gönderimi |
 | `PASS_PIN_PEPPER` | Vercel'deki ile aynı değer |
+| `PASS_SHEET_KEY` | Menüdeki "🔑 Gizli API Anahtarı Oluştur" ile üretilir; Vercel'deki ile aynı değer |
+
+#### API sekmesini herkese açık yayından çıkarma (bir kerelik)
+
+1. E-tabloda **Player Pass Yönetimi → 🔑 Gizli API Anahtarı Oluştur**. Çıkan değeri kopyalayın.
+2. Apps Script'te **Dağıt → Yeni dağıtım → Web uygulaması**: "Şu kullanıcı olarak çalıştır: **Ben**", "Erişimi olanlar: **Herkes**".
+   Çıkan `/exec` ile biten adresi kopyalayın. (Herkes yazsa da anahtar olmadan yalnızca `DENIED` döner.)
+3. Vercel'de `PASS_SHEET_CSV_URL` = `/exec` adresi, `PASS_SHEET_KEY` = 1. adımdaki değer; ardından **Redeploy**.
+4. Sitede bir kartla Üye Kodu + PIN girişini deneyin. Çalışıyorsa E-tabloda **Dosya → Paylaş → Web'de yayınla →
+   Yayınlamayı durdur**.
+
+Apps Script kodunu sonradan değiştirirseniz web uygulaması eski sürümde kalır: **Dağıt → Dağıtımları yönet → Düzenle →
+Sürüm: Yeni sürüm**. Adres değişmez.
 
 Apps Script'in kaynak kodu repoda `scripts/player-pass-apps-script.gs` olarak durur. E-tablodaki kod değiştirilirse
 bu dosya da güncellenmeli (ya da tersi); ikisi farklılaşırsa bir sonraki kişi yanlış kodu yapıştırabilir.
@@ -106,7 +120,8 @@ Talebe yanıt süresi en fazla 30 gündür (`/kvkk`, 6. bölüm).
 ### Toplu duyuru
 
 **⚡ ESOGÜ Pass → Duyuru Sekmesini Hazırla**, ardından önce **Test Alıcısına Gönder**, sonra **Duyuruyu Gönder**.
-Duyuru yalnızca AKTİF ekip üyelerine ve `Duyuru İzni` sütunu **EVET** olan AKTİF üyelere gider.
+Duyuru yalnızca `Duyuru İzni` sütunu **EVET** olan AKTİF kartlara gider; ekip üyeleri de izin vermediyse almaz.
+Ekip içi görev yazışmaları için bu menüyü değil, ekip kanallarını kullanın.
 Bu sütunu elle doldurmayın; izin yalnızca formdan gelmelidir.
 
 Her duyurunun altında "listeden çık" bağlantısı vardır. `iletisim@` adresine **"Listeden çık"** konulu bir
@@ -119,6 +134,16 @@ Fotoğraftaki kişilerin `Fotoğraf İzni` sütununun **EVET** olduğunu kontrol
 ### Site içeriği (duyuru, etkinlik, SSS, yönetim kurulu)
 
 Tamamı `site/data.js` dosyasından yönetilir. Ayrıntı: [README.md](README.md) içindeki "İçerik Nasıl Güncellenir?" bölümü.
+
+### Menü, iletişim çekmecesi, alt bilgi ve ikonlar
+
+Ana sayfa, Hakkımızda ve Sponsorlar sayfalarında ortaktır ve tek kaynaktan gelir: `partials/` klasörü.
+Sayfalarda `<!-- @partial:header -->` ile `<!-- @end:header -->` gibi işaretlerin arası **elle düzenlenmez**; her commit'te
+`scripts/sync-partials.js` bu araları `partials/` içeriğiyle yeniden yazar. Menüye bağlantı eklemek ya da alt bilgiyi
+değiştirmek için `partials/header.html` veya `partials/footer.html` dosyasını düzenleyin.
+
+- **Elle çalıştırmak için:** `node scripts/sync-partials.js` · kontrol için `node scripts/sync-partials.js --check`
+- Sayfaya göre değişen bağlantılar (ör. hangi menü öğesinin aktif olduğu) betiğin başındaki `PAGES` tablosundadır.
 CSS ve JS dosyaları tarayıcıda **1 yıl** önbelleklenir; güncellemenin ziyaretçiye ulaşması bağlantılardaki `?v=` değerine bağlıdır.
 Bu değeri elle yazmayın: commit sırasında `.githooks/pre-commit` hook'u `scripts/bump-versions.js` betiğini çalıştırır ve
 her `?v=` değerini dosya içeriğinin kısa özetiyle (hash) günceller.
@@ -171,7 +196,7 @@ Giden ve gelen sorumlu **birlikte** yapar.
 | Belirti | Önce buna bakın |
 | --- | --- |
 | Site açılmıyor ya da son değişiklik bir şeyi bozdu | Vercel → Deployments → çalışan son sürümün **⋯ → Promote to Production** (anında geri alır) |
-| Player Pass "Doğrulama servisi hatası" | Vercel'de `PASS_SHEET_CSV_URL` doğru mu? Tabloda `API` sekmesi hâlâ yayında mı? |
+| Player Pass "Doğrulama servisi hatası" | Vercel'de `PASS_SHEET_CSV_URL` doğru mu? Anahtarlı kurulumda `PASS_SHEET_KEY` Apps Script'tekiyle aynı mı, web uygulaması dağıtımı duruyor mu? Eski kurulumda `API` sekmesi hâlâ yayında mı? |
 | Kod + PIN ile giriş "yapılandırılıyor" hatası veriyor | Vercel'de `PASS_PIN_PEPPER` eksik; ekleyip Redeploy |
 | Kod + PIN hep "hatalı" | Vercel ile Apps Script'teki `PASS_PIN_PEPPER` farklı. Aynı yapın, ardından menüden **🔐 API Sayfasını Güncelle** |
 | Üye "Çok Fazla Deneme" görüyor | Aynı bağlantıdan aynı koda 24 saatte 10 hatalı PIN girilmiş. Üye e-postasındaki kart linkiyle (IP sınırı dolduysa 10 dakika sonra) ya da mobil veri gibi başka bir ağdan girebilir |

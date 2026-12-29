@@ -93,6 +93,7 @@ const CONFIG = {
   ANNOUNCEMENT_SHEET_NAME: "Duyuru",
   API_SHEET_NAME: "API",         // Web'de yayınlanan tek sekme (API bunu okur)
   PEPPER_PROP: "PASS_PIN_PEPPER", // PIN hash'i için gizli değer (Komut Dosyası Özellikleri)
+  SHEET_KEY_PROP: "PASS_SHEET_KEY", // API sekmesini web uygulamasından okumak için gizli anahtar
   PIN_LENGTH: 6,
   BASE_PASS_URL: "https://esoguespor.org/pass/",
   CODE_PREFIX: "ESOGU-",
@@ -141,10 +142,11 @@ function onOpen() {
     .addSeparator()
     .addItem("🔐 API Sayfasını Güncelle", "syncApiSheet")
     .addItem("🔐 Güvenlik Yükseltmesi: Tüm PIN ve Linkleri Yenile", "rotateAllCredentials")
+    .addItem("🔑 Gizli API Anahtarı Oluştur (Web Uygulaması)", "setupSheetApiKey")
     .addSeparator()
     .addItem("📢 Duyuru Sekmesini Hazırla / Aç", "setupAnnouncementSheet")
     .addItem("🧪 Duyuruyu Test Alıcısına Gönder", "sendAnnouncementTest")
-    .addItem("🚀 Duyuruyu Gönder (Ekip + Duyuru İzni Verenler)", "sendAnnouncementToActiveMembers")
+    .addItem("🚀 Duyuruyu Gönder (Duyuru İzni Verenler)", "sendAnnouncementToActiveMembers")
     .addToUi();
 }
 
@@ -931,6 +933,69 @@ function syncApiSheet_(ss) {
 }
 
 /**
+ * WEB UYGULAMASI: API sekmesini yalnızca gizli anahtarı bilen sunucuya (Vercel /api/pass) CSV olarak verir.
+ * Böylece "Web'de yayınla" ile herkese açık CSV adresi gerekmez.
+ * Dağıtım: Dağıt > Yeni dağıtım > Web uygulaması; "Şu kullanıcı olarak çalıştır: Ben", "Erişim: Herkes".
+ * Anahtar istek gövdesinde gelir (adreste değil); yanlışsa yalnızca "DENIED" döner.
+ */
+function doPost(e) {
+  const expected = cleanText_(PropertiesService.getScriptProperties().getProperty(CONFIG.SHEET_KEY_PROP));
+  const given = cleanText_(e && e.parameter ? e.parameter.key : "");
+  if (expected.length < 32 || !constantTimeEqual_(given, expected)) {
+    return ContentService.createTextOutput("DENIED").setMimeType(ContentService.MimeType.TEXT);
+  }
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.API_SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 1) {
+    return ContentService.createTextOutput("").setMimeType(ContentService.MimeType.CSV);
+  }
+  const values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getDisplayValues();
+  const csv = values.map(function (row) {
+    return row.map(function (cell) {
+      const v = String(cell);
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }).join(",");
+  }).join("\r\n");
+  return ContentService.createTextOutput(csv).setMimeType(ContentService.MimeType.CSV);
+}
+
+function doGet() {
+  return ContentService.createTextOutput("DENIED").setMimeType(ContentService.MimeType.TEXT);
+}
+
+function constantTimeEqual_(a, b) {
+  a = String(a); b = String(b);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+/**
+ * MENÜ: Web uygulaması için yeni gizli anahtar üretir ve bir kez gösterir.
+ * Değeri Vercel'de PASS_SHEET_KEY olarak kaydedin. Yeniden üretirseniz eskisi hemen geçersiz olur.
+ */
+function setupSheetApiKey() {
+  const ui = SpreadsheetApp.getUi();
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(CONFIG.SHEET_KEY_PROP)) {
+    const again = ui.alert(
+      "Anahtar Zaten Var",
+      "Yeni anahtar üretirseniz eskisi hemen geçersiz olur ve Vercel'deki PASS_SHEET_KEY değerini de güncellemeniz gerekir. Devam edilsin mi?",
+      ui.ButtonSet.YES_NO
+    );
+    if (again !== ui.Button.YES) return;
+  }
+  const key = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
+  props.setProperty(CONFIG.SHEET_KEY_PROP, key);
+  ui.alert(
+    "Gizli API Anahtarı",
+    "Bu değeri Vercel'de PASS_SHEET_KEY ortam değişkenine yapıştırın (kimseyle paylaşmayın):\n\n" + key,
+    ui.ButtonSet.OK
+  );
+}
+
+/**
  * MENÜ: API sekmesini elle günceller.
  */
 function syncApiSheet() {
@@ -1149,7 +1214,7 @@ function sendAnnouncementToActiveMembers() {
 
   const recipients = collectActiveRecipients_(passSheet);
   if (recipients.length === 0) {
-    ui.alert("Alıcı Bulunamadı", "Duyuru alabilecek (AKTİF ekip üyesi ya da duyuru izni EVET olan AKTİF üye) ve geçerli e-postası olan kimse bulunamadı.", ui.ButtonSet.OK);
+    ui.alert("Alıcı Bulunamadı", "Duyuru İzni EVET olan, kartı AKTİF ve geçerli e-postası olan kimse bulunamadı.", ui.ButtonSet.OK);
     return;
   }
 
@@ -1157,7 +1222,7 @@ function sendAnnouncementToActiveMembers() {
     "Toplu Duyuru Onayı",
     "Konu: " + data.subject +
       "\nGönderici: " + CONFIG.ANNOUNCEMENT_EMAIL +
-      "\nAlıcı Sayısı: " + recipients.length + " (AKTİF ekip üyeleri + duyuru izni veren AKTİF üyeler)" +
+      "\nAlıcı Sayısı: " + recipients.length + " (Duyuru İzni EVET olan AKTİF kartlar)" +
       "\n\nGönderimi başlatmak istiyor musunuz? (Önce 'Test Alıcısına Gönder' ile kontrol etmeniz önerilir.)",
     ui.ButtonSet.YES_NO
   );
@@ -1226,9 +1291,9 @@ function readAnnouncementForm_() {
 }
 
 /**
- * Toplu duyuru alıcıları: AKTİF kartlardan yalnızca
- *   - ekip üyeleri (ekip içi iletişim, KVKK m. 5/2-c) ve
- *   - "Duyuru İzni" sütunu EVET olanlar (açık rıza).
+ * Toplu duyuru alıcıları: AKTİF kartlardan yalnızca "Duyuru İzni" sütunu EVET olanlar (açık rıza).
+ * Ekip üyeleri de izin vermediyse duyuru almaz (KVKK metni §2 ve §7); ekip içi görev yazışmaları
+ * bu menüyle değil, ekip kanallarından yapılır.
  */
 function collectActiveRecipients_(passSheet) {
   const lastRow = passSheet.getLastRow();
@@ -1241,11 +1306,10 @@ function collectActiveRecipients_(passSheet) {
   for (let i = 0; i < rows.length; i++) {
     const name = cleanText_(rows[i][CONFIG.COLS.NAME - 1]);
     const status = cleanText_(rows[i][CONFIG.COLS.STATUS - 1]);
-    const role = cleanText_(rows[i][CONFIG.COLS.ROLE - 1]);
     const email = cleanText_(rows[i][CONFIG.COLS.EMAIL - 1]).toLowerCase();
     const announceOk = isStatusActive_(rows[i][CONFIG.COLS.ANNOUNCE_OK - 1]);
     if (!isStatusActive_(status)) continue;
-    if (!announceOk && !isTeamRole_(role)) continue;
+    if (!announceOk) continue;
     if (!email || email.indexOf("@") === -1) continue;
     if (seen[email]) continue;
     seen[email] = true;

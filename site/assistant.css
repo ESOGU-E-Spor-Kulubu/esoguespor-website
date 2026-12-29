@@ -52,7 +52,7 @@ footer {
   background: linear-gradient(135deg, #19256E, #0d1333);
   color: #f4f6fc;
   font-family: var(--font-head);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 18px rgba(104, 182, 186, 0.2);
@@ -130,7 +130,7 @@ html.light-mode .asst-win-head {
 
 .asst-win-title {
   font-family: var(--font-head);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--text);
 }
@@ -183,7 +183,7 @@ html.light-mode .asst-win-head {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--teal);
 }
@@ -194,7 +194,7 @@ html.light-mode .asst-win-head {
   border: 1px solid var(--line-hairline);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 7px;
@@ -228,7 +228,7 @@ html.light-mode .asst-win-head {
   max-width: 92%;
   padding: 12px 14px;
   border-radius: 14px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   overflow-wrap: anywhere;
   animation: asst-msg-in 180ms var(--ease-out) both;
@@ -263,7 +263,7 @@ html.light-mode .asst-msg--bot {
 
 .asst-msg-title {
   font-family: var(--font-head);
-  font-size: 0.94rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--teal);
 }
@@ -283,7 +283,7 @@ html.light-mode .asst-msg-title {
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
 html.light-mode .asst-list {
@@ -307,7 +307,7 @@ html.light-mode .asst-list strong {
 
 .asst-badge {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
@@ -329,7 +329,7 @@ html.light-mode .asst-list strong {
 
 .asst-copy-val {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--orange);
   overflow-wrap: anywhere;
@@ -348,7 +348,7 @@ html.light-mode .asst-copy-val {
   background: rgba(244, 162, 97, 0.16);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
@@ -383,7 +383,7 @@ html.light-mode .asst-copy-btn {
   background: rgba(104, 182, 186, 0.1);
   color: var(--teal);
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -430,7 +430,7 @@ html.light-mode .asst-action-btn {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
@@ -470,7 +470,7 @@ html.light-mode .asst-chip {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   outline: none;
   transition: border-color 160ms ease, background 160ms ease;
 }
@@ -499,7 +499,7 @@ html.light-mode .asst-input {
   background: var(--orange);
   color: #090c19;
   font-family: var(--font-head);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
   transition: filter 150ms ease, transform 120ms var(--ease-out);
@@ -528,7 +528,7 @@ html.light-mode .asst-input {
   .asst-fab {
     height: 44px;
     padding: 0 15px 0 12px;
-    font-size: 0.82rem;
+    font-size: var(--fs-xs);
   }
   .back-to-top {
     right: calc(16px + env(safe-area-inset-right, 0px));
