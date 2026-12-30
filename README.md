@@ -29,7 +29,7 @@ Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML
 
 ### 🔤 Çok Katmanlı Tipografi
 Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` olarak sunulur:
-- **Marka & Hero Başlığı:** `Archivo` 800 (Cesur ve heykelsi stüdyo kimliği)
+- **Marka & Hero Başlığı:** `Archivo` 800, geniş kesim (%118) (Cesur ve heykelsi stüdyo kimliği)
 - **Bölüm Başlıkları & 3D Butonlar:** `Syne` (Geniş açılı, fütüristik espor karakteri)
 - **Teknik HUD, Sayılar & Etiketler:** `Space Mono` (`// 01`, `Kayıtlar Açık`, tarih kutuları)
 - **Gövde & Okuma Metinleri:** `Plus Jakarta Sans` (Yüksek okunabilirlik ve modern geometrik anatomi)
