@@ -262,29 +262,7 @@
   if (isNational) document.body.classList.add('theme-national');
   syncMetaThemeColor();
 
-  // A) Sadece Kutlama / Özel Günler İçin Üst Başlık (Diğer temalarda gereksiz bar gösterilmez)
-  const badgeEl = document.getElementById('season-badge');
-  const badgeMap = {
-    nov10:  ['', '10 KASIM', '1881–193∞ Saygı ve Özlemle Anıyoruz'],
-    oct29:  ['🇹🇷', '29 EKİM', 'Cumhuriyet Bayramımız Kutlu Olsun'],
-    may19:  ['🇹🇷', '19 MAYIS', 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı'],
-    apr23:  ['🇹🇷', '23 NİSAN', 'Ulusal Egemenlik ve Çocuk Bayramı'],
-    aug30:  ['🇹🇷', '30 AĞUSTOS', 'Zafer Bayramımız Kutlu Olsun'],
-    winter: ['❄', 'MUTLU YILLAR', `Hoş Geldin ${targetYear}`],
-    campus: ['🎓', 'HOŞ GELDİN KAMPÜS', 'ESOGÜ Yeni Dönem Başlıyor'],
-    finals: ['☕', 'FİNAL HAFTASI', 'Tüm Üniversite Öğrencilerine Başarılar']
-  };
-  if (badgeEl && badgeMap[activeTheme]) {
-    const [ico, mainTxt, accentTxt] = badgeMap[activeTheme];
-    badgeEl.innerHTML = '';
-    if (ico) badgeEl.appendChild(el('span', { text: ico }));
-    badgeEl.appendChild(el('span', { text: mainTxt }));
-    badgeEl.appendChild(el('span', { class: 'season-accent', text: accentTxt }));
-    if (activeTheme === 'winter') badgeEl.title = 'Sürpriz için tıkla ❄';
-    else if (activeTheme === 'campus') badgeEl.title = 'Kampüs sürprizi için tıkla 🎓';
-    else if (isNational) badgeEl.title = 'Bayram kutlaması için tıkla 🇹🇷';
-    badgeEl.hidden = false;
-  }
+  // A) Üst dönem rozeti (#season-badge) kaldırıldı; temalar yalnızca ortam/ikon efektleriyle çalışır.
 
   // C) Üst Menü Altı Kavisli Süsleme Şeridi (Ana Sayfa & Player Pass)
   const lightsEl = document.getElementById('season-lights');
@@ -1046,7 +1024,6 @@
     };
 
     if (heroWrap) heroWrap.addEventListener('click', triggerSurprise);
-    if (badgeEl && !badgeEl.hidden) bindSurpriseAction(badgeEl, badgeEl.title || 'Tema sürprizini başlat');
 
   }
 

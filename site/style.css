@@ -3380,7 +3380,9 @@ html.light-mode .partner-chip {
 }
 
 /* Katılım kartları (Topluluk / Ekip) */
-.join-paths .duo-card p { flex: none; }
+.join-paths .duo-card { padding: 28px 30px; }
+.join-paths .duo-card h3 { margin-bottom: 10px; }
+.join-paths .duo-card p { flex: none; margin-bottom: 16px; }
 .join-paths .duo-card .actions { margin-top: auto; }
 .join-list {
   list-style: none;
