@@ -1487,7 +1487,7 @@
   const backToTopBtn = document.getElementById('back-to-top');
   const bttRingProgress = document.getElementById('btt-ring-progress');
   const BTT_RING_CIRC = 131.95;
-  const spyLinks = Array.from(document.querySelectorAll('#menu a:not(.nav-cta):not(.nav-pass)'))
+  const spyLinks = Array.from(document.querySelectorAll('#menu a:not(.nav-cta):not(.nav-pass):not(.nav-contact-trigger)'))
     .map(a => {
       const href = a.getAttribute('href');
       const sec = href && href.startsWith('#') ? document.querySelector(href) : null;
@@ -1505,7 +1505,7 @@
     navPill.setAttribute('aria-hidden', 'true');
     navEl.insertBefore(navPill, navEl.firstChild);
 
-    // Kendi çerçevesi ve hover rengi olan düğmeler (İletişim, Player Pass, Katıl) kapsülü almaz;
+    // Kendi çerçevesi ve hover rengi olan düğmeler (İletişim, Player Pass, Üye Ol) kapsülü almaz;
     // üzerlerine gelince kapsül gizlenir, iki çerçeve üst üste binmez.
     const OWN_FRAME_LINKS = '.nav-cta, .nav-pass, .nav-contact-trigger';
     const sectionNavLinks = Array.from(navEl.querySelectorAll('a')).filter(a => !a.matches(OWN_FRAME_LINKS));
