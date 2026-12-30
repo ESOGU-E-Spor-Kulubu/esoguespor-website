@@ -298,8 +298,7 @@
             el('div', { class: 'sv-title' }, [
               document.createTextNode('Kurucu ekibe '),
               el('span', { text: 'katıl' })
-            ]),
-            el('div', { class: 'sv-sub', text: 'Kulübü ilk günden birlikte kuralım. Üç alanda görev açık.' })
+            ])
           ]),
           el('img', { class: 'sv-logo', src: 'img/marka/logo-400.webp', alt: '', width: '400', height: '400', decoding: 'async' })
         ]),
@@ -307,8 +306,7 @@
           el('li', { class: 'sv-slot' }, [
             el('span', { class: 'sv-slot-no', text: String(i + 1).padStart(2, '0') }),
             el('span', { class: 'sv-slot-icon' }, [icon(r.icon)]),
-            el('span', { class: 'sv-slot-label', text: r.label }),
-            el('span', { class: 'sv-slot-state', text: 'Açık' })
+            el('span', { class: 'sv-slot-label', text: r.label })
           ])
         ))
       ]);
@@ -316,9 +314,8 @@
   };
 
   // Üye Ol duyurusu: solda başlık ve 3 adım, sağda gerçek Player Pass kartının sade bir çizimi.
-  // Karttaki isim/kod yer tutucudur (gerçek üye bilgisi değildir); indirim satırı data.js'ten hesaplanır.
+  // Karttaki isim/kod yer tutucudur (gerçek üye bilgisi değildir).
   SLIDE_VISUALS.member = function () {
-    const perk = passPerkSummary();
     const steps = ['Formu doldur', 'Kaydın onaylanır', 'Kartın e-postana gelir'];
     const metaCell = (label, value, cls) => el('div', { class: 'mv-meta' }, [
       el('span', { class: 'mv-meta-label', text: label }),
@@ -358,8 +355,7 @@
         ])
       ]),
       el('div', { class: 'mv-strip' }, [
-        el('strong', { text: 'Ücretsiz' }),
-        el('span', { text: perk ? `${perk.count} anlaşmalı işletmede ${perk.range} indirim` : 'Anlaşmalı işletmelerde indirim' })
+        el('strong', { text: 'Ücretsiz' })
       ])
     ]);
   };

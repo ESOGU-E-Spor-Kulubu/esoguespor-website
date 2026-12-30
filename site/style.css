@@ -3779,12 +3779,6 @@ html.light-mode .join-steps li::before {
   text-transform: uppercase;
 }
 .sv-title span { color: #F4A261; }
-.sv-sub {
-  margin-top: 1.4cqw;
-  font-size: 2.5cqw;
-  line-height: 1.4;
-  color: rgba(244, 246, 252, 0.72);
-}
 .sv-slots {
   list-style: none;
   margin: auto 0 0;
@@ -3828,38 +3822,14 @@ html.light-mode .join-steps li::before {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sv-slot-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8cqw;
-  padding: 0.6cqw 1.4cqw;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 1.8cqw;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #68B6BA;
-  background: rgba(104, 182, 186, 0.12);
-  border: 1px solid rgba(104, 182, 186, 0.4);
-}
-.sv-slot-state::before {
-  content: "";
-  width: 0.9cqw;
-  height: 0.9cqw;
-  border-radius: 50%;
-  background: currentColor;
-}
 @media (hover: hover) and (pointer: fine) {
   .slide.clickable:hover .slide-visual--team .sv-slot { border-color: rgba(244, 162, 97, 0.4); }
 }
-/* Dar kutu (telefon; ölçü kabın iç genişliğidir): alt satır gizlenir, rol yazıları okunur boyuta büyür */
+/* Dar kutu (telefon; ölçü kabın iç genişliğidir): rol yazıları okunur boyuta büyür */
 @container (max-width: 400px) {
   .sv-logo { width: 18cqw; }
-  .sv-sub { display: none; }
   .sv-slot { height: 7.8cqw; }
   .sv-slot-label { font-size: 3.4cqw; }
-  .sv-slot-state { font-size: 2.4cqw; }
   .sv-slot-icon { width: 4.8cqw; height: 4.8cqw; }
   .sv-slot-icon .icon { width: 2.9cqw; height: 2.9cqw; }
 }
