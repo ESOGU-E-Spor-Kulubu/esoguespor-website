@@ -152,7 +152,7 @@
     heroPerk.textContent = '';
     heroPerk.append(
       el('strong', { text: 'Üyelik ücretsiz.' }),
-      document.createTextNode(` Player Pass ile anlaşmalı işletmede indirim ve ayrıcalıklar.`)
+      document.createTextNode(` Player Pass ile anlaşmalı işletmelerde indirim ve ayrıcalıklar.`)
     );
     heroPerk.hidden = false;
   }
