@@ -152,7 +152,7 @@
     heroPerk.textContent = '';
     heroPerk.append(
       el('strong', { text: 'Üyelik ücretsiz.' }),
-      document.createTextNode(` Player Pass ile ${perkSummary.count} anlaşmalı işletmede ${perkSummary.range} indirim.`)
+      document.createTextNode(` Player Pass ile anlaşmalı işletmede indirim ve ayrıcalıklar.`)
     );
     heroPerk.hidden = false;
   }
@@ -370,283 +370,283 @@
 
   const slider = document.querySelector('.slider');
   if (slider) {
-  const track = slider.querySelector('.slides');
-  const dotsEl = slider.querySelector('.dots');
-  const controlsEl = slider.querySelector('.slider-controls');
-  const counterEl = document.getElementById('slider-counter');
-  const liveEl = document.getElementById('slider-live');
-  const pauseBtn = document.getElementById('slider-pause');
+    const track = slider.querySelector('.slides');
+    const dotsEl = slider.querySelector('.dots');
+    const controlsEl = slider.querySelector('.slider-controls');
+    const counterEl = document.getElementById('slider-counter');
+    const liveEl = document.getElementById('slider-live');
+    const pauseBtn = document.getElementById('slider-pause');
 
-  announcements.forEach((a, i) => {
-    const hasLink = Boolean(a.link);
-    const visual = typeof a.visual === 'string' ? SLIDE_VISUALS[a.visual] : null;
-    const hasImg = Boolean(a.image) && !visual;
-    const slideTitle = a.title || 'Duyuru';
-    const slide = el('div', {
-      class: 'slide' + (hasLink ? ' clickable' : '') + (hasImg || visual ? '' : ' slide--no-media'),
-      role: 'group',
-      'aria-roledescription': 'slide',
-      'aria-label': `${i + 1} / ${announcements.length}`
-    });
-
-    if (hasImg) {
-      const imgAttrs = { class: 'slide-img', src: a.image, alt: a.alt || slideTitle };
-      if (a.width) imgAttrs.width = a.width;
-      if (a.height) imgAttrs.height = a.height;
-      const img = el('img', imgAttrs);
-      if (i > 0) img.loading = 'lazy';
-      img.addEventListener('error', () => {
-        if (img.dataset.fallbackApplied) return;
-        img.dataset.fallbackApplied = '1';
-        img.src = 'img/duyurular/genelduyuru.webp';
+    announcements.forEach((a, i) => {
+      const hasLink = Boolean(a.link);
+      const visual = typeof a.visual === 'string' ? SLIDE_VISUALS[a.visual] : null;
+      const hasImg = Boolean(a.image) && !visual;
+      const slideTitle = a.title || 'Duyuru';
+      const slide = el('div', {
+        class: 'slide' + (hasLink ? ' clickable' : '') + (hasImg || visual ? '' : ' slide--no-media'),
+        role: 'group',
+        'aria-roledescription': 'slide',
+        'aria-label': `${i + 1} / ${announcements.length}`
       });
-      slide.appendChild(el('div', { class: 'slide-media' }, [img]));
-    } else if (visual) {
-      slide.appendChild(el('div', { class: 'slide-media' }, [visual(a)]));
-    }
-    const ctaText = a.linkText || 'Detaylar';
-    // Sayfa içi çapalar (#katil, /#katil) aynı sekmede açılır; diğerleri yeni sekmede
-    const isInPageLink = hasLink && /^\/?#/.test(String(a.link));
-    const ctaAttrs = {
-      class: 'btn-3d primary slide-cta',
-      href: a.link,
-      'aria-label': `${slideTitle} — ${ctaText}`
-    };
-    if (!isInPageLink) {
-      ctaAttrs.target = '_blank';
-      ctaAttrs.rel = 'noopener';
-    }
-    slide.appendChild(el('div', { class: 'slide-text' }, [
-      a.tag ? el('span', { class: 'tag', text: a.tag }) : null,
-      el('h3', { text: slideTitle, title: slideTitle }),
-      a.text ? el('p', { text: a.text, title: a.text }) : null,
-      hasLink ? el('a', ctaAttrs, [
-        el('span', { class: 'btn-top' }, [
-          document.createTextNode(ctaText),
-          icon('arrow')
-        ])
-      ]) : null
-    ]));
-    track.appendChild(slide);
-  });
 
-  const count = announcements.length;
-  if (count === 0) {
-    document.getElementById('duyurular').hidden = true;
-    const navAnnouncements = document.querySelector('#menu a[href="#duyurular"]');
-    if (navAnnouncements) navAnnouncements.hidden = true;
-  } else {
-    let index = 0, timer;
-    let isHoverPaused = false;
-    let isFocusPaused = false;
-    let isHiddenPaused = false;
-    let isTouchPaused = false;
-    let isUserPaused = reducedMotion;
-
-    const dots = announcements.map((_, i) => {
-      const b = el('button', { type: 'button', 'aria-label': `Duyuru ${i + 1}` }, [
-        el('span', { class: 'dot-track', 'aria-hidden': 'true' })
-      ]);
-      b.addEventListener('click', () => { go(i, true, 'click'); restart(false); });
-      dotsEl.appendChild(b);
-      return b;
+      if (hasImg) {
+        const imgAttrs = { class: 'slide-img', src: a.image, alt: a.alt || slideTitle };
+        if (a.width) imgAttrs.width = a.width;
+        if (a.height) imgAttrs.height = a.height;
+        const img = el('img', imgAttrs);
+        if (i > 0) img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          img.src = 'img/duyurular/genelduyuru.webp';
+        });
+        slide.appendChild(el('div', { class: 'slide-media' }, [img]));
+      } else if (visual) {
+        slide.appendChild(el('div', { class: 'slide-media' }, [visual(a)]));
+      }
+      const ctaText = a.linkText || 'Detaylar';
+      // Sayfa içi çapalar (#katil, /#katil) aynı sekmede açılır; diğerleri yeni sekmede
+      const isInPageLink = hasLink && /^\/?#/.test(String(a.link));
+      const ctaAttrs = {
+        class: 'btn-3d primary slide-cta',
+        href: a.link,
+        'aria-label': `${slideTitle} — ${ctaText}`
+      };
+      if (!isInPageLink) {
+        ctaAttrs.target = '_blank';
+        ctaAttrs.rel = 'noopener';
+      }
+      slide.appendChild(el('div', { class: 'slide-text' }, [
+        a.tag ? el('span', { class: 'tag', text: a.tag }) : null,
+        el('h3', { text: slideTitle, title: slideTitle }),
+        a.text ? el('p', { text: a.text, title: a.text }) : null,
+        hasLink ? el('a', ctaAttrs, [
+          el('span', { class: 'btn-top' }, [
+            document.createTextNode(ctaText),
+            icon('arrow')
+          ])
+        ]) : null
+      ]));
+      track.appendChild(slide);
     });
 
-    const isPausedNow = () =>
-      isUserPaused || isHoverPaused || isFocusPaused || isHiddenPaused || isTouchPaused;
+    const count = announcements.length;
+    if (count === 0) {
+      document.getElementById('duyurular').hidden = true;
+      const navAnnouncements = document.querySelector('#menu a[href="#duyurular"]');
+      if (navAnnouncements) navAnnouncements.hidden = true;
+    } else {
+      let index = 0, timer;
+      let isHoverPaused = false;
+      let isFocusPaused = false;
+      let isHiddenPaused = false;
+      let isTouchPaused = false;
+      let isUserPaused = reducedMotion;
 
-    const triggerDotFill = () => {
-      dots.forEach(d => d.classList.remove('is-filling'));
-      if (count > 1 && !reducedMotion && !isUserPaused) {
-        const activeDot = dots[index];
-        if (activeDot) {
-          void activeDot.offsetWidth;
-          activeDot.classList.add('is-filling');
+      const dots = announcements.map((_, i) => {
+        const b = el('button', { type: 'button', 'aria-label': `Duyuru ${i + 1}` }, [
+          el('span', { class: 'dot-track', 'aria-hidden': 'true' })
+        ]);
+        b.addEventListener('click', () => { go(i, true, 'click'); restart(false); });
+        dotsEl.appendChild(b);
+        return b;
+      });
+
+      const isPausedNow = () =>
+        isUserPaused || isHoverPaused || isFocusPaused || isHiddenPaused || isTouchPaused;
+
+      const triggerDotFill = () => {
+        dots.forEach(d => d.classList.remove('is-filling'));
+        if (count > 1 && !reducedMotion && !isUserPaused) {
+          const activeDot = dots[index];
+          if (activeDot) {
+            void activeDot.offsetWidth;
+            activeDot.classList.add('is-filling');
+          }
         }
-      }
-    };
+      };
 
-    const syncPauseBtn = () => {
-      if (!pauseBtn) return;
-      if (reducedMotion) {
-        pauseBtn.hidden = true;
-        return;
-      }
-      pauseBtn.classList.toggle('is-paused', isUserPaused);
-      pauseBtn.setAttribute('aria-pressed', String(isUserPaused));
-    };
+      const syncPauseBtn = () => {
+        if (!pauseBtn) return;
+        if (reducedMotion) {
+          pauseBtn.hidden = true;
+          return;
+        }
+        pauseBtn.classList.toggle('is-paused', isUserPaused);
+        pauseBtn.setAttribute('aria-pressed', String(isUserPaused));
+      };
 
-    const go = (i, manual = false, source = 'auto') => {
-      index = (i + count) % count;
-      track.classList.toggle('is-keyboard', source === 'keyboard');
-      track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
-      dots.forEach((d, n) => {
-        const isCurrent = n === index;
-        d.classList.toggle('active', isCurrent);
-        if (isCurrent) d.setAttribute('aria-current', 'true');
-        else d.removeAttribute('aria-current');
-      });
-      Array.from(track.children).forEach((s, n) => s.toggleAttribute('inert', n !== index));
-      if (counterEl) counterEl.textContent = `${index + 1} / ${count}`;
-      if (manual && liveEl && announcements[index]) {
-        liveEl.textContent = `Duyuru ${index + 1} / ${count}: ${announcements[index].title || 'Duyuru'}`;
-      }
-      triggerDotFill();
-    };
+      const go = (i, manual = false, source = 'auto') => {
+        index = (i + count) % count;
+        track.classList.toggle('is-keyboard', source === 'keyboard');
+        track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+        dots.forEach((d, n) => {
+          const isCurrent = n === index;
+          d.classList.toggle('active', isCurrent);
+          if (isCurrent) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+        Array.from(track.children).forEach((s, n) => s.toggleAttribute('inert', n !== index));
+        if (counterEl) counterEl.textContent = `${index + 1} / ${count}`;
+        if (manual && liveEl && announcements[index]) {
+          liveEl.textContent = `Duyuru ${index + 1} / ${count}: ${announcements[index].title || 'Duyuru'}`;
+        }
+        triggerDotFill();
+      };
 
-    const restart = (retriggerFill = false) => {
-      clearInterval(timer);
-      timer = null;
-      if (count > 1 && !isPausedNow() && !reducedMotion) {
-        if (retriggerFill) triggerDotFill();
-        timer = setInterval(() => go(index + 1, false, 'auto'), 6000);
-      }
-    };
-
-    const syncPauseState = (retriggerOnResume = true) => {
-      const paused = isPausedNow();
-      slider.classList.toggle('is-paused', paused);
-      if (paused) {
+      const restart = (retriggerFill = false) => {
         clearInterval(timer);
         timer = null;
-      } else {
-        restart(retriggerOnResume);
-      }
-    };
+        if (count > 1 && !isPausedNow() && !reducedMotion) {
+          if (retriggerFill) triggerDotFill();
+          timer = setInterval(() => go(index + 1, false, 'auto'), 6000);
+        }
+      };
 
-    if (count < 2 && controlsEl) controlsEl.hidden = true;
-
-    if (pauseBtn) {
-      syncPauseBtn();
-      pauseBtn.addEventListener('click', () => {
-        isUserPaused = !isUserPaused;
-        syncPauseBtn();
-        if (isUserPaused) {
+      const syncPauseState = (retriggerOnResume = true) => {
+        const paused = isPausedNow();
+        slider.classList.toggle('is-paused', paused);
+        if (paused) {
           clearInterval(timer);
           timer = null;
-          slider.classList.add('is-paused');
-          dots.forEach(d => d.classList.remove('is-filling'));
         } else {
-          // Kullanıcı açıkça oynat'a bastığında buton odağının slaytı kilitlemesini önle
+          restart(retriggerOnResume);
+        }
+      };
+
+      if (count < 2 && controlsEl) controlsEl.hidden = true;
+
+      if (pauseBtn) {
+        syncPauseBtn();
+        pauseBtn.addEventListener('click', () => {
+          isUserPaused = !isUserPaused;
+          syncPauseBtn();
+          if (isUserPaused) {
+            clearInterval(timer);
+            timer = null;
+            slider.classList.add('is-paused');
+            dots.forEach(d => d.classList.remove('is-filling'));
+          } else {
+            // Kullanıcı açıkça oynat'a bastığında buton odağının slaytı kilitlemesini önle
+            isFocusPaused = false;
+            syncPauseState(true);
+          }
+        });
+      }
+
+      slider.querySelector('.prev').addEventListener('click', () => { go(index - 1, true, 'click'); restart(false); });
+      slider.querySelector('.next').addEventListener('click', () => { go(index + 1, true, 'click'); restart(false); });
+      slider.setAttribute('tabindex', '0');
+      slider.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1, true, 'keyboard'); restart(false); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1, true, 'keyboard'); restart(false); }
+      });
+      slider.addEventListener('mouseenter', () => { isHoverPaused = true; syncPauseState(false); });
+      slider.addEventListener('mouseleave', () => { isHoverPaused = false; syncPauseState(true); });
+      slider.addEventListener('focusin', () => { isFocusPaused = true; syncPauseState(false); });
+      slider.addEventListener('focusout', e => {
+        if (!slider.contains(e.relatedTarget)) {
           isFocusPaused = false;
           syncPauseState(true);
         }
       });
-    }
+      document.addEventListener('visibilitychange', () => {
+        isHiddenPaused = document.hidden;
+        syncPauseState(!document.hidden);
+      });
 
-    slider.querySelector('.prev').addEventListener('click', () => { go(index - 1, true, 'click'); restart(false); });
-    slider.querySelector('.next').addEventListener('click', () => { go(index + 1, true, 'click'); restart(false); });
-    slider.setAttribute('tabindex', '0');
-    slider.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1, true, 'keyboard'); restart(false); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1, true, 'keyboard'); restart(false); }
-    });
-    slider.addEventListener('mouseenter', () => { isHoverPaused = true; syncPauseState(false); });
-    slider.addEventListener('mouseleave', () => { isHoverPaused = false; syncPauseState(true); });
-    slider.addEventListener('focusin', () => { isFocusPaused = true; syncPauseState(false); });
-    slider.addEventListener('focusout', e => {
-      if (!slider.contains(e.relatedTarget)) {
-        isFocusPaused = false;
-        syncPauseState(true);
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      isHiddenPaused = document.hidden;
-      syncPauseState(!document.hidden);
-    });
+      // 1:1 Dokunmatik Sürükleme (Kenar Koruması, Net Eksen Kilidi, Uç Sürtünmesi, Hız Bazlı Geçiş)
+      const viewportEl = slider.querySelector('.slider-viewport') || slider;
+      let startX = null;
+      let startY = null;
+      let startTime = 0;
+      let lastDx = 0;
+      let dragAxis = null;
+      let suppressClickUntil = 0;
 
-    // 1:1 Dokunmatik Sürükleme (Kenar Koruması, Net Eksen Kilidi, Uç Sürtünmesi, Hız Bazlı Geçiş)
-    const viewportEl = slider.querySelector('.slider-viewport') || slider;
-    let startX = null;
-    let startY = null;
-    let startTime = 0;
-    let lastDx = 0;
-    let dragAxis = null;
-    let suppressClickUntil = 0;
+      viewportEl.addEventListener('click', e => {
+        if (performance.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
 
-    viewportEl.addEventListener('click', e => {
-      if (performance.now() < suppressClickUntil) {
+      viewportEl.addEventListener('touchstart', e => {
+        if (count < 2 || e.touches.length !== 1) return;
+        const touchX = e.touches[0].clientX;
+        if (touchX < 20 || touchX > window.innerWidth - 20) return;
+        startX = touchX;
+        startY = e.touches[0].clientY;
+        startTime = performance.now();
+        lastDx = 0;
+        dragAxis = null;
+        isTouchPaused = true;
+        syncPauseState(false);
+      }, { passive: true });
+
+      viewportEl.addEventListener('touchmove', e => {
+        if (startX === null || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (dragAxis === null) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            dragAxis = 'x';
+            track.classList.remove('is-keyboard');
+            track.classList.add('is-dragging');
+          } else if (Math.abs(dy) >= 10) {
+            dragAxis = 'y';
+            return;
+          } else {
+            return;
+          }
+        }
+        if (dragAxis !== 'x') return;
+
         e.preventDefault();
-        e.stopPropagation();
-      }
-    }, true);
+        lastDx = dx;
+        const atEdge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0);
+        const effectiveDx = atEdge ? dx * 0.28 : dx;
+        track.style.transform = `translate3d(calc(-${index * 100}% + ${effectiveDx.toFixed(1)}px), 0, 0)`;
+      }, { passive: false });
 
-    viewportEl.addEventListener('touchstart', e => {
-      if (count < 2 || e.touches.length !== 1) return;
-      const touchX = e.touches[0].clientX;
-      if (touchX < 20 || touchX > window.innerWidth - 20) return;
-      startX = touchX;
-      startY = e.touches[0].clientY;
-      startTime = performance.now();
-      lastDx = 0;
-      dragAxis = null;
-      isTouchPaused = true;
-      syncPauseState(false);
-    }, { passive: true });
+      const finishDrag = (cancelled) => {
+        if (startX === null) return;
+        const wasHorizontal = dragAxis === 'x';
+        const dx = lastDx;
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(dx) / elapsed;
+        let didNavigate = false;
 
-    viewportEl.addEventListener('touchmove', e => {
-      if (startX === null || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - startX;
-      const dy = e.touches[0].clientY - startY;
+        track.classList.remove('is-dragging');
+        startX = null;
+        startY = null;
+        dragAxis = null;
+        lastDx = 0;
 
-      if (dragAxis === null) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-          dragAxis = 'x';
-          track.classList.remove('is-keyboard');
-          track.classList.add('is-dragging');
-        } else if (Math.abs(dy) >= 10) {
-          dragAxis = 'y';
-          return;
-        } else {
-          return;
+        if (wasHorizontal) {
+          if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 140;
+          const shouldAdvance = !cancelled && (Math.abs(dx) > 48 || velocity > 0.3);
+          if (shouldAdvance && dx < 0 && index < count - 1) {
+            go(index + 1, true, 'touch');
+            didNavigate = true;
+          } else if (shouldAdvance && dx > 0 && index > 0) {
+            go(index - 1, true, 'touch');
+            didNavigate = true;
+          } else {
+            track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+          }
         }
-      }
-      if (dragAxis !== 'x') return;
+        isTouchPaused = false;
+        syncPauseState(!didNavigate);
+      };
 
-      e.preventDefault();
-      lastDx = dx;
-      const atEdge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0);
-      const effectiveDx = atEdge ? dx * 0.28 : dx;
-      track.style.transform = `translate3d(calc(-${index * 100}% + ${effectiveDx.toFixed(1)}px), 0, 0)`;
-    }, { passive: false });
-
-    const finishDrag = (cancelled) => {
-      if (startX === null) return;
-      const wasHorizontal = dragAxis === 'x';
-      const dx = lastDx;
-      const elapsed = Math.max(1, performance.now() - startTime);
-      const velocity = Math.abs(dx) / elapsed;
-      let didNavigate = false;
-
-      track.classList.remove('is-dragging');
-      startX = null;
-      startY = null;
-      dragAxis = null;
-      lastDx = 0;
-
-      if (wasHorizontal) {
-        if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 140;
-        const shouldAdvance = !cancelled && (Math.abs(dx) > 48 || velocity > 0.3);
-        if (shouldAdvance && dx < 0 && index < count - 1) {
-          go(index + 1, true, 'touch');
-          didNavigate = true;
-        } else if (shouldAdvance && dx > 0 && index > 0) {
-          go(index - 1, true, 'touch');
-          didNavigate = true;
-        } else {
-          track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
-        }
-      }
-      isTouchPaused = false;
-      syncPauseState(!didNavigate);
-    };
-
-    viewportEl.addEventListener('touchend', () => finishDrag(false));
-    viewportEl.addEventListener('touchcancel', () => finishDrag(true));
-    go(0, false, 'auto');
-    restart(false);
-  }
+      viewportEl.addEventListener('touchend', () => finishDrag(false));
+      viewportEl.addEventListener('touchcancel', () => finishDrag(true));
+      go(0, false, 'auto');
+      restart(false);
+    }
   }
 
   // ==========================================================================
@@ -1048,9 +1048,9 @@
       const placeEl = ev.place
         ? (ev.placeLink
           ? el('a', { class: 'event-place-link', href: ev.placeLink, target: '_blank', rel: 'noopener', title: 'Konumu haritada aç' }, [
-              icon('pin'),
-              document.createTextNode(ev.place)
-            ])
+            icon('pin'),
+            document.createTextNode(ev.place)
+          ])
           : el('span', {}, [icon('pin'), document.createTextNode(ev.place)]))
         : null;
 
@@ -1462,7 +1462,7 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
+    try { document.execCommand('copy'); } catch (_) { }
     ta.remove();
   }
 
@@ -1644,7 +1644,7 @@
       s.type = 'application/ld+json';
       s.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
       document.head.appendChild(s);
-    } catch (_) {}
+    } catch (_) { }
   }
 
   function formatEventIso(raw) {
