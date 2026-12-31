@@ -293,7 +293,7 @@
               title: 'Yaklaşan Turnuva & Etkinlikler',
               text: `Takvimde ${upcomingEvents.length} yaklaşan etkinlik bulunuyor:`,
               bullets: upcomingEvents.slice(0, 4).map(ev => `${ev.title} (${ev.game || 'Genel'}${ev.place ? ' · ' + ev.place : ''})`),
-              actions: [{ label: 'Takvime Git', href: '/#etkinlikler', primary: true }],
+              actions: [{ label: 'Takvime Git', href: '/etkinlikler', primary: true }],
               followUps: ['Güncel duyurular', 'Nasıl üye olurum?']
             };
           }

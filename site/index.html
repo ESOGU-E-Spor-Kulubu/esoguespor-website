@@ -42,7 +42,7 @@
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=a5a27076">
-  <link rel="stylesheet" href="style.css?v=c1d7b698">
+  <link rel="stylesheet" href="style.css?v=db5848a6">
   <link rel="stylesheet" href="theme-core.css?v=a2633af5">
   <link rel="stylesheet" href="assistant.css?v=4155ad73">
   <script src="theme-boot.js?v=de3f569e"></script>
@@ -305,7 +305,7 @@
       <a href="#top">Ana Sayfa</a>
       <a href="/hakkimizda">Hakkımızda</a>
       <a href="/sponsorlar">İşletmeler</a>
-      <a href="#etkinlikler" id="nav-events">Etkinlikler</a>
+      <a href="/etkinlikler" id="nav-events">Etkinlikler</a>
       <a href="#iletisim" class="nav-contact-trigger" data-drawer-open="contact">
         <svg class="icon nav-contact-icon" aria-hidden="true"><use href="#i-voice" /></svg>
         <span>İletişim</span>
@@ -355,7 +355,7 @@
             </a>
           </div>
           <p class="hero-alt-link">Kulüpte görev almak mı istiyorsun? <a href="#ekip">Ekibe başvur</a></p>
-          <a class="hero-next-event spotlight-card" id="hero-next-event" href="#etkinlikler" hidden></a>
+          <a class="hero-next-event spotlight-card" id="hero-next-event" href="/etkinlikler" hidden></a>
           <div class="season-widget" id="season-widget" hidden></div>
         </div>
         <div class="hero-visual">
@@ -783,83 +783,6 @@
       </div>
     </section>
 
-    <!-- TURNUVA & ETKİNLİK TAKVİMİ -->
-    <section id="etkinlikler" class="section reveal">
-      <div class="sec-head">
-        <h2>Turnuva &amp; Etkinlik Takvimi</h2>
-      </div>
-      <p class="lead">Kulübümüzün etkinliklerini ve topluluğumuza duyurduğumuz partner etkinliklerini buradan takip
-        edebilirsin. Yeni etkinlikleri açıkladıkça kayıt bağlantılarıyla birlikte buraya ekliyoruz.</p>
-
-      <div class="calendar-layout">
-        <!-- Sol: İnteraktif Aylık Takvim -->
-        <div class="calendar-widget spotlight-card">
-          <div class="cal-header">
-            <button type="button" class="cal-nav prev" id="cal-prev" aria-label="Önceki Ay">
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-chevron-left" />
-              </svg>
-            </button>
-            <h3 class="cal-month-title" id="cal-month-title" aria-live="polite">Aralık 2026</h3>
-            <button type="button" class="cal-nav next" id="cal-next" aria-label="Sonraki Ay">
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-chevron-right" />
-              </svg>
-            </button>
-          </div>
-          <div class="cal-weekdays">
-            <span><abbr title="Pazartesi">Pt</abbr></span>
-            <span><abbr title="Salı">Sa</abbr></span>
-            <span><abbr title="Çarşamba">Ça</abbr></span>
-            <span><abbr title="Perşembe">Pe</abbr></span>
-            <span><abbr title="Cuma">Cu</abbr></span>
-            <span><abbr title="Cumartesi">Ct</abbr></span>
-            <span><abbr title="Pazar">Pz</abbr></span>
-          </div>
-          <div class="cal-days" id="cal-days"></div>
-          <div class="cal-month-empty" id="cal-month-empty" hidden></div>
-          <div class="cal-legend" id="cal-legend" role="group" aria-label="Oyuna göre filtrele">
-            <button type="button" class="legend-btn" data-game="lol" aria-pressed="false"><span class="dot dot-lol"
-                aria-hidden="true"></span>LoL</button>
-            <button type="button" class="legend-btn" data-game="val" aria-pressed="false"><span class="dot dot-val"
-                aria-hidden="true"></span>VALORANT</button>
-            <button type="button" class="legend-btn" data-game="tft" aria-pressed="false"><span class="dot dot-tft"
-                aria-hidden="true"></span>TFT</button>
-            <button type="button" class="legend-btn" data-game="gen" aria-pressed="false"><span class="dot dot-gen"
-                aria-hidden="true"></span>Genel</button>
-          </div>
-        </div>
-
-        <!-- Sağ: Turnuva Kartları -->
-        <div class="calendar-events-wrap">
-          <!-- Yaklaşan etkinlik yokken: listenin başında kısa bilgi kartı (takvim yine görünür) -->
-          <div class="cal-quiet spotlight-card" id="cal-quiet" hidden>
-            <span class="cal-quiet-icon" aria-hidden="true"><svg class="icon">
-                <use href="#i-calendar" />
-              </svg></span>
-            <h3>Yaklaşan etkinlik yok</h3>
-            <p>Yeni turnuva ve buluşmaları açıkladığımızda burada ve WhatsApp topluluğunda duyuruyoruz.</p>
-            <div class="cal-quiet-actions">
-              <a class="btn-3d primary" href="/whatsapp" target="_blank" rel="noopener">
-                <span class="btn-top">Duyurulardan Haberdar Ol</span>
-              </a>
-              <a class="cal-quiet-link" href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener">
-                <svg class="icon" aria-hidden="true">
-                  <use href="#i-instagram" />
-                </svg>
-                <span>Instagram'da takip et</span>
-              </a>
-            </div>
-          </div>
-          <div class="cal-filter-bar">
-            <span class="cal-filter-label" id="cal-filter-label" aria-live="polite">Tüm Yaklaşan Turnuvalar</span>
-            <button type="button" class="cal-reset-btn" id="cal-reset-filter" hidden>Filtreyi Temizle</button>
-          </div>
-          <ul class="events" id="calendar-events-list"></ul>
-        </div>
-      </div>
-    </section>
-
     <!-- FOOTER ÜSTÜ TEK SATIRLIK BİZE ULAŞ ŞERİDİ -->
     <section id="iletisim" class="pre-footer-contact reveal" aria-label="Hızlı iletişim">
       <div class="pfc-inner">
@@ -1046,9 +969,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js?v=3112aa71" defer></script>
-  <script src="script.js?v=f0da4bcd" defer></script>
-  <script src="themes.js?v=2db5e58d" defer></script>
-  <script src="assistant.js?v=0335ad4a" defer></script>
+  <script src="script.js?v=e41ea83d" defer></script>
+  <script src="themes.js?v=9fadf84a" defer></script>
+  <script src="assistant.js?v=c8838ee4" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 

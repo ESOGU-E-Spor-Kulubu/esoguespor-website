@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Ortak blokları (ikon seti, üst menü, iletişim çekmecesi, alt bilgi) tek kaynaktan sayfalara yazar.
+ * Ortak blokları (ikon seti, üst menü, iletişim çekmecesi, alt bilgi) tek kaynaktan sayfalara yazar
+ * (index, hakkimizda, sponsorlar, etkinlikler).
  *
  * Kaynak: partials/*.html (site/ dışında durur, yayınlanmaz).
  * Sayfalarda blok şu işaretlerin arasındadır:
@@ -34,6 +35,7 @@ const PAGES = {
     HOME: "",
     NAV_HAKKIMIZDA: 'href="/hakkimizda"',
     NAV_ISLETMELER: 'href="/sponsorlar"',
+    NAV_ETKINLIKLER: 'href="/etkinlikler"',
   },
   hakkimizda: {
     TOP: "/",
@@ -41,12 +43,22 @@ const PAGES = {
     // Kendi bölümüne bağlanır ki menüdeki aktif bölüm kapsülü bu sayfada da çalışsın
     NAV_HAKKIMIZDA: 'href="#hakkimizda" class="active"',
     NAV_ISLETMELER: 'href="/sponsorlar"',
+    NAV_ETKINLIKLER: 'href="/etkinlikler"',
   },
   sponsorlar: {
     TOP: "/",
     HOME: "/",
     NAV_HAKKIMIZDA: 'href="/hakkimizda"',
     NAV_ISLETMELER: 'href="/sponsorlar" class="active"',
+    NAV_ETKINLIKLER: 'href="/etkinlikler"',
+  },
+  etkinlikler: {
+    TOP: "/",
+    HOME: "/",
+    NAV_HAKKIMIZDA: 'href="/hakkimizda"',
+    NAV_ISLETMELER: 'href="/sponsorlar"',
+    // Kendi bölümüne bağlanır ki menüdeki aktif bölüm kapsülü bu sayfada da çalışsın
+    NAV_ETKINLIKLER: 'href="#etkinlikler" class="active"',
   },
 };
 

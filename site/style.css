@@ -422,10 +422,11 @@ html.light-mode .hero-alt-link a:hover { color: var(--navy); }
 
 .btn-3d {
   --btn-radius: 10px;
-  font-family: var(--font-head);
+  /* Archivo: Syne'de Ü/Ö noktaları büyük harfe yapışıyordu; marka başlığıyla da aynı aile */
+  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  letter-spacing: 0.01em;
   border: none;
   cursor: pointer;
   border-radius: var(--btn-radius);
@@ -2705,6 +2706,23 @@ html.light-mode .mobile-join-btn {
 /* 6. HAKKIMIZDA & SSS SAYFASI (hakkimizda.html) */
 .about-page-hero {
   padding-top: calc(120px + env(safe-area-inset-top, 0px));
+}
+
+/* ETKİNLİK TAKVİMİ SAYFASI (etkinlikler.html) */
+.events-page-hero {
+  padding-top: calc(120px + env(safe-area-inset-top, 0px));
+}
+
+.events-page-hero .sec-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+  letter-spacing: -0.02em;
+  word-spacing: 0;
+  line-height: 1.15;
+}
+
+.events-page-hero .sec-head h1 span {
+  color: var(--teal);
 }
 
 .about-editorial {

@@ -62,11 +62,11 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 ├── scripts/
 │   ├── player-pass-apps-script.gs  # Google E-Tablo'daki Apps Script'in kaynağı (gizli değer içermez)
 │   ├── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
-│   ├── sync-partials.js            # partials/ bloklarını index, hakkimizda ve sponsorlar sayfalarına yazar
+│   ├── sync-partials.js            # partials/ bloklarını index, hakkimizda, sponsorlar ve etkinlikler sayfalarına yazar
 │   └── bump-versions.js            # CSS/JS ?v= değerlerini dosya içeriğinden üretir
 └── site/               # Canlıya çıkan üretim dizini
     ├── index.html      # Ana sayfa (Semantik HTML5 & SEO)
-    ├── hakkimizda.html, sponsorlar.html, linkler.html, kvkk.html
+    ├── hakkimizda.html, sponsorlar.html, etkinlikler.html, linkler.html, kvkk.html
     ├── pass.html       # Dijital Player Pass (pass.js, pass.css, qr.js)
     ├── style.css       # Tasarım sistemi, CSS değişkenleri ve animasyonlar
     ├── script.js       # Mikro etkileşimler, slider ve animasyon motoru
@@ -135,7 +135,7 @@ Duyurular ve etkinlikler tek bir merkezden, `site/data.js` dosyasından yönetil
 }
 ```
 
-*Not: Takvim bölümü her zaman görünür. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa listenin başında kısa bir bilgi kutusu çıkar. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
+*Not: Takvim ayrı bir sayfadadır (`/etkinlikler`, `site/etkinlikler.html`) ve her zaman görünür; ana sayfada yalnızca yaklaşan etkinlik varken hero'da "Sıradaki etkinlik" kartı çıkar. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa listenin başında kısa bir bilgi kutusu çıkar. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
 
 ### Katılım Bağlantıları ve Yönetim Kurulu
 

@@ -138,7 +138,7 @@ Tamamı `site/data.js` dosyasından yönetilir. Ayrıntı: [README.md](README.md
 
 ### Menü, iletişim çekmecesi, alt bilgi ve ikonlar
 
-Ana sayfa, Hakkımızda ve Sponsorlar sayfalarında ortaktır ve tek kaynaktan gelir: `partials/` klasörü.
+Ana sayfa, Hakkımızda, Sponsorlar ve Etkinlikler sayfalarında ortaktır ve tek kaynaktan gelir: `partials/` klasörü.
 Sayfalarda `<!-- @partial:header -->` ile `<!-- @end:header -->` gibi işaretlerin arası **elle düzenlenmez**; her commit'te
 `scripts/sync-partials.js` bu araları `partials/` içeriğiyle yeniden yazar. Menüye bağlantı eklemek ya da alt bilgiyi
 değiştirmek için `partials/header.html` veya `partials/footer.html` dosyasını düzenleyin.
