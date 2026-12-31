@@ -100,9 +100,10 @@
   --orange: #F4A261;
 
   /* Zemin ve Yüzeyler */
-  --bg: #090c19;
-  --bg-subtle: #0d1226;
-  --card-bg: linear-gradient(165deg, rgba(25, 37, 110, 0.42) 0%, rgba(13, 17, 38, 0.96) 100%);
+  /* Gece laciverti: kulüp lacivertinin (#19256E) koyu tonu; kartlar ve bantlar zeminin bir adım üstünde */
+  --bg: #101634;
+  --bg-subtle: #141c40;
+  --card-bg: linear-gradient(165deg, rgba(30, 44, 122, 0.5) 0%, rgba(20, 28, 64, 0.96) 100%);
   --card-border: rgba(104, 182, 186, 0.18);
   --card-border-hover: rgba(244, 162, 97, 0.4);
 

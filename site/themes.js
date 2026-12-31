@@ -30,7 +30,7 @@
     halloween: '#0c0716',
     tournament: '#0c0a07',
     finals: '#0c1118',
-    campus: '#090c19'
+    campus: '#101634'
   };
 
   const THEME_META_COLORS_LIGHT = {
@@ -145,7 +145,7 @@
     const key = activeTheme && activeTheme !== 'none' ? activeTheme : 'none';
     const color = isLightMode()
       ? (THEME_META_COLORS_LIGHT[key] || '#f4f7fc')
-      : (THEME_META_COLORS[key] || '#090c19');
+      : (THEME_META_COLORS[key] || '#101634');
     metaThemes.forEach(m => m.setAttribute('content', color));
   }
 

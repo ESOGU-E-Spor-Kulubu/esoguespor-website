@@ -62,7 +62,7 @@ body.menu-open {
   min-height: calc(68px + env(safe-area-inset-top, 0px));
   display: flex; align-items: center; justify-content: space-between;
   padding: env(safe-area-inset-top, 0px) calc(32px + env(safe-area-inset-right, 0px)) 0 calc(32px + env(safe-area-inset-left, 0px));
-  background: rgba(9, 12, 25, 0.88);
+  background: rgba(16, 22, 52, 0.88);
   backdrop-filter: blur(14px);
   border: 1px solid transparent;
   border-bottom-color: var(--card-border);
@@ -1921,7 +1921,7 @@ html.light-mode .hero-alt-link a:hover { color: var(--navy); }
 /* Alt Bilgi */
 footer {
   border-top: 1px solid var(--card-border);
-  padding: 36px 24px calc(36px + env(safe-area-inset-bottom, 0px)); background: #060812;
+  padding: 36px 24px calc(36px + env(safe-area-inset-bottom, 0px)); background: #0b1027;
 }
 .footer-grid {
   max-width: 1092px; margin: 0 auto; display: flex;
@@ -1965,7 +1965,7 @@ footer {
   height: 48px;
   border-radius: 50%;
   border: 0;
-  background: rgba(13, 18, 38, 0.9);
+  background: rgba(20, 28, 64, 0.92);
   backdrop-filter: blur(12px);
   color: var(--teal);
   display: grid;
@@ -2030,7 +2030,7 @@ footer {
   gap: 10px;
   padding: 12px 20px;
   border-radius: 10px;
-  background: rgba(13, 18, 38, 0.96);
+  background: rgba(20, 28, 64, 0.96);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(104, 182, 186, 0.45);
   color: var(--text);
@@ -2117,7 +2117,7 @@ footer {
     max-height: calc(100dvh - 76px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #090c19; border-bottom: 1px solid var(--card-border);
+    background: var(--bg); border-bottom: 1px solid var(--card-border);
     transform-origin: top center;
     opacity: 0;
     visibility: hidden;
