@@ -30,7 +30,7 @@ Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML
 ### 🔤 Çok Katmanlı Tipografi
 Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` olarak sunulur:
 - **Marka & Hero Başlığı:** `Archivo` 800, geniş kesim (%118) (Cesur ve heykelsi stüdyo kimliği)
-- **Bölüm Başlıkları & 3D Butonlar:** `Syne` (Geniş açılı, fütüristik espor karakteri)
+- **Bölüm Başlıkları & 3D Butonlar:** `Archivo` 800 (bölüm başlıkları geniş kesim; kart başlıkları ve arayüz yazıları aynı dosyanın normal genişlik kesimi)
 - **Teknik HUD, Sayılar & Etiketler:** `Space Mono` (`// 01`, `Kayıtlar Açık`, tarih kutuları)
 - **Gövde & Okuma Metinleri:** `Plus Jakarta Sans` (Yüksek okunabilirlik ve modern geometrik anatomi)
 
@@ -178,10 +178,9 @@ API, tabloda düz PIN, düz token veya tam öğrenci numarası beklemez: `TokenH
 
 - **Yazı Tipleri:**
   - [Archivo](https://fonts.google.com/specimen/Archivo) (Omnibus-Type)
-  - [Syne](https://fonts.google.com/specimen/Syne) (Lucas Descroix / Bonjour Monde)
   - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (Tokotype)
   - [Space Mono](https://fonts.google.com/specimen/Space+Mono) (Colophon Foundry)
-  - Lisans metinleri `site/fonts/` içinde: dört font da SIL Open Font License 1.1 (`*-OFL.txt`). Font dosyaları bu
+  - Lisans metinleri `site/fonts/` içinde: üç font da SIL Open Font License 1.1 (`*-OFL.txt`). Font dosyaları bu
     lisansa tabidir; depodaki MIT lisansı fontları kapsamaz. Depo herkese açık olduğu için yalnızca açık lisanslı
     (OFL) font eklenmelidir: Fontshare/ITF gibi "yeniden dağıtılamaz" lisanslı fontlar repoya konmaz.
 - **İkonlar:** [Lucide Icons](https://lucide.dev/) (ISC Lisansı)

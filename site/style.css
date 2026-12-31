@@ -536,7 +536,7 @@ html.light-mode .hero-alt-link a:hover { color: var(--navy); }
 .sec-head {
   display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px;
 }
-.sec-head h2 { font-size: var(--fs-2xl); letter-spacing: 0.005em; line-height: 1.22; }
+.sec-head h2 { font-family: var(--font-display); font-size: var(--fs-2xl); letter-spacing: -0.01em; line-height: 1.22; }
 .lead { color: var(--muted); max-width: 640px; margin: 0 0 28px; }
 
 /* Scroll Animasyonu: Keskin, Çevik Tek-Geçişli Ritim (Ağır Çift Kayma Yok) */

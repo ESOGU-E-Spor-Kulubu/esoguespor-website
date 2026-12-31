@@ -813,7 +813,7 @@ footer.pass-footer,
   margin-bottom: 10px;
 }
 .kvkk-card h1 {
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.6vw, 2.45rem);
   line-height: 1.15;
   color: var(--text);
