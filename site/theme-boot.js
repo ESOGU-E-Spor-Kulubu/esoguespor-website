@@ -56,7 +56,7 @@
 
   if (tema !== 'none') {
     var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = '/themes.css?v=b43bcaf5'; l.setAttribute('blocking', 'render');
+    l.rel = 'stylesheet'; l.href = '/themes.css?v=58dc13f7'; l.setAttribute('blocking', 'render');
     document.head.appendChild(l);
   }
 })();

@@ -264,6 +264,30 @@
   addEventListener('touchcancel', function () { dok = null; }, { passive: true });
 })();
 
+/* Yukarı düğmesi: ilk ekran geçilince çıkar, halkası sayfada inilen oran kadar dolar, basınca doğrudan en başa götürür */
+(function () {
+  'use strict';
+  var dugme = document.querySelector('.yukari'); if (!dugme) return;
+  var kok = document.documentElement, dolan = dugme.querySelector('.dolan'), serit = document.querySelector('.gecis'), sira = 0;
+  function yenile() {
+    sira = 0;
+    var yol = kok.scrollHeight - innerHeight, gor = scrollY > 420 && yol > innerHeight * .75;
+    /* telefonda duyuru sekmeleri düğmenin yerine denk gelir; o sırada çekilir */
+    if (gor && serit) {
+      var s = serit.getBoundingClientRect(), y = dugme.offsetTop;
+      if (s.right > dugme.offsetLeft && s.top < y + dugme.offsetHeight + 8 && s.bottom > y - 8) gor = false;
+    }
+    dugme.classList.toggle('gorunur', gor);
+    dolan.style.setProperty('--kalan', yol > 0 ? (100 - Math.min(1, Math.max(0, scrollY / yol)) * 100).toFixed(1) : '100');
+  }
+  function iste() { if (!sira) sira = requestAnimationFrame(yenile); }
+  addEventListener('scroll', iste, { passive: true }); addEventListener('resize', iste); yenile();
+  dugme.addEventListener('click', function () {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    var ana = document.getElementById('icerik'); if (ana) ana.focus({ preventScroll: true }); /* düğme gizlenince klavye odağı kaybolmasın */
+  });
+})();
+
 /* Ekipler: tıklanan açılır, diğerleri kapanır; biri hep açık kaldığı için düzen zıplamaz */
 (function () {
   'use strict';
