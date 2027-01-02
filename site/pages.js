@@ -136,8 +136,9 @@
       var durum = gecti ? 'Tamamlandı' : saatli && ms <= 0 ? 'Şu an oynanıyor' : fark === 0 ? (saatli ? 'Bugün ' + saat.format(t) : 'Bugün') : fark === 1 ? 'Yarın' : fark + ' gün kaldı';
       return { e: e, t: t, k: anahtar(t), saatli: saatli, gecti: gecti, durum: durum, o: e.gameCode || 'gen' };
     }).filter(function (x) { return !isNaN(x.t); }).sort(function (a, b) { return a.t - b.t; });
-    var siradaki = olaylar.find(function (x) { return !x.gecti; }), ilk = siradaki || olaylar[olaylar.length - 1];
-    var ay = ilk ? new Date(ilk.t.getFullYear(), ilk.t.getMonth(), 1) : new Date(simdi.getFullYear(), simdi.getMonth(), 1), oyun = '', gun = '';
+    var siradaki = olaylar.find(function (x) { return !x.gecti; });
+    /* takvim hep içinde bulunulan ayla açılır; etkinlik başka aydaysa altındaki düğme o aya götürür */
+    var ay = new Date(simdi.getFullYear(), simdi.getMonth(), 1), oyun = '', gun = '';
     $('sakin').hidden = !!siradaki;
 
     var takvimBagi = function (x) {
