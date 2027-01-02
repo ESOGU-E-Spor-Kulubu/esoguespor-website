@@ -137,6 +137,21 @@ Duyurular ve etkinlikler tek bir merkezden, `site/data.js` dosyasından yönetil
 
 *Not: Takvim ayrı bir sayfadadır (`/etkinlikler`, `site/etkinlikler.html`) ve her zaman görünür; ana sayfada yalnızca yaklaşan etkinlik varken hero'da "Sıradaki etkinlik" kartı çıkar. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa listenin başında kısa bir bilgi kutusu çıkar. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
 
+### Asistanın Yanıtları (`KNOWLEDGE`)
+
+Sağ alttaki Kulüp Asistanı, `site/data.js` sonundaki `KNOWLEDGE` listesinden yanıt verir. Yeni bir soru eklemek için ilgili konuya bir nesne ekleyin:
+
+```javascript
+{
+  q: ["Kulüp odası hangi gün açık?", "odaya ne zaman gelebilirim"], // İlki başlık olur, ötekiler aynı sorunun farklı soruluşları
+  keys: ["oda açık"],                                              // (opsiyonel) Bu sözcüklerin hepsi geçerse yanıt öne çıkar
+  a: "Yanıt metni.",
+  links: ["takvim", "eposta"]                                       // (opsiyonel) Yanıtın altındaki düğmeler
+}
+```
+
+*Not: Yanıtlar "siz" diliyle ve resmi bir üslupla yazılır. İşletme, etkinlik ve duyuru yanıtları ilgili listelerden kendiliğinden güncellenir. Bir bilgi netleşince ("henüz açıklamadık" yazan yanıtlar) buradan değiştirin. Alanların tamamı dosyadaki açıklamada yer alır.*
+
 ### Katılım Bağlantıları ve Yönetim Kurulu
 
 - `MEMBER_SIGNUP_URL`: Üye kaydı formu hazır olduğunda adresini buraya yazın. Boş kaldığı sürece "Üye Kaydı" butonları gizlenir ve yerine "yakında" notu görünür.

@@ -1,6 +1,6 @@
 /* ==========================================================================
    ESOGÜ E-SPOR — Sıfır API Maliyetli Yerel Kulüp Asistanı (assistant.js)
-   - Yalnızca data.js içindeki gerçek verilerden yanıt üretir (0 halüsinasyon)
+   - Yalnızca data.js'ten yanıt üretir: bilgi bankası (KNOWLEDGE), SSS, işletme, etkinlik ve duyuru listeleri
    - %100 CSP & XSS uyumlu: yalnızca createElement + textContent kullanır
    ========================================================================== */
 (function () {
@@ -39,19 +39,6 @@
       .replace(/[^a-z0-9\s@.&/-]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-  }
-
-  function tokenize(text) {
-    const STOP = new Set([
-      've', 'ile', 'bir', 'bu', 'su', 'o', 'da', 'de', 'mi', 'mu', 'icin',
-      'gibi', 'daha', 'cok', 'var', 'yok', 'ne', 'nasil', 'nerede', 'hangi',
-      'kim', 'kadar', 'ben', 'sen', 'biz', 'siz', 'ama', 'fakat', 'ya', 'veya',
-      'olan', 'olarak', 'olur', 'olabilir', 'edebilir', 'yapilir', 'veriliyor',
-      'misin', 'musun', 'miyim', 'muyum', 'neler'
-    ]);
-    return norm(text)
-      .split(/\s+/)
-      .filter(w => w.length >= 2 && !STOP.has(w));
   }
 
   function getSponsors() {
@@ -111,12 +98,12 @@
     const perks = Array.isArray(sp.perk) ? sp.perk : (sp.perk ? [String(sp.perk)] : []);
     const actions = [];
     if (sp.id) {
-      actions.push({ label: 'Detayları Gör', href: `/sponsorlar#${encodeURIComponent(String(sp.id))}`, primary: true });
+      actions.push({ label: 'Ayrıntılar', href: `/sponsorlar#${encodeURIComponent(String(sp.id))}`, primary: true });
     } else {
       actions.push({ label: 'Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true });
     }
     if (sp.mapUrl) {
-      actions.push({ label: 'Haritada Aç', href: sp.mapUrl, external: true });
+      actions.push({ label: 'Haritada Göster', href: sp.mapUrl, external: true });
     }
     if (sp.url) {
       actions.push({ label: 'Web / Instagram', href: sp.url, external: true });
@@ -135,361 +122,497 @@
     };
   }
 
-  // 5 katmanlı deterministik yanıt motoru
+  // Bilgi bankasındaki "links" anahtarlarının düğme karşılıkları
+  const LINKS = {
+    uye: () => (memberSignupUrl()
+      ? { label: 'Üyelik Formu', href: memberSignupUrl(), external: true }
+      : { label: 'Katılım Yolları', href: '/#katil' }),
+    ekip: () => ({ label: 'Ekip Başvuru Formu', href: teamApplyUrl(), external: true }),
+    katil: () => ({ label: 'Katılım Yolları', href: '/#katil' }),
+    whatsapp: () => ({ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true }),
+    sesli: () => ({ label: 'Sesli Kanal', href: '/sesli-kanal', external: true }),
+    instagram: () => ({ label: 'Instagram', href: 'https://www.instagram.com/esogu_espor/', external: true }),
+    x: () => ({ label: 'X', href: 'https://x.com/esoguespor', external: true }),
+    linkedin: () => ({ label: 'LinkedIn', href: 'https://www.linkedin.com/company/esoguespor/', external: true }),
+    eposta: () => ({ label: 'E-posta Gönder', href: 'mailto:iletisim@esoguespor.org' }),
+    iletisim: () => ({ label: 'İletişim Kanalları', switchTab: 'contact' }),
+    pass: () => ({ label: 'Player Pass Sayfası', href: '/pass' }),
+    isletmeler: () => ({ label: 'Anlaşmalı İşletmeler', href: '/sponsorlar' }),
+    isbirligi: () => ({ label: 'İş Birliği Detayları', href: '/sponsorlar#isbirligi' }),
+    takvim: () => ({ label: 'Etkinlik Takvimi', href: '/etkinlikler' }),
+    duyurular: () => ({ label: 'Duyurular', href: '/#duyurular' }),
+    oyunlar: () => ({ label: 'Odak Oyunlar', href: '/#oyunlar' }),
+    hakkimizda: () => ({ label: 'Hakkımızda', href: '/hakkimizda' }),
+    sss: () => ({ label: 'Sıkça Sorulan Sorular', href: '/hakkimizda#sss' }),
+    linkler: () => ({ label: 'Tüm Bağlantılar', href: '/linkler' }),
+    kvkk: () => ({ label: 'KVKK Metni', href: '/kvkk' }),
+    dosya: () => (getDeckUrl() ? { label: 'Sponsorluk Dosyası (PDF)', href: getDeckUrl(), external: true } : null),
+    optimi: () => ({ label: 'optimi.gg', href: 'https://optimi.gg', external: true })
+  };
+  function buildActions(keys) {
+    const list = (keys || []).map(k => (LINKS[k] ? LINKS[k]() : null)).filter(Boolean);
+    return list.map((a, i) => (i === 0 ? Object.assign({ primary: true }, a) : a));
+  }
+
+  // --------------------------------------------------------------------------
+  // Soru eşleştirme: her soruluş biçimi sözcük sözcük karşılaştırılır. Ekler, yaygın kısaltmalar ve küçük yazım
+  // hataları tolere edilir; az geçen (ayırt edici) sözcükler daha ağır basar.
+  // --------------------------------------------------------------------------
+  const PHRASES = [
+    [/\be[- ]?(spor|posta)/g, 'e$1'],
+    [/\bleague of legends?\b/g, 'lol'],
+    [/\bteamfight( tactics)?\b/g, 'tft'],
+    [/\bis ?birlig/g, 'isbirlig'],
+    [/\bplayer ?pass?\b/g, 'pass'],
+    [/\b(wp|wpp|watsap|whatsap|watsapp|vatsap|whatsup)\b/g, 'whatsapp'],
+    [/\bwhats app\b/g, 'whatsapp'],
+    [/\b(insta|ig)\b/g, 'instagram'],
+    [/\b(e?mail|mail)(?=[a-z]*\b)/g, 'eposta'],
+    [/\b(valo|valorent)(?=[a-z]{0,3}\b)/g, 'valorant'],
+    [/\b(ss|screenshot)\b/g, 'ekran goruntusu'],
+    [/\b(sifre|parola)/g, 'pin'],
+    [/\bkaydi|\bkaydol|\bkayd(?=[a-z])/g, 'kayit '],
+    [/\bucretsiz|\bbedava|\bbeles\b|\bkac para\b|\bparali\b/g, 'ucret'],
+    [/\bnezaman\b/g, 'ne zaman'],
+    [/\bekipman/g, 'donanim'],
+    [/([iu])yo(?=s|m|n|\b)/g, '$1yor'],
+    [/\bnerde/g, 'nerede'],
+    [/\bn[ae]p(?=[iau])/g, 'ne yap'],
+    [/\bcs( ?go| ?2)?\b/g, 'cs2'],
+    [/\bdark ?mode?\b/g, 'karanlik mod'],
+    [/\b(naber|nasilsin|napiyorsun|ne haber)\b/g, 'merhaba'],
+    [/\b(pc|laptop|bilgisayar)/g, 'bilgisayar'],
+    [/\b(net|internet) ?(kafe|cafe)/g, 'internet kafe'],
+    [/\bcafe/g, 'kafe'],
+    [/\b(ogu|osmangazi)\b/g, 'esogu'],
+    [/\banladolu\b/g, 'anadolu'],
+    [/\btelim\b/g, 'telefonum']
+  ];
+  // Tek başına anlam taşımayan sözcükler
+  const SKIP = new Set(('ve ile bir bi bu su o da de ki mi mu misin misiniz musun musunuz miyim muyum miyiz icin gibi ama fakat ya veya peki acaba ' +
+    'lutfen yani iste hani sey ben sen biz siz bana beni benim sana size sizin bizim onun merhaba selam selamlar hocam kanka abi arkadaslar ' +
+    'simdi hemen tam olarak the is a hakkinda ilgili dair ise eger cunku daha diye soyle soyler tesekkurler biraz artik hala falan filan').split(' '));
+  // Soruyu kuran ama konuyu belirlemeyen sözcükler (düşük ağırlık)
+  const WEAK = new Set(('en cok iyi ne nasil var yok hangi hangisi hangileri neler nedir olur oluyor olabilir olabilirim miydi istiyorum istiyoruz isterim yapmaliyim ' +
+    'yapabilirim yapabilir yapilir yapiyor yapiyorsunuz gerek gerekiyor lazim bilgi alabilir alabilirim edebilir ediyor verir kadar sizde kulup kulube kulubun ' +
+    'kulupte kulubunuz esogu espor kulubu yapmak etmek olmak musait mevcut ogrenmek').split(' '));
+
+  const WEAK_STEMS = new Set(['ol', 'yap', 'et', 'iste', 'gerek', 'kulup', 'ver']);
+  const isWeak = w => WEAK.has(w) || WEAK_STEMS.has(stem(w));
+  // Soru sözcükleri: yanıtı ayırt eder ama tek başına eşleşme saydırmaz ("2+2 kaç eder" kulüp sorusu değildir)
+  const ASKING = new Set('kac kacta kacinci nerede nereden nereye neresi nerde kim kime kimler kimin neden niye zaman bugun yarin'.split(' '));
+
+  function prep(raw) {
+    let t = norm(raw);
+    PHRASES.forEach(([re, to]) => { t = t.replace(re, to); });
+    const words = t.replace(/[^a-z0-9%]+/g, ' ').trim().split(' ').filter(Boolean);
+    return Array.from(new Set(words.filter(w => !SKIP.has(w) && !/^(mi|mu)[a-z]{0,5}$/.test(w) && (w.length > 1 || w === 'x'))));
+  }
+  // Türkçe ekleri kabaca ayırır: odanız/odası → oda, ulaşabilirim/ulaşırım → ulaş
+  const VERB = /(?:l[ae]n|[iu]l|[iu]?n)?(?:y?[ae]bil|m[ae](?=d|m|y|z)|m[iu](?=yor))?(?:[iu]?yor|[iuae]r|y?[ae]ca[kg]|y?[ae]c[ae]|[iu]?c[ae]|m[ae]l[iy]|d[iu]|t[iu]|m[iu]s|s[ae]|y?[ae]|m[ae])(?:y?[iu]m|y?[iu]z|s[iu]n|s[iu]n[iu]z|n[iu]z|l[ae]r|m|k|n)?$/;
+  const NOUN = /(?:l[iu][kg]|l[ae]r|[iu]?m[iu]z|[iu]?n[iu]z|[iu]m|[iu]n|s[iu]|y?[iu]|y?[ae]|n?[dt][ae]|n?[dt][ae]n|n?[iu]n|y?l[ae]|m|n)$/;
+  const stemCache = new Map();
+  function stem(w) {
+    if (stemCache.has(w)) return stemCache.get(w);
+    let s = w.replace(/m[ae]k$/, '');
+    const verb = /yor|[ae]bil|[ae]ca[kg]|m[ae]l[iy]|[iu]r[iu]|[iuae]r$|d[iu](m|k|n|niz|nuz|lar|ler)?$|s[ae]m$|[iu]c[ae][mnkz]$/.test(w) && !ASKING.has(w);
+    if (s === w && verb) {
+      const v = w.replace(VERB, '');
+      if (v.length >= 2) s = v;
+    }
+    if (s === w && !ASKING.has(w)) {
+      for (let i = 0; i < 4; i++) {
+        const cut = s.replace(NOUN, '');
+        if (cut === s || cut.length < 3) break;
+        s = cut;
+      }
+    }
+    s = s.replace(/g$/, 'k').replace(/b$/, 'p').replace(/d$/, 't');
+    stemCache.set(w, s);
+    return s;
+  }
+  // Aynı şeyi anlatan sözcükler. Her satır bir küme; sözcüğün başı tutması yeterli ("ucret" → ücreti, ücretli)
+  const SYNONYMS = [
+    'ucret para fiyat odeme oduyor odeniyor odeyecek aidat bedel',
+    'kayit uye katil yazilmak yaziliyor basvur gir',
+    'isletme mekan yerler yer dukkan nokta',
+    'konus ulas iletisim gorus irtibat',
+    'yemek yiye yiyebil restoran tatli karnim acik doyur',
+    'fare mouse klavye kulaklik mousepad donanim',
+    'birak ayril iptal sonlandir vazgec',
+    'rank seviye elo demir bronz gumus gold altin platin elmas iron silver diamond immortal radiant master acemi',
+    'robot bot yapay chatgpt',
+    'bilgiler bilgim veri kisisel',
+    'yaklasan onumuzdeki planlanan siradaki sonraki gelecek',
+    'arkadas kardes baskasi sevgili adam',
+    'bolum fakulte sinif muhendis hazirlik lisans',
+    'karanlik koyu dark parlak aydinlik gece mod',
+    'vize final but sinav',
+    'kaybet kayip cal',
+    'tasarim tasarla afis grafik poster logo',
+    'baskan yonetici yonetim',
+    'kabul tani uygula',
+    'haber duyuru bildirim',
+    'yardim destek gonullu',
+    'sec secil secme kadro roster',
+    'mezun bitir',
+    'kisi kisilik ogrenci uye',
+    'sil sildir',
+    'foto fotograf'
+  ].map(s => s.split(' '));
+  const groupCache = new Map();
+  function groupsOf(w) {
+    if (!groupCache.has(w)) {
+      groupCache.set(w, SYNONYMS.reduce((acc, list, i) => {
+        if (list.some(s => w === s || (s.length >= 3 && w.startsWith(s) && w.length - s.length <= 7))) acc.push(i);
+        return acc;
+      }, []));
+    }
+    return groupCache.get(w);
+  }
+  // Ünsüz yumuşaması (kayıt/kaydı, kitap/kitabı) eşleşmeyi bozmasın
+  const soft = w => w.replace(/d/g, 't').replace(/b/g, 'p').replace(/g/g, 'k');
+
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let before = [];
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], before[j - 2] + 1);
+      }
+      before = prev;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  const simCache = new Map();
+  // İki sözcüğün benzerliği: 0–1
+  function similarity(a, b) {
+    if (a === b) return 1;
+    const key = a + '|' + b;
+    const hit = simCache.get(key);
+    if (hit !== undefined) return hit;
+    const x = soft(a);
+    const y = soft(b);
+    const short = Math.min(x.length, y.length);
+    const long = Math.max(x.length, y.length);
+    let out = 0;
+    if (/\d/.test(a + b)) out = 0;
+    else if (x === y) out = 0.98;
+    else {
+      let c = 0;
+      while (c < short && x[c] === y[c]) c++;
+      if (c === short && short >= 3) out = long - short <= (short === 3 ? 3 : short === 4 ? 4 : 8) ? 0.92 : 0;
+      else if (c >= 5 && c / short >= 0.7) out = 0.84;
+      else if (c === 4 && short <= 6) out = 0.72;
+      const sx = stem(a);
+      const sy = stem(b);
+      if (out < 0.94 && sx === sy && sx.length >= 2) out = 0.94;
+      else if (out < 0.9 && Math.min(sx.length, sy.length) >= 3 && Math.abs(sx.length - sy.length) === 1 && (sx.startsWith(sy) || sy.startsWith(sx))) out = 0.9;
+      if (out < 0.8 && short >= 6 && x[0] === y[0]) {
+        const head = y.length > x.length ? y.slice(0, x.length) : y;
+        const max = short >= 9 ? 2 : 1;
+        if (editDistance(x, y, max) <= max) out = 0.8;
+        else if (x.length >= 6 && y.length > x.length && editDistance(x, head, 1) <= 1) out = 0.76;
+      }
+    }
+    if (out < 0.78 && groupsOf(a).some(g => groupsOf(b).includes(g))) out = 0.78;
+    simCache.set(key, out);
+    return out;
+  }
+
+  // Bilgi bankası + SSS tek dizinde toplanır; ilk soruda bir kez kurulur
+  let kbIndex = null;
+  function getIndex() {
+    if (kbIndex) return kbIndex;
+    const items = [];
+    const bank = typeof KNOWLEDGE !== 'undefined' && Array.isArray(KNOWLEDGE) ? KNOWLEDGE : [];
+    bank.forEach(group => ((group && group.items) || []).forEach(it => {
+      const q = [].concat((it && it.q) || []).filter(Boolean);
+      if (q.length) items.push({ topic: group.topic, q, keys: [].concat(it.keys || []), a: it.a || '', links: it.links || [], live: it.live || '', weight: 1 });
+    }));
+    // Bankada aynen bulunan SSS soruları atlanır (bankanın resmi dilli yanıtı gösterilir);
+    // SSS'ye sonradan eklenenler bankaya ayrıca yazılmasa da yanıtlanır
+    const known = new Set([].concat(...items.map(it => it.q)).map(norm));
+    getFaqs().filter(f => !known.has(norm(f.q))).forEach(f => items.push({ topic: '', q: [f.q], keys: [], a: f.a, links: ['sss'], live: '', weight: 0.94 }));
+    const seen = new Map();
+    items.forEach(it => {
+      it.forms = it.q.map(prep).filter(f => f.length);
+      it.keySets = it.keys.map(prep).filter(f => f.length);
+      const stems = new Set();
+      it.forms.forEach(f => f.forEach(w => stems.add(stem(w))));
+      stems.forEach(s => seen.set(s, (seen.get(s) || 0) + 1));
+    });
+    const total = Math.log(items.length + 1);
+    const weigh = w => {
+      if (w === 'nasil' || w === 'hangi') return 0.35;
+      if (isWeak(w)) return 0.22;
+      if (ASKING.has(w)) return 0.45;
+      const n = seen.get(stem(w)) || 0;
+      return n ? Math.max(0.4, Math.min(1, Math.log((items.length + 1) / n) / total + 0.12)) : 0.55;
+    };
+    kbIndex = { items, weigh };
+    return kbIndex;
+  }
+
+  // Soruyu dizindeki bütün soruluş biçimleriyle karşılaştırıp puana göre sıralar
+  function rankItems(rawQuery) {
+    const { items, weigh } = getIndex();
+    const qWords = prep(rawQuery);
+    if (!qWords.length) return [];
+    const qWeights = qWords.map(weigh);
+    const qTotal = qWeights.reduce((a, b) => a + b, 0);
+    const topicCount = qWords.filter(w => !isWeak(w) && !ASKING.has(w)).length;
+    const ranked = [];
+    items.forEach(item => {
+      let best = 0;
+      let bestForm = null;
+      let share = 0;
+      const reach = qWords.map(() => 0);
+      item.forms.forEach(form => {
+        let hitQ = 0;
+        let strong = 0;
+        const covered = form.map(() => 0);
+        qWords.forEach((w, i) => {
+          let top = 0;
+          form.forEach((f, j) => {
+            const s = similarity(w, f);
+            if (s > top) top = s;
+            if (s > covered[j]) covered[j] = s;
+          });
+          hitQ += top * qWeights[i];
+          if (top > reach[i]) reach[i] = top;
+          if (top >= 0.76 && !isWeak(w) && !ASKING.has(w)) strong += 1;
+        });
+        // Yalnızca "ne, nasıl, var" gibi sözcükler tutuyorsa eşleşme sayılmaz (sorunun tamamı öyle değilse)
+        if (!strong && qWords.some(w => !isWeak(w) && !ASKING.has(w))) return;
+        let hitF = 0;
+        let fTotal = 0;
+        form.forEach((f, j) => { const w = weigh(f); fTotal += w; hitF += covered[j] * w; });
+        const p = hitQ / qTotal;
+        const r = hitF / fTotal;
+        const score = p + r ? (2 * p * r) / (p + r) : 0;
+        if (score > best) { best = score; bestForm = form; share = topicCount ? strong / topicCount : 1; }
+      });
+      // Sorudaki sözcüklerin konunun öteki soruluş biçimlerinde geçmesi de puan kazandırır
+      const cover = reach.reduce((acc, s, i) => acc + s * qWeights[i], 0) / qTotal;
+      let score = (best * 0.75 + cover * 0.25) * item.weight;
+      // Anahtar sözcükler: hepsi geçiyorsa puan, geçen sözcük sayısıyla artar
+      item.keySets.forEach(set => {
+        let sum = 0;
+        for (const k of set) {
+          const top = Math.max(...qWords.map(w => similarity(w, k)));
+          if (top < 0.78) return;
+          sum += top * (isWeak(k) ? 0.5 : 1);
+        }
+        const s = Math.min(0.92, 0.46 + 0.11 * sum + cover * 0.16);
+        if (s > score) { score = s; bestForm = set; share = 1; }
+      });
+      if (score > 0 && bestForm) ranked.push({ item, score, form: bestForm, share });
+    });
+    return ranked.sort((a, b) => b.score - a.score);
+  }
+
+  const firstPerk = sp => (Array.isArray(sp.perk) ? sp.perk[0] : sp.perk) || '';
+  const perkLine = sp => `${sp.shortName || sp.name}${sp.area ? ` (${sp.area})` : ''}${firstPerk(sp) ? ': ' + firstPerk(sp) : ''}`;
+  const percents = sp => (String([].concat(sp.perk || []).join(' ')).match(/%\s?\d+/g) || []).map(s => Number(s.replace(/\D/g, '')));
+  const eventLine = ev => {
+    const d = new Date(ev.date);
+    const day = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const hour = /T\d/.test(ev.date) ? ' ' + String(ev.date).slice(11, 16) : '';
+    return `${day}${hour}: ${ev.title}${ev.place ? ', ' + ev.place : ''}${ev.organizer ? ` (düzenleyen: ${ev.organizer})` : ''}`;
+  };
+
+  // Yanıttaki {isletme}, {passIsletme}, {oran} alanlarını güncel listeden doldurur
+  function fillText(text) {
+    const all = getSponsors();
+    const local = all.filter(sp => !sp.promoCode);
+    const nums = local.reduce((acc, sp) => acc.concat(percents(sp)), []);
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    return String(text || '')
+      .replace(/\{isletme\}/g, String(all.length))
+      .replace(/\{passIsletme\}/g, String(local.length))
+      .replace(/\{oran\}/g, nums.length ? (min === max ? `%${min}` : `%${min}–${max}`) : 'özel');
+  }
+
+  // Yanıtı data.js'teki güncel listelerden üreten konular
+  function buildLive(item) {
+    const [kind, arg] = item.live.split(/:(.+)/);
+    const all = getSponsors();
+    if (kind === 'events' || kind === 'past') {
+      const upcoming = getUpcomingEvents();
+      const list = kind === 'events'
+        ? upcoming
+        : (typeof EVENTS !== 'undefined' && Array.isArray(EVENTS) ? EVENTS : [])
+            .filter(ev => ev && ev.date && !upcoming.includes(ev) && !Number.isNaN(new Date(ev.date).getTime()))
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (!list.length) return null;
+      return {
+        text: kind === 'events' ? `Takvimde ${list.length} yaklaşan etkinlik bulunmaktadır:` : 'Takvimdeki geçmiş etkinlikler:',
+        bullets: list.slice(0, 5).map(eventLine)
+      };
+    }
+    if (kind === 'announcements') {
+      const list = getAnnouncements();
+      return list.length ? { text: 'Yayındaki duyurular:', bullets: list.slice(0, 5).map(a => a.title) } : null;
+    }
+    if (kind === 'partners' && all.length) {
+      const more = all.length > 10 ? [`ve ${all.length - 10} işletme daha`] : [];
+      return {
+        text: `Şu anda ${all.length} anlaşmalı işletme ve markamız bulunmaktadır. İşletmenin adını yazarak konumunu ve avantajını görüntüleyebilirsiniz.`,
+        bullets: all.slice(0, 10).map(perkLine).concat(more)
+      };
+    }
+    if (kind === 'best') {
+      const scored = all.map(sp => ({ sp, n: Math.max(0, ...percents(sp)) })).filter(x => x.n).sort((a, b) => b.n - a.n);
+      if (!scored.length) return null;
+      return { text: `En yüksek indirim oranı ${scored[0].sp.shortName || scored[0].sp.name} işletmesindedir. İlk üç işletme:`, bullets: scored.slice(0, 3).map(x => perkLine(x.sp)) };
+    }
+    if (kind === 'codes' || kind === 'category') {
+      const list = all.filter(sp => (kind === 'codes' ? sp.promoCode : norm(sp.category) === norm(arg)));
+      if (!list.length) return null;
+      if (list.length === 1) return buildSponsorReply(list[0]);
+      return { text: `${list.length} seçenek bulunmaktadır:`, bullets: list.map(sp => perkLine(sp) + (sp.promoCode ? ` (kod: ${sp.promoCode})` : '')) };
+    }
+    if (kind === 'partner') {
+      const sp = all.find(s => s.id === arg);
+      return sp ? buildSponsorReply(sp) : null;
+    }
+    if (kind === 'sponsorship') {
+      return {
+        text: 'Player Pass indirimi, turnuva ve etkinlik desteği ya da online indirim kodu üzerinden iş birliği yapılabilir. Doğrudan sponsorluk ekibimize e-posta gönderebilirsiniz.',
+        copyValue: 'sponsor@esoguespor.org',
+        copyLabel: 'Sponsorluk E-postası',
+        actions: [
+            { label: 'E-posta Gönder', href: 'mailto:sponsor@esoguespor.org', primary: true },
+            ...(getDeckUrl() ? [LINKS.dosya()] : []),
+            LINKS.isbirligi()
+        ]
+      };
+    }
+    if (kind === 'topics') {
+      const bank = typeof KNOWLEDGE !== 'undefined' && Array.isArray(KNOWLEDGE) ? KNOWLEDGE : [];
+      return { followUps: bank.filter(g => g.items && g.items.length).map(g => g.items[0].q[0]) };
+    }
+    return null;
+  }
+
+  // Yanıtın altında önerilecek sorular: önce soruya yakın olanlar, sonra aynı konudan komşular
+  function suggestions(item, ranked) {
+    const { items } = getIndex();
+    const near = ranked.filter(r => r.item !== item && r.item.topic && r.score >= 0.45).slice(0, 2).map(r => r.item);
+    const same = items.filter(it => it.topic && it.topic === item.topic);
+    const at = same.indexOf(item);
+    const next = same.slice(at + 1).concat(same.slice(0, Math.max(at, 0)));
+    return Array.from(new Set(near.concat(next))).filter(it => it !== item).slice(0, 3).map(it => it.q[0]);
+  }
+
+  function buildItemReply(item, ranked) {
+    const live = item.live ? buildLive(item) : null;
+    const reply = Object.assign({
+      title: item.q[0],
+      text: fillText(item.a),
+      actions: buildActions(item.links),
+      followUps: suggestions(item, ranked)
+    }, live || {});
+    if (!live && /iletisim@esoguespor\.org/.test(reply.text)) {
+      reply.copyValue = 'iletisim@esoguespor.org';
+      reply.copyLabel = 'Genel İletişim';
+    }
+    return reply;
+  }
+
+  const startsWord = (words, stem) => Boolean(stem) && words.some(w => w === stem || (stem.length >= 3 && w.startsWith(stem)));
+
+  // Sorudaki işletme adı (ör. "leo", "pizzamax'ta indirim")
+  function findNamedSponsor(words, text) {
+    return getSponsors().find(sp => {
+      const names = [sp.shortName, sp.name, String(sp.id || '').replace(/-/g, ' ')].map(norm).filter(Boolean);
+      return names.some(n => ` ${text}`.includes(' ' + n)) ||
+        names.some(n => n.split(' ').length > 1 && ` ${text}`.includes(' ' + n.split(' ').slice(0, 2).join(' '))) ||
+        names.some(n => n.split(' ')[0].length >= 3 && startsWord(words, n.split(' ')[0]));
+    });
+  }
+
+  // Yanıt sırası: selamlama → işletme adı → semt → bilgi bankası → yakın sorular → dürüst yedek yanıt
   function generateReply(rawQuery) {
     const q = norm(rawQuery);
     if (!q) return null;
+    const words = q.replace(/[^a-z0-9]+/g, ' ').trim().split(' ');
+    const topical = prep(rawQuery).filter(w => !isWeak(w));
 
-    const allSponsors = getSponsors();
-    const allAnnouncements = getAnnouncements();
-    const upcomingEvents = getUpcomingEvents();
-    const allFaqs = getFaqs();
-    const deckUrl = getDeckUrl();
-
-    // 1. Selamlama & Teşekkür
-    if (/^(merhaba|selam|slm|sa|selamun aleykum|gunaydin|iyi gunler|iyi aksamlar|hey|hi|hello)\b/.test(q) && q.split(' ').length <= 4) {
-      return {
-        title: 'Merhaba!',
-        text: 'ESOGÜ E-Spor Kulübü asistanıyım. Üyelik, anlaşmalı işletmeler, indirim kodları, Player Pass, etkinlikler veya sponsorluk hakkında istediğini sorabilirsin.',
-        followUps: STARTER_CHIPS.slice(0, 4)
-      };
-    }
-    if (/^(tesekkur|tesekkurler|sagol|sag ol|eyvallah|eyw|harika|super)\b/.test(q) && q.split(' ').length <= 4) {
-      return {
-        title: 'Rica ederim!',
-        text: 'Başka merak ettiğin bir şey olursa buradayım. İstersen doğrudan İletişim Kanalları sekmesinden ekibimize de ulaşabilirsin.',
-        actions: [{ label: 'İletişim Kanalları', switchTab: 'contact' }]
-      };
-    }
-
-    // 2. Doğrudan Sponsor / İşletme Adı Eşleşmesi
-    const matchedSponsor = allSponsors.find(sp => {
-      const idNorm = norm(sp.id || '').replace(/-/g, ' ');
-      const nameNorm = norm(sp.name || '');
-      const shortNorm = norm(sp.shortName || '');
-      const firstToken = shortNorm.split(' ')[0] || '';
-      const idFirst = idNorm.split(' ')[0] || '';
-      if (shortNorm && q.includes(shortNorm)) return true;
-      if (nameNorm && q.includes(nameNorm)) return true;
-      if (idNorm && q.includes(idNorm)) return true;
-      if (firstToken && firstToken.length >= 3 && q.split(' ').some(t => t.startsWith(firstToken))) return true;
-      if (idFirst && idFirst.length >= 3 && q.split(' ').some(t => t.startsWith(idFirst))) return true;
-      return false;
-    });
-    if (matchedSponsor) {
-      return buildSponsorReply(matchedSponsor);
-    }
-
-    // 3. Kategori / Bölge Sponsor Filtresi
-    const areaMatches = allSponsors.filter(sp => {
-      const a = norm(sp.area || '');
-      return a && a.length >= 4 && q.includes(a);
-    });
-    if (areaMatches.length) {
-      return {
-        title: `${areaMatches[0].area} Bölgesindeki İşletmeler`,
-        text: `Bu bölgede ${areaMatches.length} anlaşmalı işletmemiz bulunuyor:`,
-        bullets: areaMatches.map(sp => {
-          const p = Array.isArray(sp.perk) ? sp.perk[0] : (sp.perk || '');
-          return `${sp.shortName || sp.name}${p ? ' — ' + p : ''}`;
-        }),
-        actions: [{ label: 'Tüm Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true }],
-        followUps: ['Player Pass nedir?', 'Ekipman indirimi var mı?']
-      };
-    }
-
-    const catRules = [
-      { keys: ['internet kafe', 'game center', 'oyun kafe', 'bilgisayar', 'pc'], cat: 'İnternet Kafe', label: 'İnternet Kafe Avantajları' },
-      { keys: ['ekipman', 'mouse', 'klavye', 'kulaklik', 'mousepad', 'promo', 'indirim kodu'], cat: 'Ekipman & Teknoloji', label: 'Ekipman & Teknoloji Partneri' },
-      { keys: ['yeme', 'yemek', 'pizza', 'waffle', 'hamburger', 'patates', 'restoran'], cat: 'Yeme & İçme', label: 'Yeme & İçme Avantajları' },
-      { keys: ['kahve', 'kafe', 'kutu oyunu', 'board game'], cat: 'Kafe', label: 'Kafe Avantajları' }
-    ];
-    for (const rule of catRules) {
-      if (rule.keys.some(k => q.includes(k))) {
-        const list = allSponsors.filter(sp => norm(sp.category || '') === norm(rule.cat));
-        if (list.length) {
-          if (list.length === 1) return buildSponsorReply(list[0]);
-          return {
-            title: rule.label,
-            text: `Bu kategoride ${list.length} anlaşmalı noktamız var:`,
-            bullets: list.map(sp => {
-              const p = Array.isArray(sp.perk) ? sp.perk[0] : (sp.perk || '');
-              return `${sp.shortName || sp.name} (${sp.area || 'Eskişehir'})${p ? ' — ' + p : ''}`;
-            }),
-            actions: [{ label: 'Anlaşmalı İşletmeler', href: '/sponsorlar', primary: true }],
-            followUps: ['Tüm anlaşmalı işletmeler', 'Player Pass nedir?']
-          };
-        }
-      }
-    }
-
-    // 4. Ağırlıklı Niyet (Intent) Puanlama
-    const intents = [
-      {
-        id: 'sponsor_inquiry',
-        score: [
-          ['sponsorluk', 5], ['sponsor olmak', 6], ['is birligi', 5], ['isbirligi', 5],
-          ['partnerlik', 5], ['reklam', 4], ['marka', 3], ['dosya', 3], ['sunum', 3], ['pdf', 3]
-        ],
-        reply: () => ({
-          title: 'Sponsorluk & İş Birliği',
-          text: 'ESOGÜ öğrencileriyle buluşan turnuva, forma, dijital içerik ve Player Pass anlaşmalı işletme iş birliklerine açığız. Doğrudan sponsorluk ekibimize e-posta gönderebilirsiniz.',
-          copyValue: 'sponsor@esoguespor.org',
-          copyLabel: 'Sponsorluk E-postası',
-          actions: [
-            { label: 'E-posta Gönder', href: 'mailto:sponsor@esoguespor.org', primary: true },
-            ...(deckUrl ? [{ label: 'Sponsorluk Dosyası (PDF)', href: deckUrl, external: true }] : []),
-            { label: 'İş Birliği Detayları', href: '/sponsorlar#isbirligi' }
-          ],
-          followUps: ['Anlaşmalı işletmeler & indirimler', 'İletişim kanalları']
-        })
-      },
-      {
-        id: 'partners_list',
-        score: [
-          ['anlasmali', 5], ['isletme', 4], ['indirim', 4], ['avantaj', 4], ['mekan', 3],
-          ['sponsorlar', 4], ['sponsor', 2], ['kod', 3], ['kampanya', 3]
-        ],
-        reply: () => ({
-          title: 'Anlaşmalı İşletmeler & Avantajlar',
-          text: `Şu anda ${allSponsors.length} anlaşmalı işletme ve markada ESOGÜ öğrencilerine özel avantajlarımız bulunuyor:`,
-          bullets: allSponsors.slice(0, 6).map(sp => {
-            const p = Array.isArray(sp.perk) ? sp.perk[0] : (sp.perk || '');
-            return `${sp.shortName || sp.name}${p ? ' — ' + p : ''}`;
-          }),
-          actions: [{ label: 'Tüm İşletmeleri Gör', href: '/sponsorlar', primary: true }],
-          followUps: ['Wraith Esports indirim kodu', 'İnternet kafe indirimleri', 'Player Pass nedir?']
-        })
-      },
-      {
-        id: 'pass',
-        score: [
-          ['player pass', 6], ['pass', 4], ['dijital kart', 5], ['uyelik karti', 5],
-          ['qr', 4], ['kart', 2], ['kimlik', 3]
-        ],
-        reply: () => ({
-          title: 'Dijital Player Pass',
-          text: 'Player Pass, anlaşmalı işletmelerde gösterdiğin QR doğrulamalı dijital üye kartıdır. Kısa üye kaydını dolduran ESOGÜ öğrencileri Üye Kartı, kulüpte görev alan ekip üyeleri Ekip Kartı alır.' +
-            (memberSignupUrl() ? '' : ' Üye kaydı açıldığında WhatsApp topluluğumuzdan duyuracağız.'),
-          actions: [
-            ...(memberSignupUrl()
-              ? [{ label: 'Üye Ol', href: memberSignupUrl(), external: true, primary: true }]
-              : [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }]),
-            { label: "Player Pass'i Aç", href: '/pass' },
-            { label: 'Anlaşmalı İşletmeler', href: '/sponsorlar' }
-          ],
-          followUps: ['Nasıl üye olurum?', 'Anlaşmalı işletmeler & indirimler']
-        })
-      },
-      {
-        id: 'events',
-        score: [
-          ['etkinlik', 4], ['turnuva', 4], ['takvim', 4], ['ne zaman', 3], ['yaklasan', 4],
-          ['watchparty', 4], ['gamenight', 4], ['bulusma', 3], ['mac', 2]
-        ],
-        reply: () => {
-          if (upcomingEvents.length) {
-            return {
-              title: 'Yaklaşan Turnuva & Etkinlikler',
-              text: `Takvimde ${upcomingEvents.length} yaklaşan etkinlik bulunuyor:`,
-              bullets: upcomingEvents.slice(0, 4).map(ev => `${ev.title} (${ev.game || 'Genel'}${ev.place ? ' · ' + ev.place : ''})`),
-              actions: [{ label: 'Takvime Git', href: '/etkinlikler', primary: true }],
-              followUps: ['Güncel duyurular', 'Nasıl üye olurum?']
-            };
-          }
-          return {
-            title: 'Yaklaşan Etkinlikler',
-            text: 'Şu an takvimde planlanmış yaklaşan bir etkinlik görünmüyor. Yeni turnuva ve buluşmalar açıklandığında WhatsApp topluluğumuzdan, Instagram’dan ve sitemizdeki Duyurular alanından anlık paylaşıyoruz.',
-            actions: [
-              { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true },
-              { label: 'Instagram', href: 'https://www.instagram.com/esogu_espor/', external: true }
-            ],
-            followUps: ['Güncel duyurular', 'Nasıl üye olurum?']
-          };
-        }
-      },
-      {
-        id: 'announcements',
-        score: [['duyuru', 5], ['haber', 4], ['guncel', 3], ['son gelisme', 4]],
-        reply: () => {
-          if (allAnnouncements.length) {
-            const top = allAnnouncements[0];
-            return {
-              title: top.title || 'Güncel Duyuru',
-              text: top.text || 'En güncel duyurularımızı ana sayfadaki Duyurular bölümünden takip edebilirsin.',
-              badges: top.tag ? [top.tag] : [],
-              actions: [
-                ...(top.link ? [{ label: top.linkText || 'Detaylar', href: top.link, external: /^https?:|^\//.test(top.link), primary: true }] : []),
-                { label: 'Duyurulara Git', href: '/#duyurular' }
-              ],
-              followUps: ['Yaklaşan etkinlik var mı?', 'Nasıl üye olurum?']
-            };
-          }
-          return {
-            title: 'Duyurular',
-            text: 'Şu an aktif özel bir duyuru görünmüyor. Anlık gelişmeler için WhatsApp topluluğumuzu takip edebilirsin.',
-            actions: [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }]
-          };
-        }
-      },
-      {
-        id: 'join',
-        score: [
-          ['uye', 4], ['uyelik', 5], ['kayit', 5], ['katil', 4], ['basvur', 4], ['form', 4], ['nasil gir', 4]
-        ],
-        reply: () => ({
-          title: 'Kulübe Katılım',
-          text: 'Üç yol var ve üçü de ücretsiz. Oynamak, takım arkadaşı bulmak ve etkinlikleri takip etmek için WhatsApp topluluğumuza katılman yeterli. Anlaşmalı işletmelerde indirim istersen üye ol: kısa kaydı doldur, onaylanınca Player Pass Üye Kartın e-postana gelsin. Kulüpte düzenli görev almak istiyorsan (organizasyon, sosyal medya ve tasarım, sponsorluk) ekibe başvur.',
-          actions: [
-            ...(memberSignupUrl() ? [{ label: 'Üye Ol', href: memberSignupUrl(), external: true, primary: true }] : []),
-            { label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: !memberSignupUrl() },
-            { label: 'Ekibe Başvur', href: teamApplyUrl(), external: true },
-            { label: 'Katılım Yolları', href: '/#katil' }
-          ],
-          followUps: ['Player Pass nedir?', 'Rank şartı var mı?', 'Ücretli mi?']
-        })
-      },
-      {
-        id: 'fee',
-        score: [['ucret', 5], ['para', 4], ['bedava', 5], ['ucretsiz', 5], ['aidat', 5], ['fiyat', 3]],
-        reply: () => ({
-          title: 'Üyelik Ücretli mi?',
-          text: 'Hayır, kulübümüze üyelik ve düzenlediğimiz topluluk etkinliklerine katılım tamamen ücretsizdir.',
-          actions: [{ label: 'Katılım Yolları', href: '/#katil', primary: true }],
-          followUps: ['Nasıl üye olurum?', 'Anlaşmalı işletmeler & indirimler']
-        })
-      },
-      {
-        id: 'rank',
-        score: [['rank', 5], ['seviye', 5], ['lig', 4], ['elo', 5], ['iyi oynamak', 4], ['acemi', 4]],
-        reply: () => ({
-          title: 'Rank / Seviye Şartı',
-          text: 'Hayır, belirli bir rank veya seviye şartı yok. İster rekabetçi turnuvalarda yarışmak iste, ister sadece keyif için oyna; her seviyeden oyuncuya kapımız açık.',
-          actions: [{ label: 'WhatsApp Topluluğu', href: '/whatsapp', external: true, primary: true }],
-          followUps: ['Hangi oyunlar var?', 'Nasıl üye olurum?']
-        })
-      },
-      {
-        id: 'team',
-        score: [
-          ['organizasyon', 5], ['tasarim', 5], ['grafik', 5], ['yayin', 4], ['kurgu', 4],
-          ['video', 3], ['sosyal medya', 5], ['ekip', 4], ['yonetim', 4], ['gorev', 3], ['gonullu', 4]
-        ],
-        reply: () => ({
-          title: 'Kulüp Ekibi',
-          text: 'Kulüp yeni kuruldu ve ilk ekibini oluşturuyor. Organizasyon ve saha, sosyal medya ve tasarım ya da sponsorluk ve kurumsal iletişim alanlarında düzenli görev almak istiyorsan ekip başvuru formunu doldur. Ekip üyeleri Player Pass Ekip Kartı alır.',
-          actions: [{ label: 'Ekibe Başvur', href: teamApplyUrl(), external: true, primary: true }],
-          followUps: ['Nasıl üye olurum?', 'İletişim kanalları']
-        })
-      },
-      {
-        id: 'games',
-        score: [
-          ['hangi oyun', 5], ['oyunlar', 4], ['lol', 4], ['league of legends', 5],
-          ['valorant', 4], ['valo', 3], ['tft', 4], ['teamfight', 5], ['cs', 3], ['fifa', 3]
-        ],
-        reply: () => ({
-          title: 'Odak Oyunlarımız',
-          text: 'Ana turnuva odağımız League of Legends, VALORANT ve Teamfight Tactics. Sesli iletişim kanalımızda farklı oyunlar için de takım arkadaşları bulabilir, talebe göre düzenlenen özel etkinliklere katılabilirsin.',
-          actions: [
-            { label: 'Odak Oyunlara Git', href: '/#oyunlar', primary: true },
-            { label: 'Sesli Kanal', href: '/sesli-kanal', external: true }
-          ],
-          followUps: ['Rank şartı var mı?', 'Yaklaşan etkinlik var mı?']
-        })
-      },
-      {
-        id: 'contact',
-        score: [
-          ['iletisim', 5], ['ulasmak', 4], ['ulasirim', 4], ['whatsapp', 5], ['instagram', 5],
-          ['insta', 4], ['sesli', 4], ['twitter', 4], ['linkedin', 4], ['mail', 4], ['eposta', 4], ['e-posta', 4]
-        ],
-        reply: () => ({
-          title: 'İletişim Kanallarımız',
-          text: 'Bize WhatsApp topluluğu, Instagram, X, LinkedIn, sesli iletişim kanalımız veya e-posta üzerinden doğrudan ulaşabilirsin.',
-          copyValue: 'iletisim@esoguespor.org',
-          copyLabel: 'Genel İletişim',
-          actions: [
-            { label: 'İletişim Kanallarını Aç', switchTab: 'contact', primary: true },
-            { label: 'Tüm Bağlantılar', href: '/linkler' }
-          ]
-        })
-      },
-      {
-        id: 'about',
-        score: [['hakkimizda', 5], ['kimsiniz', 5], ['kulup ne', 4], ['esogu espor', 4], ['hikaye', 4]],
-        reply: () => ({
-          title: 'ESOGÜ E-Spor Kulübü',
-          text: 'Eskişehir Osmangazi Üniversitesi öğrencilerinin kurduğu, SKS\'ye bağlı yeni bir e-spor topluluğuyuz. Oyun kültürünü, rekabetçi ruhu ve kampüs içi sosyalleşmeyi tek çatı altında buluşturmayı amaçlıyoruz.',
-          actions: [{ label: 'Hakkımızda & SSS', href: '/hakkimizda', primary: true }],
-          followUps: ['Nasıl üye olurum?', 'Hangi oyunlar var?']
-        })
-      },
-      {
-        id: 'kvkk',
-        score: [['kvkk', 6], ['gizlilik', 5], ['veri', 4], ['aydinlatma', 5]],
-        reply: () => ({
-          title: 'KVKK Aydınlatma Metni',
-          text: 'Kişisel verilerin işlenmesi ve korunmasına ilişkin aydınlatma metnimize KVKK sayfamızdan ulaşabilirsin.',
-          actions: [{ label: 'KVKK Sayfasını Aç', href: '/kvkk', primary: true }]
-        })
-      }
-    ];
-
-    let bestIntent = null;
-    let bestScore = 0;
-    for (const intent of intents) {
-      let sc = 0;
-      for (const [phrase, weight] of intent.score) {
-        if (q.includes(phrase)) sc += weight;
-      }
-      if (sc > bestScore) {
-        bestScore = sc;
-        bestIntent = intent;
-      }
-    }
-    if (bestIntent && bestScore >= 3) {
-      return bestIntent.reply();
-    }
-
-    // 5. Dinamik FAQS Kelime Örtüşmesi
-    const queryTokens = tokenize(rawQuery);
-    if (queryTokens.length && allFaqs.length) {
-      let bestFaq = null;
-      let bestFaqScore = 0;
-      for (const faq of allFaqs) {
-        const hay = norm(faq.q + ' ' + faq.a);
-        let matches = 0;
-        for (const tok of queryTokens) {
-          if (hay.includes(tok)) matches += 1;
-        }
-        if (matches > bestFaqScore) {
-          bestFaqScore = matches;
-          bestFaq = faq;
-        }
-      }
-      if (bestFaq && bestFaqScore >= 2) {
+    const GREET = /^(merhabalar?|selamlar|selam|slm|sa|as|selamun|aleykum|gunaydin|iyi|gunler|aksamlar|geceler|hey|hi|hello|naber|nasilsin|nasilsiniz)$/;
+    if (/^(merhabalar|merhaba|selamlar|selam|slm|sa|selamun aleykum|gunaydin|iyi gunler|iyi aksamlar|iyi geceler|hey|hi|hello|naber|nasilsin)\b/.test(q) && words.length <= 4 && topical.length <= 1 && !findNamedSponsor(words, q)) {
+      const r = rankItems(rawQuery)[0];
+      if (!r || r.score < 0.6 || words.every(w => GREET.test(w))) {
         return {
-          title: bestFaq.q,
-          text: bestFaq.a,
-          actions: [{ label: 'Tüm SSS Soruları', href: '/hakkimizda#sss', primary: true }],
-          followUps: ['Nasıl üye olurum?', 'İletişim kanalları']
+          title: 'Merhaba',
+          text: 'ESOGÜ E-Spor Kulübü asistanına hoş geldiniz. Üyelik, ekip, Player Pass, indirimler, etkinlikler, oyunlar ve sponsorluk hakkındaki sorularınızı yazabilirsiniz.',
+          followUps: STARTER_CHIPS.slice(0, 4)
         };
       }
     }
+    if (/^(cok )?(tesekkur|tesekkurler|sagol|sag ol|saol|eyvallah|eyw|tsk|harika|super|tamam|tamamdir|anladim)\b/.test(q) && words.length <= 4 && topical.length <= 2) {
+      return {
+        title: 'Rica ederiz',
+        text: 'Başka bir sorunuz olursa buraya yazabilir veya doğrudan ekibimize ulaşabilirsiniz.',
+        actions: [LINKS.iletisim()]
+      };
+    }
 
-    // Güvenli Yedek (Halüsinasyon yok)
+    // Hesap soruları kulüp sorusu değildir
+    const isMath = /\d\s*([+*x×÷/]|çarpı|artı|eksi|bölü|kere)\s*\d/i.test(String(rawQuery));
+    const ranked = isMath ? [] : rankItems(rawQuery);
+    const best = ranked[0];
+
+    const sponsor = findNamedSponsor(words, q);
+    if (sponsor) {
+      const first = norm(sponsor.shortName || sponsor.name).split(' ')[0];
+      const bankKnows = topical.length > 1 && best && best.score >= 0.7 && best.form.some(f => f.startsWith(first));
+      if (!bankKnows) return buildSponsorReply(sponsor);
+    }
+    const inArea = getSponsors().filter(sp => {
+      const a = norm(sp.area);
+      return a.length >= 4 && a !== 'online' && startsWord(words, a);
+    });
+    if (inArea.length && !(best && best.score >= 0.85)) {
+      return {
+        title: `${inArea[0].area} Bölgesindeki İşletmeler`,
+        text: `Bu bölgede ${inArea.length} anlaşmalı işletmemiz bulunmaktadır:`,
+        bullets: inArea.map(sp => `${sp.shortName || sp.name}${firstPerk(sp) ? ': ' + firstPerk(sp) : ''}`),
+        actions: buildActions(['isletmeler']),
+        followUps: ['İndirimi nasıl kullanırım?', 'Anlaşmalı işletmeler hangileri?']
+      };
+    }
+    if (best && best.score >= 0.62 && (best.share >= 0.5 || best.score >= 0.75)) return buildItemReply(best.item, ranked);
+    // Öne çıkan tek aday varsa yanıtla; birkaç yakın aday varsa hangisini sorduğunu kullanıcıya bırak
+    if (best && best.score >= 0.56 && best.share >= 0.5 && (!ranked[1] || best.score - ranked[1].score >= 0.08)) return buildItemReply(best.item, ranked);
+    const close = ranked.filter(r => r.item.topic && r.score >= 0.42 && r.share >= 0.5).slice(0, 4);
+    if (close.length) {
+      return {
+        title: 'Bunu mu sormak istediniz?',
+        text: 'Sorunuz tam olarak eşleştirilemedi. Aşağıdaki başlıklardan birini seçebilir veya sorunuzu daha ayrıntılı yazabilirsiniz.',
+        actions: [LINKS.iletisim()],
+        followUps: close.map(r => r.item.q[0])
+      };
+    }
     return {
-      title: 'Bunu tam eşleştiremedim',
-      text: 'Bu konuda kesin bir bilgim yok; yanlış yönlendirmek istemem. Aşağıdaki hızlı konulardan birini seçebilir veya doğrudan ekibimize ulaşabilirsin.',
-      actions: [{ label: 'İletişim Kanallarına Geç', switchTab: 'contact', primary: true }],
-      followUps: STARTER_CHIPS.slice(0, 4)
+      title: 'Bu konuda bilgi bulunmuyor',
+      text: 'Asistan yalnızca kulübümüzle ilgili soruları yanıtlar. Aşağıdaki konulardan birini seçebilir veya sorunuzu doğrudan ekibimize iletebilirsiniz.',
+      actions: [Object.assign({ primary: true }, LINKS.iletisim())],
+      followUps: STARTER_CHIPS.slice(0, 4).concat('Neler sorabilirim?')
     };
   }
 
   // Node.js test ortamı için dışa aktarım
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { generateReply, norm };
+    module.exports = { generateReply, norm, rankItems };
     return;
   }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -589,8 +712,8 @@
   const input = el('input', 'asst-input');
   input.type = 'text';
   input.maxLength = 240;
-  input.placeholder = 'Bir soru yaz… (örn. wraith kodu)';
-  input.setAttribute('aria-label', 'Kulüp asistanına soru yaz');
+  input.placeholder = 'Sorunuzu yazın (örn. üyelik)';
+  input.setAttribute('aria-label', 'Kulüp asistanına sorunuzu yazın');
   const sendBtn = el('button', 'asst-send', 'Gönder');
   sendBtn.type = 'submit';
   form.appendChild(input);
@@ -749,7 +872,7 @@
   function renderWelcome() {
     renderBotReply({
       title: 'ESOGÜ E-Spor Asistanı',
-      text: 'Merhaba! Kulüp üyeliği, anlaşmalı işletmeler, indirim kodları, Player Pass ve etkinlikler hakkında hızlıca yardımcı olabilirim.',
+      text: 'Merhaba. Kulüp üyeliği, anlaşmalı işletmeler, indirim kodları, Player Pass ve etkinlikler hakkındaki sorularınızı yazabilirsiniz.',
       followUps: STARTER_CHIPS
     });
   }
@@ -774,14 +897,18 @@
     const clean = String(rawText || '').trim();
     if (!clean) return;
     history.push({ role: 'user', text: clean });
-    messagesEl.appendChild(el('div', 'asst-msg asst-msg--user', clean));
+    const asked = el('div', 'asst-msg asst-msg--user', clean);
+    messagesEl.appendChild(asked);
     const reply = generateReply(clean);
     if (reply) {
       history.push({ role: 'bot', reply });
       renderBotReply(reply);
     }
     saveHistory();
-    scrollToBottom();
+    // Uzun yanıtta başı görünsün: en alta değil, sorulan soruya kaydır
+    requestAnimationFrame(() => {
+      messagesEl.scrollTop += asked.getBoundingClientRect().top - messagesEl.getBoundingClientRect().top - 8;
+    });
   }
 
   form.addEventListener('submit', e => {
