@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Ortak blokları (ikon seti, üst menü, iletişim çekmecesi, alt bilgi) tek kaynaktan sayfalara yazar
- * (index, hakkimizda, sponsorlar, etkinlikler).
+ * Ortak blokları (ikon seti, üst menü, telefon menüsü, iletişim penceresi, alt bilgi) tek kaynaktan sayfalara yazar.
+ * Hangi sayfada hangi blokların olduğu aşağıdaki PAGES tablosundadır.
  *
  * Kaynak: partials/*.html (site/ dışında durur, yayınlanmaz).
  * Sayfalarda blok şu işaretlerin arasındadır:
@@ -12,6 +12,7 @@
  *     {{DEĞİŞKEN}}                       sayfaya göre değişen değer (aşağıdaki PAGES tablosu)
  *     <!--@if:index--> ... <!--@endif-->  yalnızca o sayfada
  *     <!--@if:!index--> ... <!--@endif--> o sayfa dışında
+ *     Sayfanın kendi adresine (PAGES > path) giden bağlantılara aria-current="page" kendiliğinden eklenir.
  *
  * Kullanım:
  *     node scripts/sync-partials.js           sayfaları günceller
@@ -27,39 +28,18 @@ const { execFileSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const PARTIALS_DIR = path.join(ROOT, "partials");
 const SITE_DIR = path.join(ROOT, "site");
-const BLOCKS = ["sprite", "header", "drawer", "footer"];
+const ALL = ["sprite", "header", "footer", "menu", "contact"];
 
+// blocks: sayfadaki ortak bloklar · path: sayfanın adresi · HOME/TOP: ana sayfaya giden bağlantıların başı
 const PAGES = {
-  index: {
-    TOP: "#top",
-    HOME: "",
-    NAV_HAKKIMIZDA: 'href="/hakkimizda"',
-    NAV_ISLETMELER: 'href="/sponsorlar"',
-    NAV_ETKINLIKLER: 'href="/etkinlikler"',
-  },
-  hakkimizda: {
-    TOP: "/",
-    HOME: "/",
-    // Kendi bölümüne bağlanır ki menüdeki aktif bölüm kapsülü bu sayfada da çalışsın
-    NAV_HAKKIMIZDA: 'href="#hakkimizda" class="active"',
-    NAV_ISLETMELER: 'href="/sponsorlar"',
-    NAV_ETKINLIKLER: 'href="/etkinlikler"',
-  },
-  sponsorlar: {
-    TOP: "/",
-    HOME: "/",
-    NAV_HAKKIMIZDA: 'href="/hakkimizda"',
-    NAV_ISLETMELER: 'href="/sponsorlar" class="active"',
-    NAV_ETKINLIKLER: 'href="/etkinlikler"',
-  },
-  etkinlikler: {
-    TOP: "/",
-    HOME: "/",
-    NAV_HAKKIMIZDA: 'href="/hakkimizda"',
-    NAV_ISLETMELER: 'href="/sponsorlar"',
-    // Kendi bölümüne bağlanır ki menüdeki aktif bölüm kapsülü bu sayfada da çalışsın
-    NAV_ETKINLIKLER: 'href="#etkinlikler" class="active"',
-  },
+  index: { blocks: ALL, path: null, HOME: "", TOP: "#ust" },
+  hakkimizda: { blocks: ALL, path: "/hakkimizda", HOME: "/", TOP: "/" },
+  sponsorlar: { blocks: ALL, path: "/sponsorlar", HOME: "/", TOP: "/" },
+  etkinlikler: { blocks: ALL, path: "/etkinlikler", HOME: "/", TOP: "/" },
+  kvkk: { blocks: ALL, path: "/kvkk", HOME: "/", TOP: "/" },
+  pass: { blocks: ["sprite", "footer", "contact"], path: "/pass", HOME: "/", TOP: "/" },
+  linkler: { blocks: ["sprite"], path: "/linkler", HOME: "/", TOP: "/" },
+  404: { blocks: ["sprite", "header", "menu", "contact"], path: null, HOME: "/", TOP: "/" },
 };
 
 function readPartial(name) {
@@ -69,7 +49,7 @@ function readPartial(name) {
 }
 
 function render(template, page, vars) {
-  let out = template.replace(/<!--@if:(!?)([a-z]+)-->\n?([\s\S]*?)<!--@endif-->\n?/g, (_, neg, name, body) => {
+  let out = template.replace(/<!--@if:(!?)([a-z0-9]+)-->\n?([\s\S]*?)<!--@endif-->\n?/g, (_, neg, name, body) => {
     const match = name === page;
     return (neg ? !match : match) ? body : "";
   });
@@ -77,6 +57,7 @@ function render(template, page, vars) {
     if (!(key in vars)) throw new Error(`${page}: {{${key}}} için değer yok`);
     return vars[key];
   });
+  if (vars.path) out = out.split(`href="${vars.path}"`).join(`href="${vars.path}" aria-current="page"`);
   if (/<!--@|\{\{/.test(out)) throw new Error(`${page}: çözülmemiş şablon işareti kaldı`);
   return out;
 }
@@ -87,7 +68,7 @@ function syncPage(page, vars, partials) {
   const eol = original.includes("\r\n") ? "\r\n" : "\n";
   let text = original.replace(/\r\n/g, "\n");
 
-  for (const name of BLOCKS) {
+  for (const name of vars.blocks) {
     const start = `<!-- @partial:${name} -->`;
     const end = `<!-- @end:${name} -->`;
     const i = text.indexOf(start);
@@ -107,7 +88,7 @@ function main() {
   const args = new Set(process.argv.slice(2));
   const check = args.has("--check");
   const stage = args.has("--stage");
-  const partials = Object.fromEntries(BLOCKS.map((name) => [name, readPartial(name)]));
+  const partials = Object.fromEntries(ALL.map((name) => [name, readPartial(name)]));
 
   const changed = [];
   for (const [page, vars] of Object.entries(PAGES)) {

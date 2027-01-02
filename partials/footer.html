@@ -1,54 +1,33 @@
-<!-- Bu dosya footer bloğunun tek kaynağıdır. Düzenledikten sonra: node scripts/sync-partials.js -->
+<!-- Alt bilgi ve "Aklında bir soru mu var?" alanı. Sayfalara scripts/sync-partials.js yazar; sayfadaki kopyayı değil bu dosyayı düzenleyin. -->
   <footer>
-<!--@if:index-->
-    <svg class="footer-snow" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="snowRidgeFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" class="snow-stop-ft" />
-          <stop offset="38%" class="snow-stop-fm" />
-          <stop offset="100%" class="snow-stop-fb" />
-        </linearGradient>
-        <linearGradient id="snowRidgeBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" class="snow-stop-bt" />
-          <stop offset="58%" class="snow-stop-bm" />
-          <stop offset="100%" class="snow-stop-bb" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#snowRidgeBack)" d="M0 30 C160 10, 310 38, 490 22 C670 6, 840 36, 1040 18 C1220 4, 1340 28, 1440 20 L1440 56 L0 56 Z" />
-      <path fill="url(#snowRidgeFront)" d="M0 34 C130 22, 240 40, 390 28 C540 16, 680 38, 860 24 C1040 10, 1190 36, 1330 24 C1385 19, 1415 24, 1440 28 L1440 56 L0 56 Z" />
-      <path class="footer-snow-ridge" fill="none" stroke="rgba(240, 249, 255, 0.85)" stroke-width="2" d="M0 34 C130 22, 240 40, 390 28 C540 16, 680 38, 860 24 C1040 10, 1190 36, 1330 24 C1385 19, 1415 24, 1440 28" />
-    </svg>
-<!--@endif-->
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <img src="img/marka/logo-96.webp" width="48" height="46" alt="" loading="lazy" decoding="async">
-        <div>
-          <strong>ESOGÜ E-Spor Kulübü</strong>
-          <p>Eskişehir Osmangazi Üniversitesi</p>
-          <p class="footer-sks">SKS'ye bağlı öğrenci topluluğu</p>
-        </div>
+<!--@if:!pass-->
+    <section class="soru" aria-labelledby="s">
+      <div>
+        <h2 id="s">Aklında bir soru mu var?</h2>
+        <p>Kısa cevabı asistan hemen verir. Bir kişiyle konuşmak istersen bize yaz.</p>
+        <button type="button" class="btn-3d ikinci" data-ac="iletisim-pencere"><span class="btn-top">Tüm İletişim Kanalları</span></button>
       </div>
-      <div class="footer-right">
-        <div class="footer-links-row">
-<!--@if:!index-->
-          <a class="footer-legal-link" href="/">Ana Sayfa</a>
-<!--@endif-->
-<!--@if:!sponsorlar-->
-          <a class="footer-legal-link" href="/sponsorlar">Anlaşmalı İşletmeler</a>
-<!--@endif-->
-<!--@if:!hakkimizda-->
-          <a class="footer-legal-link" href="/hakkimizda">Hakkımızda</a>
-<!--@endif-->
-          <a class="footer-legal-link" href="/linkler">Bağlantılar</a>
-          <a class="footer-legal-link" href="/kvkk">KVKK Aydınlatma Metni</a>
-          <a class="footer-pass-link" href="/pass">Player Pass <svg class="icon" aria-hidden="true">
-              <use href="#i-arrow-up-right" />
-            </svg></a>
-        </div>
-        <p class="copyright">© <span id="year"></span> ESOGÜ E-Spor Kulübü</p>
+      <div class="sor">
+        <form data-sor>
+          <label for="sor">Sorunu yaz</label>
+          <div><input id="sor" type="text" maxlength="240" autocomplete="off" enterkeyhint="send" placeholder="Üye kartım ne zaman gelir?"><button type="submit" class="btn-3d"><span class="btn-top">Sor</span></button></div>
+        </form>
+        <ul aria-label="Sık sorulanlar">
+          <li><button type="button" data-soru>Player Pass nedir, nasıl alırım?</button></li>
+          <li><button type="button" data-soru>Hangi işletmelerde indirim var?</button></li>
+          <li><button type="button" data-soru>Ekibe nasıl başvururum?</button></li>
+        </ul>
       </div>
+    </section>
+<!--@endif-->
+    <div class="alt">
+      <div class="kimlik">
+        <img src="/img/marka/arma-400.webp" width="80" height="72" alt="" loading="lazy">
+        <p><b>ESOGÜ E&#8209;Spor Kulübü</b><br>Eskişehir Osmangazi Üniversitesi<br>SKS’ye bağlı öğrenci topluluğu</p>
+      </div>
+      <nav aria-label="Alt bağlantılar"><a href="/hakkimizda">Hakkımızda</a><a href="/sponsorlar">Anlaşmalı İşletmeler</a><a href="/sponsorlar#isbirligi">İş Birliği</a><a href="/pass">Player Pass</a><a href="/linkler">Bağlantılar</a><a href="/kvkk">KVKK Aydınlatma Metni</a></nav>
     </div>
-    <p class="footer-disclaimer">
-      ESOGÜ E-Spor Kulübü, Riot Games tarafından desteklenmemektedir ve Riot Games'in veya resmi olarak Riot Games mülklerinin üretiminde ya da yönetiminde yer alan herhangi birinin görüşlerini yansıtmamaktadır. League of Legends, VALORANT ve Teamfight Tactics, Riot Games, Inc.'in ticari markaları veya tescilli ticari markalarıdır.
-    </p>
+    <p class="yasal">ESOGÜ E&#8209;Spor Kulübü, Riot Games tarafından desteklenmemektedir ve Riot Games’in veya resmi olarak Riot Games mülklerinin üretiminde ya da yönetiminde yer alan herhangi birinin görüşlerini yansıtmamaktadır. League of Legends, VALORANT ve Teamfight Tactics, Riot Games, Inc.'in ticari markaları veya tescilli ticari markalarıdır.</p>
+    <div class="ayarlar"><button class="hareket" type="button" aria-pressed="false">Sahne hareketini durdur</button></div>
+    <p class="yasal">© <span data-yil>2027</span> ESOGÜ E&#8209;Spor Kulübü</p>
   </footer>

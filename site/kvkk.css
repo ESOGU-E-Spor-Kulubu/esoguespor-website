@@ -1,0 +1,24 @@
+/* KVKK Aydınlatma Metni: uzun metin rahat okunsun; bölümler solda sabit durur, bulunulan bölüm işaretlenir. */
+.kvkk-sayfa .giris{min-height:clamp(380px,52svh,520px)}
+.kvkk-sayfa .metin{max-width:min(58vw,900px)}.kvkk-sayfa h1{max-width:19ch;font-size:clamp(2rem,3.7vw,3.9rem)}
+.kvkk{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,860px);gap:clamp(40px,6vw,112px);align-items:start;padding:64px var(--kenar) 104px;background:var(--zemin);color:var(--yazi)}
+.bolumler{position:sticky;top:calc(var(--ust) + 28px)}
+.bolumler li{border-bottom:1px solid var(--cizgi)}
+.bolumler a{display:block;padding:11px 0;color:var(--soluk);font-size:.9375rem;font-weight:600;line-height:1.4;text-decoration:none}
+.bolumler a[aria-current]{color:var(--teal);font-weight:800}
+.kvkk dl{display:grid;gap:10px;padding-bottom:32px;margin-bottom:32px;border-bottom:1px solid var(--cizgi)}
+.kvkk dl div,.kvkk .adli{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 32px}
+.kvkk dt,.kvkk strong{font-weight:700;color:var(--yazi)}.kvkk dd,.kvkk article :is(p,li){color:var(--soluk)}
+.kvkk article{font-size:1.0625rem;line-height:1.7;overflow-wrap:break-word}
+.kvkk article section{padding-top:64px}
+.ic .kvkk h2{font-size:clamp(1.5rem,2.1vw,2.125rem);line-height:1.2;letter-spacing:-.015em;margin-bottom:18px;text-wrap:balance}
+.kvkk article p+p{margin-top:16px}
+.kvkk article li{padding:16px 0;border-top:1px solid var(--cizgi)}.kvkk article p+ul{margin-top:22px}.kvkk article ul+p{margin-top:16px;padding-top:16px;border-top:1px solid var(--cizgi)}
+.kvkk article a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.kvkk code{font:500 .9em/1 ui-monospace,Consolas,monospace;color:var(--yazi)}
+.kvkk article .kvkk-not{--zemin:#0d1127;margin-top:24px;padding:24px 28px;border:0;background:var(--zemin)}.light-mode .kvkk article .kvkk-not{--zemin:#cfdaf0}
+@media (hover:hover) and (pointer:fine){.bolumler a:hover{color:var(--yazi);text-decoration:underline;text-underline-offset:4px}}
+@media (max-width:1000px){.kvkk{grid-template-columns:minmax(0,1fr);gap:44px;padding-block:28px 72px}.bolumler{position:static}.bolumler a{padding:12px 0;font-size:1rem}.bolumler a[aria-current]{color:var(--soluk);font-weight:600}}
+@media (max-width:760px) and (max-aspect-ratio:3/2),(max-aspect-ratio:17/20){.kvkk-sayfa .metin{max-width:none}.kvkk-sayfa h1{max-width:none;font-size:clamp(1.75rem,7.6vw,3.4rem)}.kvkk-sayfa .giris{min-height:clamp(400px,56svh,560px)}}
+@media (max-width:640px){.kvkk dl div,.kvkk .adli{grid-template-columns:minmax(0,1fr)}.kvkk article section{padding-top:52px}.kvkk article .kvkk-not{margin-inline:calc(var(--kenar)*-1);padding:24px var(--kenar)}}
+.kvkk h2{scroll-margin-top:28px}

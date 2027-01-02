@@ -1,0 +1,95 @@
+/* Player Pass kartının kendisi: yüzey, kimlik, QR ve doğrulama şeridi. Sayfa düzeni pass.css içinde. */
+@font-face {font-family: "Archivo";font-weight: 800;font-style: normal;font-display: swap;font-stretch: 118%;src: url("/fonts/archivo-800-wide-ext.woff2") format("woff2");unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face {font-family: "Archivo";font-weight: 800;font-style: normal;font-display: swap;font-stretch: 118%;src: url("/fonts/archivo-800-wide.woff2") format("woff2");unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: "Archivo Head";font-weight: 800;font-style: normal;font-display: swap;font-stretch: 100%;src: url("/fonts/archivo-800-wide-ext.woff2") format("woff2");unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face {font-family: "Archivo Head";font-weight: 800;font-style: normal;font-display: swap;font-stretch: 100%;src: url("/fonts/archivo-800-wide.woff2") format("woff2");unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: "Space Mono";font-weight: 400;font-style: normal;font-display: swap;src: url("/fonts/space-mono.woff2") format("woff2");}
+@font-face {font-family: "Space Mono";font-weight: 700;font-style: normal;font-display: swap;src: url("/fonts/space-mono-700.woff2") format("woff2");}
+@font-face {font-family: "Space Mono";font-weight: 400;font-style: normal;font-display: swap;src: url("/fonts/space-mono-ext.woff2") format("woff2");unicode-range: U+011E-011F, U+0130, U+015E-015F;}
+@font-face {font-family: "Space Mono";font-weight: 700;font-style: normal;font-display: swap;src: url("/fonts/space-mono-700-ext.woff2") format("woff2");unicode-range: U+011E-011F, U+0130, U+015E-015F;}
+.kart-yer{--bg:#0d1127;--ease-out:cubic-bezier(0.23, 1, 0.32, 1);--font-body:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif;--font-display:"Archivo", system-ui, sans-serif;--font-head:"Archivo Head", system-ui, sans-serif;--font-mono:"Space Mono", monospace;--fs-2xs:0.72rem;--fs-base:0.96rem;--fs-sm:0.88rem;--fs-xl:1.55rem;--fs-xs:0.8rem;--green:#22c55e;--muted:#a4adc6;--red:#ef4444;--text:#f4f6fc;font-family:var(--font-body);line-height:normal}
+.kart-yer :is(.pass-card,.verify-banner){color:var(--text)}
+.kart-yer .member-name{max-width:none;font-stretch:100%}
+.kart-yer .verify-banner{display: flex;align-items: center;justify-content: space-between;gap: 12px;padding: 12px 16px;border-radius: 14px;font-weight: 700;border: 1px solid transparent;backdrop-filter: blur(12px);}
+.kart-yer .verify-banner--active{background: rgba(22, 163, 74, 0.15);border-color: rgba(34, 197, 94, 0.45);color: #86efac;box-shadow: 0 0 28px rgba(34, 197, 94, 0.14);}
+.kart-yer .verify-banner--passive{background: rgba(220, 38, 38, 0.18);border-color: rgba(239, 68, 68, 0.55);color: #fca5a5;box-shadow: 0 0 28px rgba(239, 68, 68, 0.18);}
+.kart-yer .verify-banner__left{display: flex;align-items: center;gap: 10px;font-size: var(--fs-sm);letter-spacing: 0.02em;}
+.kart-yer .pulse-dot{width: 10px;height: 10px;border-radius: 50%;flex: none;position: relative;}
+.kart-yer .pulse-dot::after{content: "";position: absolute;inset: 0;border-radius: 50%;pointer-events: none;}
+.kart-yer .verify-banner--active .pulse-dot{background: var(--green);}
+.kart-yer .verify-banner--active .pulse-dot::after{background: rgba(34, 197, 94, 0.7);animation: pulse-ring 1.8s var(--ease-out) infinite;}
+.kart-yer .verify-banner--passive .pulse-dot{background: var(--red);}
+.kart-yer .verify-banner--passive .pulse-dot::after{background: rgba(239, 68, 68, 0.7);animation: pulse-ring 1.4s var(--ease-out) infinite;}
+.kart-yer .verify-banner__clock{font-family: var(--font-mono);font-size: var(--fs-xs);opacity: 0.92;white-space: nowrap;}
+.kart-yer .pass-card{--accent: #68B6BA;--accent-2: #3a8d94;--accent-rgb: 104, 182, 186;--card-surface: linear-gradient(155deg, #13214a 0%, #0b1126 55%, #070b18 100%);--card-pattern: radial-gradient(rgba(104, 182, 186, 0.14) 1px, transparent 1px);--pattern-size: 18px 18px;--badge-bg: rgba(104, 182, 186, 0.16);--badge-text: #9ee5e8;position: relative;border-radius: 24px;background: var(--card-surface);border: 1.5px solid rgba(var(--accent-rgb), 0.45);box-shadow:0 28px 70px rgba(0, 0, 0, 0.65),0 0 0 1px rgba(255, 255, 255, 0.05) inset,0 0 42px rgba(var(--accent-rgb), 0.16);overflow: hidden;transform-style: preserve-3d;transition: transform 280ms var(--ease-out), box-shadow 250ms ease;}
+.kart-yer .pass-card.is-tilting{transition: transform 75ms linear, box-shadow 250ms ease;will-change: transform;}
+.kart-yer .pass-card[data-tier="member"]{--accent: #68B6BA;--accent-2: #388890;--accent-rgb: 104, 182, 186;--card-surface: linear-gradient(155deg, #13254b 0%, #0b132b 52%, #070c1a 100%);--card-pattern: radial-gradient(rgba(104, 182, 186, 0.17) 1.2px, transparent 1.2px);--pattern-size: 18px 18px;--badge-bg: rgba(104, 182, 186, 0.18);--badge-text: #a8edf0;}
+.kart-yer .pass-card[data-tier="player"],.kart-yer .pass-card[data-tier="team"]{--accent: #F4A261;--accent-2: #ea580c;--accent-rgb: 244, 162, 97;--card-surface: linear-gradient(148deg, #2b1829 0%, #141129 48%, #0a0b17 100%);--card-pattern: repeating-linear-gradient(-45deg,rgba(244, 162, 97, 0.06) 0px,rgba(244, 162, 97, 0.06) 2px,transparent 2px,transparent 14px);--pattern-size: auto;--badge-bg: linear-gradient(135deg, rgba(244, 162, 97, 0.26), rgba(234, 88, 12, 0.22));--badge-text: #ffd0a6;}
+.kart-yer .pass-card[data-tier="board"]{--accent: #F2CF73;--accent-2: #C59132;--accent-rgb: 242, 207, 115;--card-surface: linear-gradient(152deg, #211d16 0%, #101325 46%, #070912 100%);--card-pattern:linear-gradient(rgba(242, 207, 115, 0.065) 1px, transparent 1px),linear-gradient(90deg, rgba(242, 207, 115, 0.065) 1px, transparent 1px);--pattern-size: 26px 26px;--badge-bg: linear-gradient(135deg, rgba(242, 207, 115, 0.26), rgba(197, 145, 50, 0.2));--badge-text: #fce8a8;}
+.kart-yer .pass-card[data-tier="board"]::after{content: "";position: absolute;inset: 7px;border-radius: 18px;border: 1px solid rgba(242, 207, 115, 0.24);pointer-events: none;z-index: 3;}
+.kart-yer .pass-card[data-active="false"]{--accent: #ef4444;--accent-2: #991b1b;--accent-rgb: 239, 68, 68;--card-surface: linear-gradient(155deg, #221217 0%, #140c12 55%, #0c080b 100%);filter: saturate(0.75);}
+.kart-yer .card-texture{position: absolute;inset: 0;background-image: var(--card-pattern);background-size: var(--pattern-size);pointer-events: none;z-index: 0;}
+.kart-yer .card-glow{position: absolute;top: -80px;right: -60px;width: 240px;height: 240px;border-radius: 50%;background: radial-gradient(circle, rgba(var(--accent-rgb), 0.32) 0%, transparent 68%);pointer-events: none;z-index: 0;}
+.kart-yer .card-holo{position: absolute;inset: 0;z-index: 2;pointer-events: none;opacity: 0.55;background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%),rgba(255, 255, 255, 0.22) 0%,rgba(var(--accent-rgb), 0.14) 24%,transparent 58%);mix-blend-mode: screen;transition: opacity 0.25s;}
+.kart-yer .card-top-bar{position: relative;z-index: 4;height: 5px;overflow: hidden;background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--accent-2));}
+.kart-yer .card-top-bar::after{content: "";position: absolute;inset: 0;width: 45%;background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);transform: translateX(-120%);animation: shimmer-bar 3.8s linear infinite;pointer-events: none;}
+.kart-yer .passive-watermark{position: absolute;inset: 0;z-index: 8;display: flex;align-items: center;justify-content: center;pointer-events: none;}
+.kart-yer .passive-watermark span{font-family: var(--font-display);font-size: clamp(1.2rem, 6vw, 2.1rem);font-weight: 700;letter-spacing: 0.14em;color: rgba(239, 68, 68, 0.28);border: 4px solid rgba(239, 68, 68, 0.38);padding: 8px 22px;border-radius: 12px;transform: rotate(-16deg);background: rgba(12, 8, 11, 0.45);backdrop-filter: blur(1px);max-width: 92%;text-align: center;}
+.kart-yer .card-body{position: relative;z-index: 4;padding: 20px 22px 18px;}
+.kart-yer .card-header{display: flex;align-items: center;justify-content: space-between;flex-wrap: wrap;gap: 10px 12px;margin-bottom: 20px;}
+.kart-yer .club-brand{display: flex;align-items: center;gap: 10px;}
+.kart-yer .club-brand img{width: 44px;height: 44px;object-fit: contain;filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));}
+.kart-yer .club-brand__name{font-family: var(--font-head);font-size: var(--fs-sm);font-weight: 800;letter-spacing: 0.04em;line-height: 1.15;}
+.kart-yer .club-brand__sub{font-family: var(--font-mono);font-size: var(--fs-2xs);color: var(--accent);letter-spacing: 0.08em;text-transform: uppercase;margin-top: 2px;}
+.kart-yer .tier-badge{display: inline-flex;align-items: center;gap: 6px;max-width: 100%;padding: 6px 11px;border-radius: 999px;background: var(--badge-bg);border: 1px solid rgba(var(--accent-rgb), 0.5);color: var(--badge-text);font-family: var(--font-mono);font-size: var(--fs-2xs);font-weight: 700;letter-spacing: 0.06em;text-transform: uppercase;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+.kart-yer #tierIcon{display: inline-flex;flex: none;}
+.kart-yer #memberRole{min-width: 0;overflow: hidden;text-overflow: ellipsis;}
+.kart-yer .tier-badge svg{width: 14px;height: 14px;stroke: currentColor;fill: none;stroke-width: 2.2;stroke-linecap: round;stroke-linejoin: round;}
+.kart-yer .member-identity{padding: 16px 16px 15px;border-radius: 16px;background: rgba(7, 10, 22, 0.58);border: 1px solid rgba(var(--accent-rgb), 0.24);margin-bottom: 14px;}
+.kart-yer .identity-kicker{font-family: var(--font-mono);font-size: var(--fs-2xs);color: var(--muted);letter-spacing: 0.1em;text-transform: uppercase;margin-bottom: 4px;}
+.kart-yer .member-name{font-family: var(--font-display);font-size: var(--fs-xl);font-weight: 700;line-height: 1.15;letter-spacing: 0.01em;color: #ffffff;word-break: break-word;}
+.kart-yer .member-nick-row{display: flex;align-items: center;flex-wrap: wrap;gap: 8px;margin-top: 10px;}
+.kart-yer .member-nick{display: inline-flex;align-items: center;flex-wrap: wrap;max-width: 100%;gap: 8px;font-family: var(--font-mono);background: rgba(5, 8, 18, 0.72);border: 1px solid rgba(var(--accent-rgb), 0.42);padding: 6px 12px;border-radius: 9px;}
+.kart-yer .member-nick > span:first-child{font-size: var(--fs-2xs);font-weight: 700;letter-spacing: 0.08em;color: var(--accent);}
+.kart-yer #memberNick{min-width: 0;font-family: var(--font-body);font-size: var(--fs-base);font-weight: 700;line-height: 1.2;letter-spacing: 0.05em;font-variant-numeric: tabular-nums;color: #ffffff;overflow-wrap: anywhere;}
+.kart-yer .member-tier-sub{font-family: var(--font-mono);font-size: var(--fs-2xs);color: var(--muted);letter-spacing: 0.08em;text-transform: uppercase;}
+.kart-yer .meta-grid{display: grid;grid-template-columns: repeat(3, minmax(0, 1fr));gap: 8px;margin-bottom: 14px;}
+.kart-yer .meta-cell{min-width: 0;background: rgba(7, 10, 22, 0.52);border: 1px solid rgba(255, 255, 255, 0.08);border-radius: 12px;padding: 8px 6px;}
+.kart-yer .meta-cell__label{font-family: var(--font-mono);font-size: var(--fs-2xs);color: var(--muted);letter-spacing: 0.05em;text-transform: uppercase;margin-bottom: 4px;}
+.kart-yer .meta-cell__value{font-family: var(--font-mono);font-size: clamp(0.68rem, 2.6vw, 0.82rem);font-weight: 700;line-height: 1.25;color: var(--text);overflow-wrap: anywhere;}
+.kart-yer .status-pill--active,.kart-yer .status-pill--passive{display: inline-flex;align-items: center;justify-content: center;gap: 5px;}
+.kart-yer .status-pill--active::before,.kart-yer .status-pill--passive::before{content: "";width: 6px;height: 6px;border-radius: 50%;flex: none;}
+.kart-yer .status-pill--active{color: #4ade80;}
+.kart-yer .status-pill--active::before{background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);}
+.kart-yer .status-pill--passive{color: #f87171;}
+.kart-yer .status-pill--passive::before{background: #f87171;}
+.kart-yer .live-security-strip{display: flex;align-items: center;justify-content: space-between;flex-wrap: wrap;gap: 6px 10px;padding: 9px 12px;border-radius: 11px;background: rgba(var(--accent-rgb), 0.09);border: 1px solid rgba(var(--accent-rgb), 0.24);font-family: var(--font-mono);font-size: var(--fs-2xs);}
+.kart-yer .live-indicator{display: inline-flex;align-items: center;gap: 7px;color: var(--accent);font-weight: 700;letter-spacing: 0.08em;}
+.kart-yer .live-indicator__dot{width: 7px;height: 7px;border-radius: 50%;background: var(--accent);animation: blink-live 1s steps(2, start) infinite;}
+.kart-yer .live-clock-text{color: var(--text);font-weight: 700;letter-spacing: 0.04em;}
+.kart-yer .card-divider{position: relative;z-index: 4;height: 22px;display: flex;align-items: center;}
+.kart-yer .card-divider::before,.kart-yer .card-divider::after{content: "";width: 22px;height: 22px;border-radius: 50%;background: var(--bg);flex: none;border: 1.5px solid rgba(var(--accent-rgb), 0.38);}
+.kart-yer .card-divider::before{margin-left: -12px;}
+.kart-yer .card-divider::after{margin-right: -12px;}
+.kart-yer .card-divider__line{flex: 1;border-top: 1.5px dashed rgba(var(--accent-rgb), 0.32);margin: 0 6px;}
+.kart-yer .card-qr-section{position: relative;z-index: 4;padding: 12px 22px 22px;display: flex;align-items: center;gap: 16px;}
+.kart-yer .qr-frame{flex: none;width: 116px;height: 116px;padding: 8px;border-radius: 14px;background: #ffffff;color: #090c19;font-family: var(--font-mono);font-size: var(--fs-2xs);line-height: 1.3;text-align: center;word-break: normal;overflow-wrap: break-word;box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);display: flex;align-items: center;justify-content: center;}
+.kart-yer .qr-frame svg{width: 100%;height: 100%;display: block;}
+.kart-yer .qr-info{flex: 1;min-width: 0;}
+.kart-yer .qr-info__title{font-family: var(--font-head);font-size: var(--fs-sm);font-weight: 700;color: #ffffff;margin-bottom: 5px;}
+.kart-yer .qr-info__desc{font-size: var(--fs-xs);color: var(--muted);line-height: 1.45;margin-bottom: 10px;}
+.kart-yer .qr-info__note{font-family: var(--font-mono);font-size: var(--fs-2xs);color: var(--accent);opacity: 0.95;line-height: 1.4;}
+@media (max-width: 420px){.kart-yer .card-header{margin-bottom: 14px;}.kart-yer .card-body{padding: 15px 16px 14px;}.kart-yer .member-identity{padding: 13px 14px; margin-bottom: 12px;}.kart-yer .meta-grid{margin-bottom: 12px;}.kart-yer .card-qr-section{padding: 10px 16px 16px; gap: 12px;}.kart-yer .qr-frame{width: 102px; height: 102px; padding: 7px;}.kart-yer .member-name{font-size: var(--fs-xl);}}
+@media (max-width: 380px){.kart-yer .card-qr-section{flex-direction: column;text-align: center;}}
+@media (max-width: 360px){.kart-yer .meta-grid{grid-template-columns: repeat(2, minmax(0, 1fr));}.kart-yer .meta-cell:last-child{grid-column: 1 / -1;}}
+@media (prefers-reduced-motion: reduce){.kart-yer .card-top-bar::after,.kart-yer .pulse-dot::after,.kart-yer .live-indicator__dot{animation: none;}.kart-yer .card-top-bar::after,.kart-yer .pulse-dot::after{opacity: 0;}.kart-yer .pass-card{transition: box-shadow 150ms ease;}}
+@keyframes pulse-ring{0% { transform: scale(1); opacity: 0.75; }75%, 100% { transform: scale(2.5); opacity: 0; }}
+@keyframes shimmer-bar{0% { transform: translateX(-120%); }100% { transform: translateX(340%); }}
+@keyframes blink-live{to { opacity: 0.2; }}
+.light-mode .kart-yer .verify-banner--active{background: rgba(22, 163, 74, 0.12);border-color: rgba(22, 163, 74, 0.42);color: #14532d;}
+.light-mode .kart-yer .verify-banner--passive{background: rgba(220, 38, 38, 0.12);border-color: rgba(220, 38, 38, 0.45);color: #991b1b;}
+.light-mode .kart-yer .pass-card{--text: #f4f6fc;--muted: #a4adc6;color: #f4f6fc;box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;}
+/* ekip üyesi: kulübün iki rengi bir arada, zikzak doku */
+.kart-yer .pass-card[data-tier="team"]:not([data-active="false"]){--accent:#dbe6ff;--accent-2:#68B6BA;--accent-rgb:190,208,250;--card-surface:linear-gradient(152deg,#25407f 0%,#172a5c 44%,#0b1331 100%);--card-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16'%3E%3Cpath d='M0 13 14 3 28 13' fill='none' stroke='%23c8d8ff' stroke-opacity='.11' stroke-width='1.5'/%3E%3C/svg%3E");--pattern-size:28px 16px;--badge-bg:linear-gradient(100deg,rgba(104,182,186,.42),rgba(244,162,97,.42));--badge-text:#fff}
+.kart-yer .pass-card[data-tier="team"]:not([data-active="false"]) .card-top-bar{background:linear-gradient(90deg,#68B6BA 50%,#F4A261 50%)}
+.kart-yer .pass-card[data-tier="team"]:not([data-active="false"]) .card-glow{inset:0;width:auto;height:auto;border-radius:0;background:radial-gradient(circle at 0 0,rgba(104,182,186,.34),transparent 44%),radial-gradient(circle at 100% 0,rgba(244,162,97,.34),transparent 44%)}

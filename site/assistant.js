@@ -89,8 +89,12 @@
 
   function getDeckUrl() {
     return (typeof SPONSORSHIP_DECK_URL === 'string' && SPONSORSHIP_DECK_URL.trim())
-      ? SPONSORSHIP_DECK_URL.trim()
+      ? '/' + SPONSORSHIP_DECK_URL.trim().replace(/^\/+/, '')
       : '';
+  }
+
+  function getMeetingUrl() {
+    return typeof MEETING_URL === 'string' ? MEETING_URL.trim() : '';
   }
 
   // Sponsor kartını bot mesajına dönüştür
@@ -147,6 +151,7 @@
     linkler: () => ({ label: 'Tüm Bağlantılar', href: '/linkler' }),
     kvkk: () => ({ label: 'KVKK Metni', href: '/kvkk' }),
     dosya: () => (getDeckUrl() ? { label: 'Sponsorluk Dosyası (PDF)', href: getDeckUrl(), external: true } : null),
+    gorusme: () => (getMeetingUrl() ? { label: 'Görüşme Saati Seç', href: getMeetingUrl(), external: true, primary: true } : null),
     optimi: () => ({ label: 'optimi.gg', href: 'https://optimi.gg', external: true })
   };
   function buildActions(keys) {
@@ -486,11 +491,12 @@
     }
     if (kind === 'sponsorship') {
       return {
-        text: 'Player Pass indirimi, turnuva ve etkinlik desteği ya da online indirim kodu üzerinden iş birliği yapılabilir. Doğrudan sponsorluk ekibimize e-posta gönderebilirsiniz.',
+        text: 'Player Pass indirimi, turnuva ve etkinlik desteği ya da online indirim kodu üzerinden iş birliği yapılabilir. ' + (getMeetingUrl() ? 'Takvimimizden size uyan saati seçebilir veya e-posta gönderebilirsiniz.' : 'Sponsorluk ekibimize e-posta gönderebilirsiniz.'),
         copyValue: 'sponsor@esoguespor.org',
         copyLabel: 'Sponsorluk E-postası',
         actions: [
-            { label: 'E-posta Gönder', href: 'mailto:sponsor@esoguespor.org', primary: true },
+            ...(getMeetingUrl() ? [LINKS.gorusme()] : []),
+            { label: 'E-posta Gönder', href: 'mailto:sponsor@esoguespor.org' },
             ...(getDeckUrl() ? [LINKS.dosya()] : []),
             LINKS.isbirligi()
         ]
@@ -686,7 +692,7 @@
   const titleWrap = el('div', 'asst-win-title-wrap');
   titleWrap.appendChild(el('strong', 'asst-win-title', 'Kulüp Asistanı'));
   const status = el('span', 'asst-status');
-  status.appendChild(document.createTextNode('Otomatik yanıt · Hızlı Rehber'));
+  status.appendChild(document.createTextNode('Otomatik yanıt verir'));
   titleWrap.appendChild(status);
 
   const winControls = el('div', 'asst-win-controls');
@@ -712,7 +718,7 @@
   const input = el('input', 'asst-input');
   input.type = 'text';
   input.maxLength = 240;
-  input.placeholder = 'Sorunuzu yazın (örn. üyelik)';
+  input.placeholder = 'Sorunuzu yazın';
   input.setAttribute('aria-label', 'Kulüp asistanına sorunuzu yazın');
   const sendBtn = el('button', 'asst-send', 'Gönder');
   sendBtn.type = 'submit';
@@ -737,21 +743,9 @@
   widget.appendChild(fab);
   document.body.appendChild(widget);
 
-  // Mobilde sayfanın en üstünde Asistan düğmesi hero metninin üstüne binmesin:
-  // kısa bir kaydırmadan sonra görünür (pencere açıksa her zaman görünür)
-  const compactMq = window.matchMedia('(max-width: 900px)');
-  function syncFabIdle() {
-    const idle = compactMq.matches && window.scrollY < 160 && win.hidden;
-    widget.classList.toggle('asst-widget--idle', idle);
-  }
-  window.addEventListener('scroll', syncFabIdle, { passive: true });
-  if (compactMq.addEventListener) compactMq.addEventListener('change', syncFabIdle);
-  syncFabIdle();
-
   function setAssistantOpen(open) {
     win.hidden = !open;
     fab.setAttribute('aria-expanded', String(open));
-    syncFabIdle();
     if (open) {
       scrollToBottom();
       const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 900;
@@ -779,7 +773,7 @@
     });
   });
   // İletişim çekmecesi açılırsa asistan penceresini kapat (çakışmasın)
-  document.querySelectorAll('[data-drawer-open="contact"]').forEach(btn => {
+  document.querySelectorAll('[data-ac="iletisim-pencere"]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!win.hidden) setAssistantOpen(false);
     });
@@ -787,7 +781,7 @@
 
   function openContactDrawerFromBot() {
     setAssistantOpen(false);
-    const trigger = document.querySelector('[data-drawer-open="contact"]');
+    const trigger = document.querySelector('[data-ac="iletisim-pencere"]');
     if (trigger) trigger.click();
   }
 
@@ -928,4 +922,19 @@
 
   history = loadHistory();
   renderAll();
+
+  // Sayfa sonundaki "Aklında bir soru mu var?" alanı asistanı açar ve soruyu sorar
+  const sor = soru => {
+    if (!soru.trim()) return;
+    setAssistantOpen(true);
+    handleQuery(soru);
+  };
+  document.querySelectorAll('[data-sor]').forEach(form => form.addEventListener('submit', e => {
+    e.preventDefault();
+    const alan = form.querySelector('input');
+    if (!alan.value.trim()) { alan.focus(); return; }
+    sor(alan.value);
+    alan.value = '';
+  }));
+  document.querySelectorAll('[data-soru]').forEach(btn => btn.addEventListener('click', () => sor(btn.textContent)));
 })();

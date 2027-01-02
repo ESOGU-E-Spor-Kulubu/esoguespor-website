@@ -1,0 +1,5 @@
+/* 404: tek ekran; amblem karşıya bakar, imleçle iki yana eşit döner. */
+.ic.yok .giris{min-height:100svh}.ic.yok .giris::before{display:none}
+.yok .metin{padding-block:32px}.yok h1{font-size:clamp(2.6rem,6vw,6.4rem);max-width:none}.yok .metin p{max-width:36ch}
+.yok-alt{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding:0 calc(var(--kenar) + 170px) 22px var(--kenar);color:var(--soluk);font-size:.9375rem}.yok-alt>a{display:flex;align-items:center;min-height:44px}.yok-alt .ayarlar{margin:0}
+@media (max-width:760px) and (max-aspect-ratio:3/2),(max-aspect-ratio:17/20){.yok h1{font-size:clamp(2.6rem,13vw,6rem)}.yok .metin{padding-bottom:20px}.yok-alt{padding-bottom:84px}}

@@ -18,7 +18,7 @@ Yönetim değiştiğinde ya da bir hesaba erişim gerektiğinde ilk bakılacak y
 | **Squarespace Domains** | `esoguespor.org` alan adı kaydı **ve DNS kayıtları** (MX, SPF, DKIM, DMARC) | Squarespace → Domains | Kulübün ortak hesabı; **otomatik yenileme açık**; en az 2 yönetici |
 | **ImprovMX** | `@esoguespor.org` adreslerine gelen e-postaları kulübün Gmail kutusuna yönlendirir | improvmx.com | Kulübün ortak Google hesabıyla |
 | **Resend** | Player Pass (`pass@`) ve toplu duyuru (`duyuru@`) e-postalarını gönderir | resend.com | Kulübün ortak Google hesabıyla |
-| **Google (kulüp hesabı)** | Ekip Başvuru Formu, Üye Kayıt Formu, Player Pass tablosu, Apps Script, Gmail kutusu | Google Drive / Forms / Sheets | **Kulübün ortak hesabı sahip olmalı**, kişisel hesaplar düzenleyici |
+| **Google (kulüp hesabı)** | Ekip Başvuru Formu, Üye Kayıt Formu, Player Pass tablosu, Apps Script, Gmail kutusu, iş birliği görüşmesi randevu sayfası | Google Drive / Forms / Sheets / Takvim | **Kulübün ortak hesabı sahip olmalı**, kişisel hesaplar düzenleyici |
 | **Upstash Redis** | Player Pass hatalı giriş denemesi sınırları | console.upstash.com veya Vercel → Storage | Vercel projesine bağlı |
 | **WhatsApp Topluluğu** | Üye iletişimi (`/whatsapp` adresi buraya yönlenir) | WhatsApp | En az 2 yönetici |
 | **Instagram, LinkedIn, X** | Sosyal medya | İlgili uygulamalar | Kulübün ortak e-postasıyla, en az 2 yetkili |
@@ -136,15 +136,24 @@ Fotoğraftaki kişilerin `Fotoğraf İzni` sütununun **EVET** olduğunu kontrol
 
 Tamamı `site/data.js` dosyasından yönetilir. Ayrıntı: [README.md](README.md) içindeki "İçerik Nasıl Güncellenir?" bölümü.
 
-### Menü, iletişim çekmecesi, alt bilgi ve ikonlar
+### Menü, iletişim penceresi, alt bilgi ve ikonlar
 
-Ana sayfa, Hakkımızda, Sponsorlar ve Etkinlikler sayfalarında ortaktır ve tek kaynaktan gelir: `partials/` klasörü.
+Birden çok sayfada ortaktır ve tek kaynaktan gelir: `partials/` klasörü (`sprite`, `header`, `menu`, `contact`, `footer`).
 Sayfalarda `<!-- @partial:header -->` ile `<!-- @end:header -->` gibi işaretlerin arası **elle düzenlenmez**; her commit'te
-`scripts/sync-partials.js` bu araları `partials/` içeriğiyle yeniden yazar. Menüye bağlantı eklemek ya da alt bilgiyi
-değiştirmek için `partials/header.html` veya `partials/footer.html` dosyasını düzenleyin.
+`scripts/sync-partials.js` bu araları `partials/` içeriğiyle yeniden yazar. Menüye bağlantı eklerken hem
+`partials/header.html` (bilgisayar) hem `partials/menu.html` (telefon) dosyasını, alt bilgi için `partials/footer.html`
+dosyasını düzenleyin.
 
 - **Elle çalıştırmak için:** `node scripts/sync-partials.js` · kontrol için `node scripts/sync-partials.js --check`
-- Sayfaya göre değişen bağlantılar (ör. hangi menü öğesinin aktif olduğu) betiğin başındaki `PAGES` tablosundadır.
+- Hangi sayfada hangi blokların olduğu betiğin başındaki `PAGES` tablosundadır.
+
+### Dönemsel tema renkleri
+
+`site/themes.css` **elle düzenlenmez**: `scripts/build-themes.js` öteki CSS dosyalarındaki renkleri her tema için yeniden
+hesaplayıp yazar ve commit sırasında kendiliğinden çalışır. Temalara özel ek kurallar `scripts/themes-extra.css` içindedir.
+
+### Sürüm numaraları (`?v=`)
+
 CSS ve JS dosyaları tarayıcıda **1 yıl** önbelleklenir; güncellemenin ziyaretçiye ulaşması bağlantılardaki `?v=` değerine bağlıdır.
 Bu değeri elle yazmayın: commit sırasında `.githooks/pre-commit` hook'u `scripts/bump-versions.js` betiğini çalıştırır ve
 her `?v=` değerini dosya içeriğinin kısa özetiyle (hash) günceller.
@@ -164,14 +173,15 @@ her `?v=` değerini dosya içeriğinin kısa özetiyle (hash) günceller.
 | | Yeni dönem adını yazın (ör. `2027-2028`) | Apps Script → `CONFIG.DEFAULT_TERM` (+ `scripts/` kopyası) |
 | | Form yanıt sekmelerini temizleyin (Sayfa1'e aktarılmış olanlar) | `Form Yanıtları 1` ve `2` |
 | | Yönetim kurulu değiştiyse Bölüm 5'i uygulayın | |
-| **Her Aralık** | Final haftası tarihlerini yeni yıl için güncelleyin (şu an yalnızca **4–15 Ocak 2027** tanımlı) | `site/themes.js` (`finals` satırı) ve `site/theme-boot.js` (aynı tarih) |
+| **Her Aralık** | Final haftası tarihlerini yeni yıl için güncelleyin (şu an yalnızca **4–15 Ocak 2027** tanımlı) | `site/theme-boot.js` başındaki `FINAL_ILK` ve `FINAL_SON` |
 | **Her dönem sonu** | Reddedilen ekip başvurularını silin (değerlendirmeden en geç 3 ay sonra) | `Sayfa1`, `Form Yanıtları 1` |
 | **Alan adı yenileme tarihinden 1 ay önce** | Otomatik yenilemenin açık ve ödeme yönteminin geçerli olduğunu kontrol edin | Squarespace → Domains |
 | **Yılda bir** | Erişim listesini gözden geçirin; ayrılanların yetkisini kaldırın | Tüm servisler |
+| **Yılda bir** | Geçmiş iş birliği randevularını silin (KVKK metninde en geç 1 yıl yazıyor) | Google Takvim |
 | **Yılda bir** | KVKK metnini uygulamayla karşılaştırın; değiştiyse "Son güncelleme" tarihini yenileyin | `site/kvkk.html` |
 
 Diğer dönemsel temalar (kış, sakura, milli bayramlar vb.) her yıl aynı tarihlerde kendiliğinden çalışır;
-listesi `site/data.js` içindeki `SEASONAL_THEME` açıklamasındadır.
+takvimi ve elle açma ayarı (`AYAR`) `site/theme-boot.js` başındadır.
 
 ---
 

@@ -1,0 +1,37 @@
+/* 10 Kasım: bütün sayfa renksiz ve durgun */
+html[data-tema=nov10]{filter:grayscale(1)}
+html[data-tema=nov10] :is(.mod,[data-mode-toggle],#mode-toggle){display:none!important}
+html[data-tema=nov10] .pass .giris::before{opacity:.55}
+/* temaya özel içerik: söz, çalışma sayacı, ilk adımlar */
+.metin .tema-soz{margin-top:36px;max-width:620px;padding-top:20px;border-top:2px solid var(--cizgi)}
+.metin .tema-soz p{margin:0;font-size:1.0625rem;max-width:58ch;line-height:1.5}
+.metin .tema-soz b{display:block;font-size:1.1875rem;margin-bottom:10px}
+.metin .tema-soz .saat{font:800 clamp(3.5rem,7vw,6.5rem)/.9 "Archivo Flex",sans-serif;font-stretch:118%;letter-spacing:-.03em;margin:6px 0 18px;font-variant-numeric:tabular-nums}
+.fener{display:block;min-height:44px;margin-top:22px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.tema-soz div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:10px;font-size:.9375rem;color:var(--soluk)}
+.tema-soz button{min-height:44px;color:var(--yazi);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.sayac{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:36px;padding-top:18px;border-top:2px solid var(--cizgi);max-width:560px}
+.sayac output{font:800 2.5rem/1 "Archivo Flex",sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:3.1em}
+.sayac span{flex-basis:100%;color:var(--soluk);font-size:.9375rem}
+.sayac button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+/* kampüs: ilk dört adım, ilk ekranda */
+.adimlar{margin-top:34px;padding-top:20px;border-top:2px solid var(--cizgi);max-width:620px}
+.adimlar h2{font-size:1.1875rem;font-stretch:104%;letter-spacing:0;margin-bottom:8px}
+.adimlar ol{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;counter-reset:a}
+.adimlar a{display:grid;grid-template-columns:1.5em 1fr;padding:10px 0;text-decoration:none;line-height:1.35}
+.adimlar b{font-size:1.0625rem}.adimlar a::before{counter-increment:a;content:counter(a);font:800 1.0625rem/1.35 "Archivo Flex",sans-serif;grid-row:span 2;color:var(--turuncu)}
+.adimlar span{grid-column:2;font-size:.9375rem}
+.adimlar a:hover b{text-decoration:underline;text-underline-offset:4px}
+html[data-tema=halloween]:not(.light-mode){--ust-golge:rgba(12,5,26,.88)}html.bayram:not(.light-mode){--ust-golge:rgba(18,3,5,.86)}.sayac span{color:var(--yazi)}
+@media (max-width:760px){.metin .tema-soz,.sayac,.adimlar{margin-top:26px}html:is(.bayram,[data-tema=nov10],[data-tema=campus]) .ilk-ekran{min-height:max(100svh + 190px,980px)}html[data-tema=halloween] .ilk-ekran{min-height:max(100svh,780px)}}
+/* millî bayram: sahne bayrağındır; kulübün logosu başlığın yanında, iki satırıyla aynı boyda durur */
+html.bayram .ilk-ekran .baslik{display:flex;align-items:center;gap:.32em;font-size:min(calc((46vw - 64px)/11.7),5rem)}
+html.bayram .ilk-ekran .arma{display:block;flex:none;width:2.55em;height:auto}html.bayram .ilk-ekran h1{font-size:1em}html.bayram .ilk-ekran h1 span{white-space:nowrap}
+@media (max-width:760px) and (max-aspect-ratio:3/2),(max-aspect-ratio:17/20){html.bayram .ilk-ekran .baslik{font-size:min(calc((100vw - 2*var(--kenar))/11.7),4rem)}}
+@media (max-width:480px){.adimlar ol{grid-template-columns:1fr}}
+@media (min-width:761px){html[data-tema=campus] .ilk-ekran .metin{padding-top:104px;padding-bottom:36px}}
+/* Player Pass: perdenin önünde, kartın arkasında temanın havası */
+.pass-hava{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media(min-width:801px){html.bayram .ilk-ekran .metin .tema-soz{max-width:calc(46vw - 64px)}} /* yazı direğe değmez */
+/* yatay telefon: yazı ve düğmeler direğe değmeden solda kalır; ek içerik aşağı uzar */
+@media (max-height:500px) and (min-aspect-ratio:3/2){html.bayram .ilk-ekran .metin{max-width:46vw;padding-right:24px}html.bayram .ilk-ekran .eylem .btn-top{padding-inline:12px}.metin .tema-soz,.sayac,.adimlar{margin-top:22px;padding-top:14px}.metin .tema-soz p{font-size:1rem}.ilk-ekran .giris:has(.tema-soz,.sayac,.adimlar) .metin{margin-top:0}html[data-tema=campus] .ilk-ekran .metin{padding-top:46px;padding-bottom:20px}}

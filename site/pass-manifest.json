@@ -4,8 +4,8 @@
   "description": "ESOGÜ E-Spor Kulübü QR Doğrulamalı Dijital Üye Kartı",
   "start_url": "/pass",
   "display": "standalone",
-  "background_color": "#090c19",
-  "theme_color": "#090c19",
+  "background_color": "#0d1127",
+  "theme_color": "#0d1127",
   "icons": [
     {
       "src": "/img/ikonlar/favicon-192.png",

@@ -114,7 +114,7 @@
   if (hasTime) metaParts.push(fmtTime.format(d));
   if (upcoming.place) metaParts.push(upcoming.place);
   if (metaParts.length) {
-    var metaText = metaParts.join(' — ');
+    var metaText = metaParts.join(', ');
     body.appendChild(makeEl('span', 'hub-ne-meta', metaText, metaText));
   }
 

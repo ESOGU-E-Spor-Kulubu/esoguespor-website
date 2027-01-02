@@ -15,24 +15,16 @@ Ağır framework'ler veya derleme (build) bağımlılıkları yerine; **saf HTML
 
 ## ✨ Öne Çıkan Özellikler
 
-### 🎨 Tasarım & Espor Kimliği
-- **Mimari Renk Paleti:** Resmi kulüp kimliğine dayanan Gece Laciverti (`#090c19`), Kulüp Mavisi (`#19256E`), Buz Turkuazı (`#68B6BA`) ve Enerjik Turuncu (`#F4A261`).
-- **3D Taktil Push Butonlar:** Gerçek fizik mekanizması hissi veren basılabilir katmanlı 3D şasili butonlar (`.btn-3d`).
-- **Sonsuz Parallax Izgara:** Sayfa kaydırıldıkça donanım hızlandırmalı yumuşak bir derinlik sunan ve sayfa altında asla kesilmeyen ızgara katmanı (`.bg-grid-parallax`).
+### 🎨 Tasarım
+- **Sahne:** İlk ekranda kulübün amblemi, sahne ışıkları altında üç boyutlu çizilir ve imlece göre hafifçe döner (`scene.js`, WebGL; kütüphane yok). WebGL yoksa aynı amblemin görseli görünür.
+- **Renkler:** Koyu lacivert zemin (`#0d1127`) ve tonları, teal (`#69c5c3`) ve turuncu (`#F4A261`). Açık görünüm lacivertin açık tonlarını kullanır.
+- **3B butonlar:** Basınca çöken katmanlı butonlar (`.btn-3d`).
+- **Bölümler:** Ana sayfada bölümler sunum gibi ekrana oturur; oyun listesi ve ekip metinleri dokununca açılır.
+- **Dönemsel temalar:** Kış, final haftası, bahar, yeni dönem, Cadılar Bayramı, millî bayramlar ve 10 Kasım tarihine göre kendiliğinden gelir, sonra temasız görünüme döner.
+- **Hareket:** Sayfa altındaki "Sahne hareketini durdur" düğmesi ve cihazın "hareketi azalt" ayarı gözetilir.
 
-### 🕹️ Mikro Etkileşimler & Animasyonlar
-- **3D Hero Logo Tilt:** En üstteki kulüp logosunun imleç hareketini 3 boyutlu derinlikle takip etmesi.
-- **Manyetik Buton (Magnetic Pull):** "Aramıza Katıl" butonunun fare imlecini fiziksel olarak kendine doğru çekmesi.
-- **Ritmik Text Scramble (Şifre Çözücü):** Bölüm başlıkları ekrana girdiğinde harflerin soldan sağa dalga halinde şifreli gibi çözülerek açılması.
-- **Spotlight Kartlar:** Kart ve paneller üzerinde gezinen imleci takip eden fütüristik radyal ışık hüzmesi (Linear / Vercel tarzı).
-- **Akıcı Duyuru Slider'ı:** Dokunmatik kaydırma (touch swipe), klavye gezintisi ve otomatik geçiş destekli slider.
-
-### 🔤 Çok Katmanlı Tipografi
-Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` olarak sunulur:
-- **Marka & Hero Başlığı:** `Archivo` 800, geniş kesim (%118) (Cesur ve heykelsi stüdyo kimliği)
-- **Bölüm Başlıkları & 3D Butonlar:** `Archivo` 800 (bölüm başlıkları geniş kesim; kart başlıkları ve arayüz yazıları aynı dosyanın normal genişlik kesimi)
-- **Teknik HUD, Sayılar & Etiketler:** `Space Mono` (`// 01`, `Kayıtlar Açık`, tarih kutuları)
-- **Gövde & Okuma Metinleri:** `Plus Jakarta Sans` (Yüksek okunabilirlik ve modern geometrik anatomi)
+### 🔤 Tipografi
+Tüm yazı tipleri yereldir (`.woff2`): başlık, menü ve butonlarda `Archivo` 800, metinlerde `Plus Jakarta Sans`, yalnızca Player Pass kartında `Space Mono`.
 
 ### 🚀 SEO, Güvenlik & Performans
 - **Sıfır Bağımlılık (Zero Dependencies):** Paket yöneticisi (`npm`/`yarn`) veya `node_modules` yok. Sunucu fonksiyonları da yalnızca Node.js'in yerleşik modüllerini kullanır (Upstash'e REST ile bağlanılır).
@@ -53,48 +45,53 @@ Tüm yazı tipleri harici CDN gecikmelerini önlemek amacıyla yerel `.woff2` ol
 ├── DEVIR.md            # Servisler, gizli değerlerin yeri, dönem takvimi ve yönetim devri
 ├── LICENSE             # Telif ve lisans bilgileri
 ├── .githooks/
-│   └── pre-commit      # Commit öncesi ortak blokları yazar (sync-partials.js) ve ?v= sürümlerini günceller (bump-versions.js)
+│   └── pre-commit      # Commit öncesi temaları ve ortak blokları yazar (build-themes.js, sync-partials.js), ?v= sürümlerini günceller (bump-versions.js)
 ├── api/
 │   ├── pass.js         # Player Pass doğrulama API'si (hash'li PIN, QR doğrulama, deneme sınırı)
 │   ├── whatsapp.js     # /whatsapp → WHATSAPP_URL yönlendirmesi
 │   └── sesli-kanal.js  # /sesli-kanal → VOICE_CHANNEL_URL yönlendirmesi
-├── partials/           # Ortak bloklar: ikon seti, üst menü, iletişim çekmecesi, alt bilgi (yayınlanmaz)
+├── partials/           # Ortak bloklar: ikonlar, üst menü, telefon menüsü, iletişim penceresi, alt bilgi (yayınlanmaz)
 ├── scripts/
 │   ├── player-pass-apps-script.gs  # Google E-Tablo'daki Apps Script'in kaynağı (gizli değer içermez)
 │   ├── generate-qr-set.js          # Baskı için logolu QR seti üreteci (yerelde çalışır)
-│   ├── sync-partials.js            # partials/ bloklarını index, hakkimizda, sponsorlar ve etkinlikler sayfalarına yazar
+│   ├── serve.js                    # Yerel sunucu: vercel.json'daki adresleri ve güvenlik başlıklarını uygular
+│   ├── build-themes.js             # site/themes.css dosyasını üretir (temalara özel ekler: themes-extra.css)
+│   ├── sync-partials.js            # partials/ bloklarını sayfalara yazar
 │   └── bump-versions.js            # CSS/JS ?v= değerlerini dosya içeriğinden üretir
 └── site/               # Canlıya çıkan üretim dizini
-    ├── index.html      # Ana sayfa (Semantik HTML5 & SEO)
+    ├── index.html      # Ana sayfa
     ├── hakkimizda.html, sponsorlar.html, etkinlikler.html, linkler.html, kvkk.html
-    ├── pass.html       # Dijital Player Pass (pass.js, pass.css, qr.js)
-    ├── style.css       # Tasarım sistemi, CSS değişkenleri ve animasyonlar
-    ├── script.js       # Mikro etkileşimler, slider ve animasyon motoru
+    ├── pass.html       # Dijital Player Pass (pass.js, qr.js; düzen pass.css, kart pass-card.css)
+    ├── data.js         # Duyurular, etkinlikler, SSS, asistan yanıtları, işletmeler, katılım bağlantıları
+    ├── theme-boot.js   # Dönem teması takvimi ve açık/koyu görünüm (final tarihleri burada)
+    ├── scene.js        # Üç boyutlu amblem ve sahne
+    ├── themes.js       # Kar, ışık gibi dönem süsleri
+    ├── script.js       # Ortak arayüz: menü, iletişim penceresi, duyurular, oyun listesi
+    ├── pages.js        # İç sayfalar: işletme filtreleri, takvim, SSS
     ├── assistant.js    # Tarayıcıda çalışan, sunucuya veri göndermeyen Kulüp Asistanı
-    ├── themes.js       # Dönemsel temalar (tarihler: DEVIR.md > Dönem Takvimi)
-    ├── data.js         # Duyurular, etkinlikler, SSS, katılım bağlantıları, yönetim kurulu
+    ├── tokens.css      # Yazı tipleri ve temel kurallar
+    ├── style.css       # Ana sayfa ve ortak bileşenler (pages.css: iç sayfalar)
+    ├── themes.css      # Üretilir, elle düzenlenmez (scripts/build-themes.js)
     ├── 404.html        # Özel 404 sayfası
     ├── robots.txt      # Arama motoru indeksleme rehberi
     ├── sitemap.xml     # Site haritası
     ├── fonts/          # Yerel font dosyaları (.woff2)
-    └── img/            # Optimize görseller (marka/, oyunlar/, duyurular/, ikonlar/)
+    └── img/            # Optimize görseller (marka/, sahne/, duyurular/, ikonlar/, sponsors/)
 ```
 
 ---
 
 ## 💻 Yerelde Çalıştırma
 
-Projede derleme adımı yoktur. Doğrudan `site/index.html` dosyasını çift tıklayarak tarayıcınızda açabilirsiniz.
-
-Yerel bir web sunucusuyla çalıştırmak isterseniz:
+Node.js yeterlidir, kurulum gerekmez:
 
 ```bash
-# Node.js ile
-npx serve site
-
-# veya Python 3 ile
-python -m http.server 8000 --directory site
+node scripts/serve.js
 ```
+
+Ardından `http://localhost:8765` adresini açın. Bu sunucu kısa adresleri (`/hakkimizda`) ve canlıdaki güvenlik başlıklarını da uygular. Sayfaları çift tıklayarak ya da başka bir basit sunucuyla açarsanız stiller ve bağlantılar çalışmaz. `/api/` adresleri yerelde yoktur; Player Pass'te bunun yerine örnek kart düğmeleri görünür.
+
+Bir temayı görmek için adresin sonuna `?theme=winter`, temasız görünüm için `?theme=none`, belirli bir gün için `?gun=2027-04-23` ekleyin.
 
 ---
 
@@ -108,17 +105,19 @@ Duyurular ve etkinlikler tek bir merkezden, `site/data.js` dosyasından yönetil
 
 ```javascript
 {
-  tag: "Kayıtlar Açık",                       // Rozet etiketi
-  title: "Aktif üye alımları başladı!",       // Duyuru başlığı
-  text: "Aramıza katılmak için formu doldur.", // Açıklama metni
-  image: "img/duyurular/kayit.webp",          // Önerilen boyut: 1920x1080 px (16:9)
-  alt: "Duyuru görseli açıklaması",
-  link: "https://forms.gle/...",              // Tıklama linki (opsiyonel)
-  linkText: "Forma Git"                       // 3D buton metni (opsiyonel)
+  name: "Üye kaydı",                           // Kaydırma çubuğundaki kısa ad
+  title: "Üye ol, indirim kartın gelsin",      // Kısa başlık (en fazla 30–35 harf)
+  text: "Player Pass {isletme} işletmede {indirim} indirim sağlar.", // {isletme} ve {indirim} işletme listesinden dolar
+  visual: "member",                            // Hazır görsel: "member" (kart) | "team" (ışıklar) | "finals" (kitaplar)
+  // image: "img/duyurular/kayit.webp",        // Hazır görsel yerine kendi görseliniz (WebP, 16:9); alt zorunlu
+  // alt: "Görselin açıklaması",
+  link: "https://forms.gle/...",
+  linkText: "Üye Ol",
+  // startDate: "2027-02-01", endDate: "2027-02-15" // (opsiyonel) yayın aralığı, bu günler dahil
 }
 ```
 
-> **Görsel İpucu:** Duyuru görsellerini `site/img/duyurular/` klasörüne ekleyin. Dosya adlarında boşluk ve Türkçe karakter kullanmamaya özen gösterin.
+> **Görsel İpucu:** Kendi görselinizi `site/img/duyurular/` klasörüne ekleyin. Dosya adında boşluk ve Türkçe karakter kullanmayın.
 
 ### Yeni Etkinlik Eklemek (`EVENTS`)
 
@@ -127,15 +126,15 @@ Duyurular ve etkinlikler tek bir merkezden, `site/data.js` dosyasından yönetil
   date: "2027-03-15T19:00",
   title: "Kampüs İçi VALORANT Turnuvası",
   game: "VALORANT",
-  gameCode: "val",            // lol | val | tft | genel (takvim filtresi)
-  place: "Online // Sesli İletişim Kanalı",
+  gameCode: "val",            // lol | val | tft | gen (takvim rengi ve filtresi)
+  place: "Sesli İletişim Kanalı",
   link: "/sesli-kanal",
   clubOrganized: true         // Sadece kulübün kendi düzenlediği etkinliklerde; arama motorlarına Event olarak bildirilir
   // organizer: "optimi.gg"   // Partner etkinliğinde kartta "Düzenleyen: ..." satırı çıkar
 }
 ```
 
-*Not: Takvim ayrı bir sayfadadır (`/etkinlikler`, `site/etkinlikler.html`) ve her zaman görünür; ana sayfada yalnızca yaklaşan etkinlik varken hero'da "Sıradaki etkinlik" kartı çıkar. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa listenin başında kısa bir bilgi kutusu çıkar. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
+*Not: Takvim ayrı bir sayfadadır (`/etkinlikler`, `site/etkinlikler.html`) ve her zaman görünür; ana sayfada yalnızca yaklaşan etkinlik varken butonların altında tek satırlık "Sıradaki etkinlik" bağlantısı çıkar. Tarihi geçen etkinlikler silinmek zorunda değildir: "Geçmiş Etkinlikler" başlığı altında, kayıt butonu olmadan ve "Etkinlik Sayfası" bağlantısıyla gösterilir. Yaklaşan etkinlik yoksa sayfa bunu kısaca söyler. Alanların tamamı `site/data.js` içindeki açıklamada yer alır.*
 
 ### Asistanın Yanıtları (`KNOWLEDGE`)
 
@@ -154,8 +153,9 @@ Sağ alttaki Kulüp Asistanı, `site/data.js` sonundaki `KNOWLEDGE` listesinden 
 
 ### Katılım Bağlantıları ve Yönetim Kurulu
 
-- `MEMBER_SIGNUP_URL`: Üye kaydı formu hazır olduğunda adresini buraya yazın. Boş kaldığı sürece "Üye Kaydı" butonları gizlenir ve yerine "yakında" notu görünür.
+- `MEMBER_SIGNUP_URL`: Üye kaydı formu hazır olduğunda adresini buraya yazın. Boş kaldığı sürece "Üye Ol" form butonları gizlenir ve yerine "yakında" notu görünür.
 - `TEAM_APPLY_URL`: Ekip başvuru formu (varsayılan `/kayit`).
+- `MEETING_URL`: İş birliği görüşmesi için Google Takvim randevu sayfası. Boşsa "Görüşme Saati Seç" butonları gizlenir.
 - `BOARD`: Hakkımızda sayfasındaki Yönetim Kurulu bölümü. Liste boşken bölüm gizlidir. Fotoğraf ve isim eklemeden önce kişilerin yazılı onayını alın.
 
 ---

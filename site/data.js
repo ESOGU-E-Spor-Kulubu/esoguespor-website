@@ -1,18 +1,7 @@
 /*
  * Site içeriği burada. HTML'e dokunmadan duyuru ve etkinlik ekleyebilirsiniz.
  *
- * DUYURU alanları:
- *   tag      : Küçük etiket rozeti
- *   title    : Başlık
- *   text     : Açıklama metni
- *   image    : (opsiyonel) 16:9 (örn. 1920x1080) görsel yolu. Yatay vitrinde solda görsel, sağda metin yer alır.
- *   alt      : Görselin alternatif metni (ekran okuyucular ve görsel yüklenmezse için)
- *   visual   : (opsiyonel) image yerine HTML/CSS ile çizilen hazır görsel: "member" (üye kaydı), "team" (ekip başvurusu).
- *              Verilirse image yok sayılır. Yeni görsel eklemek için script.js > SLIDE_VISUALS.
- *   link     : (opsiyonel) Tıklanınca gidilecek adres
- *   linkText : (opsiyonel) Bağlantı rozetinin yazısı
- *   startDate: (opsiyonel) Yayına giriş tarihi ("YYYY-AA-GG" veya "YYYY-AA-GGTSS:DD", dahil)
- *   endDate  : (opsiyonel) Yayından kalkış tarihi ("YYYY-AA-GG" veya "YYYY-AA-GGTSS:DD", gün sonuna kadar dahil)
+ * DUYURU alanları: aşağıda, ANNOUNCEMENTS listesinin hemen üstünde.
  *
  * ETKİNLİK alanları:
  *   date          : "YYYY-AA-GG" ya da "YYYY-AA-GGTSS:DD" (örn. "2026-12-15T19:00")
@@ -33,69 +22,57 @@
  *   Yaklaşan etkinlik yokken liste bunu söyler ve geçmiş etkinlikleri gösterir.
  *   Liste tamamen boşsa takvim yine görünür ve "planlı etkinlik yok" mesajı verir.
  *
- * DÖNEMSEL TEMA (SEASONAL_THEME) — Ana site ve Player Pass (/pass) için ortak:
- *   "auto"       : Takvime göre otomatik çalışır.
- *                  1. Öncelik (Her zaman ezer): 10 Kasım, 29 Ekim (28-30 Eki),
- *                     19 Mayıs (18-20 May), 23 Nisan (22-24 Nis), 30 Ağustos (29-31 Ağu)
- *                  2. Öncelik: Final Haftası (4–15 Oca 2027, Kış temasını ezer),
- *                     Kış (24 Ara–7 Oca), Sakura (28 Mar–10 Nis),
- *                     Hoş Geldin Kampüs (15 Eyl–10 Eki),
- *                     Cadılar Bayramı (24 Eki–2 Kas, 28-30 Eki hariç)
- *   "finals"     : Final Haftası modu (4–15 Oca 2027 otomatik; diğer zamanlar manuel, Milli Bayramlar önceliklidir)
- *   "tournament" : Büyük Turnuva / Şampiyonluk modu (manuel; Milli Bayramlar yine önceliklidir)
- *   "winter" / "sakura" / "campus" / "halloween" / "oct29" / "may19" / "apr23" / "aug30" / "nov10"
- *   "none"       : Tüm dönemsel temaları kapatır
- *   Not: Canlıda herhangi bir temayı test etmek için adresin sonuna ?theme=winter veya ?theme=oct29 ekleyebilirsiniz.
+ * DÖNEMSEL TEMA: tarihler ve elle seçim site/theme-boot.js dosyasının başındadır.
+ *   Herhangi bir temayı görmek için adresin sonuna ?theme=winter ya da ?theme=oct29 ekleyin.
  */
-const SEASONAL_THEME = "auto";
-
-// Turnuva modu ("tournament") aktifken navbar altında akan bant metinleri (İstediğiniz etkinliğe göre düzenleyebilirsiniz)
-const TOURNAMENT_TICKER = [
-  "WORLDS",
-  "VCT CHAMPIONS",
-  "LEAGUE OF LEGENDS",
-  "VALORANT",
-  "TEAMFIGHT TACTICS",
-  "ESOGÜ E-SPOR"
-];
 
 /*
  * KATILIM BAĞLANTILARI
  *   MEMBER_SIGNUP_URL : Herkese açık, kısa "Üye Kaydı" formu (Player Pass Üye Kartı için).
- *                       Boşken sitedeki "Üye Kaydı" butonları gizlenir ve "yakında" notu görünür.
+ *                       Boşken sitedeki "Üye Ol" form butonları gizlenir ve "yakında" notu görünür.
  *                       Form hazır olunca Google Forms bağlantısını buraya yapıştırın.
  *   TEAM_APPLY_URL    : Kurucu / aktif ekip başvuru formu (görev almak isteyenler, Ekip Kartı).
  */
 const MEMBER_SIGNUP_URL = "https://forms.gle/5mpoU2U3f4v8swqAA";
 const TEAM_APPLY_URL = "/kayit";
 
+/*
+ * DUYURULAR: ana sayfadaki kayan alan buradan kurulur; HTML'e dokunmak gerekmez.
+ *   name      : kaydırma çubuğundaki kısa ad ("Üye kaydı")
+ *   title     : büyük başlık (kısa tut: en fazla 30–35 harf)
+ *   text      : tek cümlelik açıklama. {isletme} ve {indirim} yazarsan Player Pass ile çalışan işletme
+ *               sayısı ve indirim aralığı sponsors listesinden hesaplanıp yerine konur.
+ *   visual    : hazır görsel: "member" (kart) | "team" (ışıklar) | "finals" (kitaplar)
+ *   image     : hazır görsel yerine kendi görselin (WebP, 16:9); alt zorunlu
+ *   link, linkText, tag (asistan için), startDate / endDate ("YYYY-AA-GG", bu günler dahil)
+ */
 const ANNOUNCEMENTS = [
   {
+    name: "Üye kaydı",
     tag: "Üye Kaydı Açık",
-    title: "Üye Ol, İndirim Kartın E-postana Gelsin",
-    text: "Kısa üye kaydı açıldı. ESOGÜ öğrencisiysen kaydını yap; onaylanınca anlaşmalı işletmelerde indirim kazandıran Player Pass Üye Kartın e-postana gelsin.",
+    title: "Üye ol, indirim kartın gelsin",
+    text: "Ücretsiz kaydol, Player Pass kartınla {isletme} anlaşmalı işletmede {indirim} indirim kazan.",
     visual: "member",
     link: MEMBER_SIGNUP_URL,
     linkText: "Üye Ol"
   },
   {
+    name: "Ekip başvurusu",
     tag: "Başvurular Açık",
-    title: "Kurucu Ekibimizi Kuruyoruz",
-    text: "Kulübü birlikte büyütmek, organizasyon, sosyal medya veya sponsorluk alanlarında düzenli görev almak istiyorsan ekip başvurusu yap.",
+    title: "Kurucu ekibimizi kuruyoruz",
+    text: "Ekipte sana da yer var. Hangi alanda görev alacağını seç.",
     visual: "team",
     link: "/#ekip",
-    linkText: "Nasıl Başvururum?"
+    linkText: "Ekipleri Gör"
   },
   {
+    name: "Final haftası",
     tag: "Final Haftası",
-    title: "Final Haftasında Başarılar — Bahar Dönemi Geliyor",
-    text: "Tüm ESOGÜ öğrencilerine final sınavlarında başarılar! Bahar döneminde ilk kulüp etkinliklerimizle karşınızda olacağız; duyurular için WhatsApp topluluğumuzda yerini al.",
-    image: "img/duyurular/genelduyuru.webp",
-    width: 1920,
-    height: 1080,
-    alt: "ESOGÜ E-Spor Kulübü Final Haftası Başarı Mesajı ve Bahar Sezonu Ön Duyurusu",
+    title: "Finallerde başarılar",
+    text: "İlk kulüp etkinliklerimizle bahar döneminde karşınızdayız.",
+    visual: "finals",
     link: "/whatsapp",
-    linkText: "WhatsApp Topluluğu",
+    linkText: "WhatsApp’a Katıl",
     startDate: "2027-01-04",
     endDate: "2027-01-15"
   }
@@ -192,6 +169,9 @@ const BOARD = [];
  */
 // Sponsorluk sunum dosyası hazır olduğunda PDF yolunu buraya yazın (boşken buton gizlenir)
 const SPONSORSHIP_DECK_URL = "dosyalar/esogu-espor-sponsorluk-dosyasi.pdf";
+
+// İş birliği görüşmesi için Google Takvim randevu sayfası (boşken "Görüşme Saati Seç" butonları gizlenir, e-posta kalır)
+const MEETING_URL = "https://calendar.app.google/xkYT4bGhBeFsBHq37";
 
 const sponsors = [
   {
@@ -370,7 +350,7 @@ const sponsors = [
  *             {isletme} tüm işletme ve marka sayısı · {passIsletme} Player Pass geçen işletme sayısı · {oran} indirim aralığı
  *     links : (opsiyonel) Yanıtın altındaki düğmeler. Anahtarlar: uye, ekip, katil, whatsapp, sesli, instagram, x,
  *             linkedin, eposta, iletisim, pass, isletmeler, isbirligi, takvim, duyurular, oyunlar, hakkimizda, sss,
- *             linkler, kvkk, dosya, optimi (tanımları assistant.js > LINKS)
+ *             linkler, kvkk, dosya, gorusme, optimi (tanımları assistant.js > LINKS)
  *     live  : (opsiyonel) Yanıtı bu dosyadaki güncel listeden üretir: "events", "past", "announcements", "partners",
  *             "best", "codes", "sponsorship", "topics", "category:<kategori>", "partner:<id>".
  *             Liste boşsa "a" metni gösterilir.
@@ -1146,8 +1126,8 @@ const KNOWLEDGE = [
       {
         q: ["İş birliği süreci nasıl işliyor?", "sponsorluk nasıl başlıyor", "anlaşma aşamaları", "iş birliği adımları"],
         keys: ["iş birliği süreç", "sponsor süreç"],
-        a: "Süreç üç adımdan oluşur: Önce e-posta veya kısa bir görüşmeyle hedefiniz değerlendirilir, ardından indirimin ya da desteğin kapsamı birlikte netleştirilir, son olarak markanız sitemize eklenir ve topluluk kanallarımızda duyurulur. Başlamak için sponsor@esoguespor.org adresine yazabilirsiniz.",
-        links: ["isbirligi", "dosya"]
+        a: "Süreç üç adımdan oluşur: Önce kısa bir çevrim içi görüşmeyle veya e-postayla hedefiniz değerlendirilir, ardından indirimin ya da desteğin kapsamı birlikte netleştirilir, son olarak markanız sitemize eklenir ve topluluk kanallarımızda duyurulur. Başlamak için takvimimizden size uyan görüşme saatini seçebilir veya sponsor@esoguespor.org adresine yazabilirsiniz.",
+        links: ["gorusme", "isbirligi", "dosya"]
       },
       {
         q: ["İş birliği işletmeye ne kazandırır?", "sponsor olursak ne elde ederiz", "markamız nerede görünecek", "sponsora ne sağlıyorsunuz", "neden sponsor olalım"],
@@ -1294,7 +1274,7 @@ const KNOWLEDGE = [
       {
         q: ["Site çerez kullanıyor mu?", "cookie", "site beni takip ediyor mu", "site hangi bilgileri topluyor"],
         keys: ["çerez", "cookie"],
-        a: "Hayır, sitemizde çerez kullanılmamaktadır. Ziyaret sayıları anonim olarak ölçülür. Görünüm tercihiniz, açtıysanız kart anahtarınız ve asistanla yazışmanız yalnızca kendi tarayıcınızda tutulur.",
+        a: "Hayır, sitemizde çerez kullanılmamaktadır. Ziyaret sayıları anonim olarak ölçülür. Görünüm ve hareket tercihiniz, açtıysanız kart anahtarınız ve asistanla yazışmanız yalnızca kendi tarayıcınızda tutulur.",
         links: ["kvkk"]
       },
       {
@@ -1321,9 +1301,9 @@ const KNOWLEDGE = [
         a: "Sayfanın üst kısmındaki güneş veya ay simgesine dokunarak görünümü değiştirebilirsiniz. Tercihiniz bu cihazda hatırlanır."
       },
       {
-        q: ["Sitenin görünümü neden değişti?", "tema", "site neden kar yağıyor", "sitede neden bayrak var", "tema neden değişiyor", "animasyonları kapatmak"],
+        q: ["Sitenin görünümü neden değişti?", "tema", "site neden kar yağıyor", "sitede neden bayrak var", "tema neden değişiyor", "animasyonları kapatmak", "hareketi durdurmak", "sahne hareketini durdur"],
         keys: ["site kar", "site bayrak", "site tema", "animasyon"],
-        a: "Sitemiz; millî bayramlar, kış dönemi ve final haftası gibi zamanlarda otomatik olarak döneme özel bir görünüme geçer, ardından olağan görünümüne döner. Hareketli efektleri azaltmak için cihazınızın \"hareketi azalt\" ayarını açabilirsiniz."
+        a: "Sitemiz; millî bayramlar, kış dönemi ve final haftası gibi zamanlarda otomatik olarak döneme özel bir görünüme geçer, ardından olağan görünümüne döner. Hareketi durdurmak için sayfanın en altındaki \"Sahne hareketini durdur\" düğmesini veya cihazınızın \"hareketi azalt\" ayarını kullanabilirsiniz."
       },
       {
         q: ["Sitede hata buldum, nereye bildireyim?", "sitede hata var", "site çalışmıyor", "link bozuk", "sayfa açılmıyor", "sitede yanlış bilgi var", "site bozuk"],

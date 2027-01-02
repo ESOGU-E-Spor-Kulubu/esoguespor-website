@@ -3,63 +3,107 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0d1127">
   <title>Sayfa Bulunamadı | ESOGÜ E-Spor Kulübü</title>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="96x96" href="/img/ikonlar/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/ikonlar/favicon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/ikonlar/apple-touch-icon.png">
-  <link rel="stylesheet" href="/tokens.css?v=61c22618">
-  <link rel="stylesheet" href="/style.css?v=517da8c2">
-  <link rel="stylesheet" href="/theme-core.css?v=0d073714">
-  <script src="/theme-boot.js?v=de3f569e"></script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0d1127">
+  <link rel="preload" href="/fonts/archivo-800-wide.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/img/sahne/amblem-3b.webp" as="image">
+  <link rel="stylesheet" href="/tokens.css?v=e7ba11e8">
+  <link rel="stylesheet" href="/style.css?v=46058342">
+  <link rel="stylesheet" href="/pages.css?v=0c35e4c7">
+  <link rel="stylesheet" href="/404.css?v=ba9dd350">
+  <link rel="stylesheet" href="/assistant.css?v=9781f812">
+  <script src="/theme-boot.js?v=7c0933eb"></script>
+  <script src="/scene.js?v=87d90b8f" defer></script>
+  <script src="/data.js?v=ed2a9bec" defer></script>
+  <script src="/script.js?v=28f2cfb8" defer></script>
+  <script src="/assistant.js?v=bffadc50" defer></script>
+  <script src="/_vercel/insights/script.js" defer></script>
 </head>
 
-<body>
-  <div class="bg-grid-parallax" aria-hidden="true"></div>
-  <canvas class="season-canvas" id="season-canvas" aria-hidden="true" hidden></canvas>
-
+<body class="ic yok" data-sahne='{"x": 0.46, "olcek": 0.74, "y": 0.96, "aci": [0, 0.04]}'>
+  <!-- @partial:sprite -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M4 4l11.733 16h4.267l-11.733-16z" /><path d="M4 20l6.768-6.768m2.46-2.46L20 4" /></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M21 15h-3a3 3 0 0 0-3 3v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><line x1="3" x2="21" y1="10" y2="10" /><line x1="7" x2="11" y1="15" y2="15" /></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="2" x2="22" y1="12" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></symbol>
+  </svg>
+  <!-- @end:sprite -->
   <a class="skip" href="#icerik">Ana içeriğe geç</a>
-
-  <header class="nav">
-    <a href="/" class="brand">
-      <img src="/img/marka/logo-96.webp" width="44" height="42" alt="">
-      <span>ESOGÜ E-Spor</span>
-    </a>
-    <div class="nav-right-controls">
-      <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Açık / koyu tema değiştir" title="Açık / Koyu Tema">
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-    </div>
+  <canvas id="sahne" role="img" aria-label="ESOGÜ E-Spor Kulübü amblemi, sahne ışıkları altında üç boyutlu"></canvas>
+  <!-- @partial:header -->
+  <header class="ust">
+    <a class="marka" href="/" translate="no">ESOGÜ E&#8209;Spor</a>
+    <nav aria-label="Ana gezinme"><a href="/hakkimizda">Hakkımızda</a><a href="/sponsorlar">İşletmeler</a><a href="/etkinlikler">Etkinlikler</a><button type="button" data-ac="iletisim-pencere">İletişim</button></nav>
+    <div class="ust-eylem"><a class="btn-3d kucuk ikinci" href="/pass"><span class="btn-top"><svg class="ik" aria-hidden="true"><use href="#i-qr"/></svg><span><span class="uzun">Player </span>Pass</span></span></a><a class="btn-3d kucuk" href="/#katil"><span class="btn-top">Üye Ol</span></a></div>
+    <button class="mod" type="button" data-mode-toggle aria-label="Açık veya koyu görünüme geç"><svg class="gunes" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><svg class="ay" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button> <button class="menu-dugme" type="button" data-ac="menu" aria-label="Menüyü aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
-
-  <main id="icerik" class="hero notfound-main" tabindex="-1">
-    <div class="hero-copy notfound-copy">
-      <img class="hero-logo notfound-logo" src="/img/marka/logo-400.webp" width="210" height="210" alt="ESOGÜ E-Spor Kulübü logosu">
-      <h1 class="notfound-title">404 <span>Kayıp Alan</span></h1>
-      <p class="hero-sub notfound-sub">Aradığın sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.</p>
-      <div class="actions notfound-actions">
-        <a class="btn-3d primary" href="/">
-          <span class="btn-top">Ana Sayfaya Dön</span>
-        </a>
-        <a class="btn-3d secondary" href="/linkler">
-          <span class="btn-top">Tüm Bağlantılar</span>
-        </a>
+  <!-- @end:header -->
+  <main id="icerik" tabindex="-1">
+    <section class="giris" id="ust" aria-labelledby="b">
+      <div class="metin">
+        <h1 id="b">404 <span>Kayıp Alan</span></h1>
+        <p>Aradığın sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.</p>
+        <div class="eylem"><a class="btn-3d" href="/"><span class="btn-top">Ana Sayfaya Dön</span></a><a class="btn-3d ikinci" href="/linkler"><span class="btn-top">Tüm Bağlantılar</span></a></div>
       </div>
-    </div>
+      <div class="yok-alt">
+        <p>© <span data-yil>2027</span> ESOGÜ E&#8209;Spor Kulübü</p>
+        <a href="/kvkk">KVKK Aydınlatma Metni</a>
+        <div class="ayarlar"><button class="hareket" type="button" aria-pressed="false">Sahne hareketini durdur</button></div>
+      </div>
+    </section>
   </main>
-
-  <footer class="pass-footer">
-    <span>© <span id="year"></span> <a href="/">ESOGÜ E-Spor Kulübü</a></span>
-    <a href="/kvkk">KVKK Aydınlatma Metni</a>
-  </footer>
-
-  <script src="/data.js?v=bce8ebb7" defer></script>
-  <script src="/themes.js?v=c588b15a" defer></script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <!-- @partial:menu -->
+  <dialog id="menu" aria-label="Menü">
+    <div class="ust"><span class="marka">ESOGÜ E&#8209;Spor</span><button class="mod" type="button" data-mode-toggle aria-label="Açık veya koyu görünüme geç"><svg class="gunes" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><svg class="ay" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="kapat" type="button" data-kapat aria-label="Menüyü kapat"><svg class="ik" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+    <nav aria-label="Telefon menüsü"><a href="/hakkimizda">Hakkımızda</a><a href="/sponsorlar">İşletmeler</a><a href="/etkinlikler">Etkinlikler</a><a href="/pass">Player Pass</a><button type="button" data-ac="iletisim-pencere">İletişim</button></nav>
+    <a class="btn-3d" href="/#katil"><span class="btn-top">Üye Ol</span></a>
+  </dialog>
+  <!-- @end:menu -->
+  <!-- @partial:contact -->
+  <dialog id="iletisim-pencere" aria-labelledby="ib">
+    <div class="bas">
+      <h2 id="ib">İletişim Kanallarımız</h2>
+      <button class="kapat" type="button" data-kapat aria-label="İletişim penceresini kapat"><svg class="ik" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <p class="bas-alt">Duyuruları anlık takip etmek, topluluğumuza katılmak veya iş birliği görüşmeleri için bize aşağıdaki kanallardan ulaşabilirsin.</p>
+    <ul class="kanallar">
+      <li class="c-wa"><a href="/whatsapp" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-whatsapp"/></svg><span><b>WhatsApp Topluluğu</b><span>Anlık duyuru ve etkinlikler</span></span><svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+      <li class="c-ig"><a href="https://www.instagram.com/esogu_espor/" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-instagram"/></svg><span><b>Instagram</b><span>@esogu_espor</span></span><svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+      <li class="c-x"><a href="https://x.com/esoguespor" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-x"/></svg><span><b>X</b><span>@esoguespor</span></span><svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+      <li class="c-ses"><a href="/sesli-kanal" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-voice"/></svg><span><b>Sesli İletişim Kanalımız</b><span>Online toplanma yerimiz</span></span><svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+      <li class="c-in"><a href="https://www.linkedin.com/company/esoguespor/" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-linkedin"/></svg><span><b>LinkedIn</b><span>ESOGÜ E&#8209;Spor Kulübü</span></span><svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+      <li class="c-posta posta"><a href="mailto:iletisim@esoguespor.org"><svg class="ik" aria-hidden="true"><use href="#i-mail"/></svg><span><b>E&#8209;posta</b><span translate="no">iletisim@<wbr>esoguespor.org</span></span></a><button type="button" class="kopyala" data-kopyala="iletisim@esoguespor.org" aria-label="iletisim@esoguespor.org adresini kopyala"><span class="iki"><svg class="ik" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg></span><span class="yazi">Kopyala</span></button></li>
+    </ul>
+    <p class="tum-bag"><a class="bag" href="/linkler">Tüm bağlantılar sayfasını aç<svg class="ik" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+  </dialog>
+  <p class="sr-only" id="bildir" role="status"></p>
+  <!-- @end:contact -->
 </body>
 
 </html>
